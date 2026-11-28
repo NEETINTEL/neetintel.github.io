@@ -501,7 +501,7 @@ function drawRails() {
     const m = col.m, o = col.o, x = xOf(ci), tx = x + 8, ec = col.wraps ? ' w' : '';
     let c = `<rect class="rl-hit" x="${x}" y="2" width="${CELLW}" height="${HDR - 6}"/><text class="rl-len" transform="translate(${x - 1} 22) scale(.76 1)">${m.pr}-${m.L}</text>` +   // as a circuit card's heading: the name big at the left, when it aired at the right
       `<text class="rl-d" x="${x + CELLW - 2}" y="9" text-anchor="end">${m.d} ${dow(m.w)}</text><text class="rl-d" x="${x + CELLW - 2}" y="21" text-anchor="end">${m.t} UTC</text>`;
-    const nt = o.float ? ['SHORT FORM', '短縮形', 'q'] : (o.cs.length && !o.first && o.known && o.skip) ? [`${o.skip} PASSED OVER`, `${o.skip}項目飛び`, ''] : null;   // only what is out of the ordinary is said
+    const nt = o.float ? ['SHORT FORM', '短縮形', 'q'] : null;   // no note for skipped lines (user 261128): the ring's dashed gap shows them
     if (nt) c += `<text class="rl-n ${nt[2]}" x="${x}" y="35">${tr(nt[0], nt[1])}</text>`;
     col.parts.forEach(p => {
       if (p.first === null) return;
