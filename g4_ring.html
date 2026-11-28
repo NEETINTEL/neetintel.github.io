@@ -52,7 +52,9 @@ body:not(.on-b) .wrap{padding-top:0;padding-bottom:22px}
 svg{display:block}
 body .totop{display:none}
 html:root .fab{display:none}   /* as on the circuit: language and theme stay on the keys (J, A) */
-.faint{opacity:.18}
+#ring .faint{opacity:.18} #rails .faint>*{opacity:.18} #rails .faint>.rl-cell.hot{opacity:1}
+.rl-cell.hot .rl-t{fill:var(--hd)} .rl-cell.hot .rl-u,.rl-cell.hot .rl-tr{fill:var(--txt)} .rl-cell.hot .rl-bg{fill:color-mix(in srgb,var(--chip) 70%,var(--dim))}
+.rl-w.hot,.cols .rl-w.hot{opacity:1;stroke-width:2} .rl-f.hot{fill:var(--txt)}
 #rails [data-k],#ring [data-k]{cursor:pointer}
 .pin .rg-c{fill:var(--g4)} .pin .rl-len{fill:var(--g4)}
 .cols .rg-c,.cols [data-k]:hover .rg-c{fill:var(--mc)} .cols .rl-e{stroke:var(--mc)} .cols .rl-len{fill:var(--mc)} .cols .rl-pr{fill:var(--mc)}
@@ -80,6 +82,8 @@ rect.rl-k1{fill:color-mix(in srgb,var(--g4) 20%,var(--bg))}
 .rl-tr{fill:var(--mut);font-style:italic}
 .rl-tr .k2{fill:var(--g4);font-weight:600;font-style:normal}.rl-tr .k1{fill:color-mix(in srgb,var(--g4) 55%,var(--mut));font-style:normal}
 .rl-w{stroke:var(--g4);stroke-width:1.5;opacity:.45}.rl-w.h{stroke-width:1;opacity:.3}
+.cols .rl-w{stroke:var(--wg);opacity:.7}.cols .rl-w.h{opacity:.5}
+.rl-row{fill:transparent;cursor:pointer}.rl-row.on{fill:var(--selband)}.rl-row.hot{fill:color-mix(in srgb,var(--hd) 13%,transparent)} .rl-q.hot{fill:var(--hd)} .rg-q.hot{fill:var(--hd)}
 .rl-r.h{stroke-dasharray:1 5;stroke:var(--line)}
 .rl-f.h{fill:var(--mut);opacity:.75}
 .rl-d{font-family:"IBM Plex Mono",monospace;font-size:10px;fill:var(--mut)}
@@ -370,7 +374,7 @@ function toggleHelp(show) {                              // the key list, as the
   if (show) h.querySelectorAll('.hk.en b').forEach(b => { b.style.marginLeft = (-.3 * b.offsetWidth).toFixed(1) + 'px'; });
 }
 function pick(id) {
-  CUR = RG.find(r => r.id === id) || CUR; PIN = null; drawBar(); drawRails(); drawRing(); hl(null);
+  CUR = RG.find(r => r.id === id) || CUR; PIN = null; SNAP = null; drawBar(); drawRails(); drawRing(); hl(null);
   markAtlas(); setUrl();
 }
 
@@ -450,28 +454,38 @@ function drawRails() {
   const yR = sl => YS[Math.min(sl, NR)], yL = sl => yR(sl) + hbOf(sl), yE = sl => yL(sl) + LB;   // a slot's top, its line rail's top, its end
   const yBot = NR ? yE(NR - 1) : HDR;                     // no line known: the messages are listed right under their headings
   const offL = cols.map(c => c.off ? Math.ceil((c.m.L - 2) / 22) : 0), yOff = yBot + 34;
-  const anyOff = cols.some(c => c.off), H = (anyOff ? yOff + Math.max(1, ...offL) * 13 : yBot + 18) + 10, W = Math.max(cols.length * COLW + 8, 200);
-  let g = '', wg = '', cg = '', lg = '';
+  if (SNAP !== null && !(SNAP < NR && cols.some(c => c.o.cs.some(x => x[0] === SNAP)))) SNAP = null;
+  const xi = {}; let nv = 0;                               // where each column stands: all of them, or only the snapped line's carriers
+  cols.forEach((c, ci) => { if (SNAP === null || c.o.cs.some(x => x[0] === SNAP)) xi[ci] = nv++; });
+  const xOf = ci => xi[ci] * COLW + 6;
+  const anyOff = SNAP === null && cols.some(c => c.off), H = (anyOff ? yOff + Math.max(1, ...offL) * 13 : yBot + 18) + 10, W = Math.max(nv * COLW + 8, 200);
+  let g = '', wg = '', cg = '', lg = '', defs = '', nw = 0;
+  const wire = (ca, cb, y, cls, sl) => { const x1 = xOf(ca) + CELLW, x2 = xOf(cb), id = 'wg' + nw++;   // one message's color at its end, the other's at its own
+    defs += `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${x1}" x2="${x2}" y1="0" y2="0"><stop offset="0" style="stop-color:var(--sh${cols[ca].m.c})"/><stop offset="1" style="stop-color:var(--sh${cols[cb].m.c})"/></linearGradient>`;
+    return `<line class="rl-w${cls}" data-sl="${sl}" style="--wg:url(#${id})" x1="${x1}" x2="${x2}" y1="${y}" y2="${y + .01}"/>`; };
+  ROWS = [];
   for (let sl = 0; sl <= NR; sl++) {
     const y = sl < NR ? yR(sl) : yBot;
     g += `<line class="rl-r" x1="0" x2="${W}" y1="${y}" y2="${y}"/>`; lg += `<line class="rl-r" x1="0" x2="${LABW}" y1="${y}" y2="${y}"/>`;
     if (sl < NR && CUR.br.includes(sl)) { g += `<line class="rl-br" x1="0" x2="${W}" y1="${y - GAP / 2}" y2="${y - GAP / 2}"/>`; lg += `<line class="rl-br" x1="0" x2="${LABW}" y1="${y - GAP / 2}" y2="${y - GAP / 2}"/>`; }
-    if (sl < NR) { const hb = hbOf(sl);
+    if (sl < NR) { const hb = hbOf(sl); ROWS.push([y, yE(sl)]);
+      g = `<rect class="rl-row${sl === SNAP ? ' on' : ''}" data-sl="${sl}" x="0" y="${y}" width="${W}" height="${yE(sl) - y}"/>` + g; lg = `<rect class="rl-row${sl === SNAP ? ' on' : ''}" data-sl="${sl}" x="0" y="${y}" width="${LABW}" height="${yE(sl) - y}"/>` + lg;
       if (hb) { g += `<line class="rl-r h" x1="0" x2="${W}" y1="${y + hb}" y2="${y + hb}"/>`; lg += `<line class="rl-r h" x1="0" x2="${LABW}" y1="${y + hb}" y2="${y + hb}"/>`; }
-      lg += `<text class="rl-q" x="6" y="${y + hb + 16}">${CUR.q[sl] || ''}</text><text class="rl-f" x="30" y="${y + hb + 15}">${frame[sl] || ''}</text>` + (hb && hframe[sl] ? `<text class="rl-f h" x="30" y="${y + 12}">${hframe[sl]}</text>` : ''); }
+      lg += `<text class="rl-q" data-sl="${sl}" x="6" y="${y + hb + 16}">${CUR.q[sl] || ''}</text><text class="rl-f" data-sl="${sl}" x="30" y="${y + hb + 15}">${frame[sl] || ''}</text>` + (hb && hframe[sl] ? `<text class="rl-f h" x="30" y="${y + 12}">${hframe[sl]}</text>` : ''); }
   }
-  Object.keys(inst).forEach(sl => inst[sl].forEach((c, n) => {
-    const nx = inst[sl][n + 1]; if (!nx || nx.col === c.col) return;
+  Object.keys(inst).forEach(sl => inst[sl].filter(c => xi[c.col] !== undefined).forEach((c, n, vis) => {
+    const nx = vis[n + 1]; if (!nx || nx.col === c.col) return;
     const y = yL(+sl) + 10;
-    wg += `<line class="rl-w" x1="${c.col * COLW + 6 + CELLW}" x2="${nx.col * COLW + 6}" y1="${y}" y2="${y}"/>`;
+    wg += wire(c.col, nx.col, y, '', +sl);
   }));
   for (let sl = 0; sl < NR; sl++) {                        // the same head again, on its own rail
-    const on = (heads[sl] || []).map(p => cols.findIndex(c => c.parts.includes(p))).concat((trs[sl] || []).map(r => r.col)).sort((a, b) => a - b);
+    const on = (heads[sl] || []).map(p => cols.findIndex(c => c.parts.includes(p))).concat((trs[sl] || []).map(r => r.col)).filter(ci => xi[ci] !== undefined).sort((a, b) => a - b);
     on.forEach((ci, n) => { const nx = on[n + 1]; if (nx === undefined || nx === ci) return;
-      wg += `<line class="rl-w h" x1="${ci * COLW + 6 + CELLW}" x2="${nx * COLW + 6}" y1="${yR(sl) + 8}" y2="${yR(sl) + 8}"/>`; });
+      wg += wire(ci, nx, yR(sl) + 8, ' h', sl); });
   }
   cols.forEach((col, ci) => {
-    const m = col.m, o = col.o, x = ci * COLW + 6, tx = x + 8, ec = col.wraps ? ' w' : '';
+    if (xi[ci] === undefined) return;
+    const m = col.m, o = col.o, x = xOf(ci), tx = x + 8, ec = col.wraps ? ' w' : '';
     let c = `<rect class="rl-hit" x="${x}" y="2" width="${CELLW}" height="${HDR - 6}"/><text class="rl-d" x="${x}" y="12">${m.d}</text>` +
       `<text class="rl-d" x="${x}" y="25">${dow(m.w)} ${m.t}</text><text class="rl-len" x="${x - 1}" y="58">${m.L}</text>`;
     const nt = o.float ? ['SHORT FORM', '短縮形', 'q'] : (o.cs.length && !o.first && o.known && o.skip) ? [`${o.skip} PASSED OVER`, `${o.skip}項目飛び`, ''] : null;   // only what is out of the ordinary is said
@@ -482,10 +496,10 @@ function drawRails() {
       slots.forEach((sl, n) => { const y = yR(sl), top = n === 0 ? 3 : 0, bot = n === slots.length - 1 ? 3 : 0;   // one edge down the whole part, a gap before the next part
         c += `<line class="rl-e${ec}${p.short && !p.lines.length ? ' s' : ''}" x1="${x}" x2="${x}" y1="${y + top}" y2="${yE(sl) - bot}"/>`; });
       const y0 = yR(p.first);
-      if (p.head) c += `<line class="rl-e${ec}" x1="${x}" x2="${x + 5}" y1="${y0 + 3}" y2="${y0 + 3}"/>` + chars(p.head, p.kk, tx + (24 - p.head.length) * CU, y0 + 12, 'rl-u', CU) +
-        (p === col.parts[0] ? `<text class="rl-u rl-pr" x="${tx}" y="${y0 + 12}">${m.s.slice(0, 2)}</text>` : '');   // the head; the first one starts with the message's prefix
+      if (p.head) c += `<g class="rl-cell" data-sl="${p.first}"><line class="rl-e${ec}" x1="${x}" x2="${x + 5}" y1="${y0 + 3}" y2="${y0 + 3}"/>` + chars(p.head, p.kk, tx + (24 - p.head.length) * CU, y0 + 12, 'rl-u', CU) +
+        (p === col.parts[0] ? `<text class="rl-u rl-pr" x="${tx}" y="${y0 + 12}">${m.s.slice(0, 2)}</text>` : '') + '</g>';   // the head; the first one starts with the message's prefix
       p.lines.forEach(cl => { const y = yL(cl.slot);
-        c += `<rect class="rl-bg" x="${x + 1}" y="${y + 2}" width="${CELLW - 1}" height="${LB - 4}"/>` + chars(cl.t, cl.kk, tx + LX, y + 15, 'rl-t', CH); });
+        c += `<g class="rl-cell" data-sl="${cl.slot}"><rect class="rl-bg" x="${x + 1}" y="${y + 2}" width="${CELLW - 1}" height="${LB - 4}"/>` + chars(cl.t, cl.kk, tx + LX, y + 15, 'rl-t', CH) + '</g>'; });
       if (p.short) { const ys = yL(p.short.slots[0]), nr = Math.ceil(p.short.t.length / 22);
         p.short.slots.forEach(sl => { c += `<rect class="rl-hit" x="${x}" y="${yR(sl) + 2}" width="${CELLW}" height="${yE(sl) - yR(sl) - 4}"/>`; });
         c += `<rect class="rl-bg s" x="${x + 1}" y="${ys + 2}" width="${CELLW - 1}" height="${nr * 13 + 5}"/>`;
@@ -494,12 +508,12 @@ function drawRails() {
     if (col.tr) {                                           // the head of the next part, begun and cut off: where a head sits, with nothing under it
       const y = col.tr.sl !== null ? yR(col.tr.sl) : yE(col.tr.last);      // on the head rail of the line it stands in front of
       const kk = col.tr.kk || [];
-      c += `<line class="rl-e${ec}" x1="${x}" x2="${x + 5}" y1="${y + 3}" y2="${y + 3}"/><line class="rl-e${ec}" x1="${x}" x2="${x}" y1="${y + 3}" y2="${y + 14}"/>` + chars(col.tr.t, kk, tx + LX, y + 12, 'rl-tr', CU); }
+      c += `<g class="rl-cell" data-sl="${col.tr.sl === null ? -1 : col.tr.sl}"><line class="rl-e${ec}" x1="${x}" x2="${x + 5}" y1="${y + 3}" y2="${y + 3}"/><line class="rl-e${ec}" x1="${x}" x2="${x}" y1="${y + 3}" y2="${y + 14}"/>` + chars(col.tr.t, kk, tx + LX, y + 12, 'rl-tr', CU) + '</g>'; }
     if (col.off) { c += `<text class="rl-u rl-pr" x="${tx}" y="${yOff}">${m.s.slice(0, 2)}</text>`; for (let n = 0, t = m.s.slice(2); n * 22 < t.length; n++) c += chars(t.slice(n * 22, n * 22 + 22), null, tx + LX, yOff + n * 13, 'rl-o', CH); }
     cg += `<g data-k="${col.k}" style="--mc:var(--sh${col.m.c});--mt:var(--sht${col.m.c})">${c}</g>`;
   });
   host.innerHTML = `<div class="rl"><svg width="${LABW}" height="${H}" viewBox="0 0 ${LABW} ${H}">${lg}</svg>` +
-    `<div class="sc"><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${g}${wg}${cg}</svg></div></div>`;
+    `<div class="sc"><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>${defs}</defs>${g}${wg}${cg}</svg></div></div>`;
 }
 
 // ---- ring: the same messages wound round the list, one turn per trip through it
@@ -530,7 +544,7 @@ function drawRing(host = document.getElementById('ring')) {
     const a = ang(i), a2 = ang(i + .5), r2 = RM + 19, brk = CUR.br.includes(i) || (!CUR.full && i === 0);
     const ra = RM + 3, rb = brk ? RM + 11 : RM + 7;      // one short tick per line edge, all outside the last turn (no spokes through the tiles)
     g += `<line class="${brk ? 'rg-br' : 'rg-tk'}" x1="${(cx + ra * Math.cos(a)).toFixed(1)}" y1="${(cy + ra * Math.sin(a)).toFixed(1)}" x2="${(cx + rb * Math.cos(a)).toFixed(1)}" y2="${(cy + rb * Math.sin(a)).toFixed(1)}"/>`;
-    if (CUR.q[i]) g += `<text class="rg-q" x="${(cx + r2 * Math.cos(a2)).toFixed(1)}" y="${(cy + r2 * Math.sin(a2) + 5).toFixed(1)}">${CUR.q[i]}</text>`;
+    if (CUR.q[i]) g += `<text class="rg-q" data-sl="${i}" x="${(cx + r2 * Math.cos(a2)).toFixed(1)}" y="${(cy + r2 * Math.sin(a2) + 5).toFixed(1)}">${CUR.q[i]}</text>`;
   }
   g += `<text class="rg-n" x="${cx}" y="${cy + 8}"></text><text class="rg-nl" x="${cx}" y="${cy + 26}"></text>`;
   items.forEach(it => {
@@ -545,6 +559,12 @@ function drawRing(host = document.getElementById('ring')) {
 }
 
 // a message under the pointer stays lit in both drawings and the others fade; a click holds one (again, elsewhere or Esc lets go)
+let SNAP = null;                                         // the rail whose carriers are drawn side by side
+let ROWS = [];                                           // each rail's top and bottom in the drawing, for the pointer
+function hotRail(sl) { document.querySelectorAll('#rails [data-sl], #ring [data-sl]').forEach(e => e.classList.toggle('hot', sl !== null && +e.dataset.sl === sl)); }
+document.getElementById('rails').addEventListener('mousemove', e => { const sv = e.target.closest('svg'); if (!sv) return hotRail(null);
+  const y = e.clientY - sv.getBoundingClientRect().top, sl = ROWS.findIndex(r => y >= r[0] && y < r[1]); hotRail(sl < 0 ? null : sl); });
+document.getElementById('rails').addEventListener('mouseleave', () => hotRail(null));
 let PIN = null, COLS = false; try { COLS = localStorage.getItem('g4-colours') === '1'; } catch (e) {}   // carried between this page and the circuit
 const ALLM = RG.flatMap(r => r.msgs);
 const msgKey = m => { const same = ALLM.filter(x => x.pr === m.pr && x !== m); let key = m.d;      // date; + length if the day has two; + hhmm if the length repeats too
@@ -648,7 +668,13 @@ const msgAt = e => { const t = e.target.closest && e.target.closest('#rails [dat
 document.addEventListener('mouseover', e => hl(msgAt(e)));
 document.addEventListener('click', e => {
   if (e.target.closest('#bar, .fab, a, button')) return;
-  const k = msgAt(e); PIN = k === PIN ? null : k; hl(null); setUrl();
+  const k = msgAt(e), sv = e.target.closest('#rails svg');
+  if (sv) { const y = e.clientY - sv.getBoundingClientRect().top, sl = ROWS.findIndex(r => y >= r[0] && y < r[1]);   // anywhere along a rail: its label, an empty stretch, a message's letters (user 261128)
+    if (sl >= 0) {                                         // on a message's letters: that message is held too, and the address follows (user 261128); the same spot again lets both go
+      if (k !== null) { if (PIN === k && SNAP === sl) { PIN = null; SNAP = null; } else { PIN = k; SNAP = sl; } } else SNAP = sl === SNAP ? null : sl;
+      drawRails(); hl(null); setUrl(); return; }
+    if (k === null && SNAP !== null) { SNAP = null; drawRails(); hl(null); return; } }
+  PIN = k === PIN ? null : k; hl(null); setUrl();
   if (PIN !== null && e.target.closest('#ring')) { const g = document.querySelector(`#rails .sc [data-k="${PIN}"]`), sc = document.querySelector('#rails .sc');   // from the ring: bring its column into view
     if (g && sc) sc.scrollTo({ left: Math.max(0, g.getBBox().x - 40), behavior: 'smooth' }); }
 });
@@ -660,7 +686,7 @@ document.getElementById('bar').addEventListener('click', e => {
 document.addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey || /INPUT|TEXTAREA/.test((e.target.tagName || ''))) return;
   if (e.key === 'c' || e.key === 'C') setCols();
-  if (e.key === 'Escape') { if (!document.getElementById('help').hidden) toggleHelp(false); else { PIN = null; hl(null); setUrl(); } }
+  if (e.key === 'Escape') { if (!document.getElementById('help').hidden) toggleHelp(false); else if (SNAP !== null) { SNAP = null; drawRails(); hl(null); } else { PIN = null; hl(null); setUrl(); } }
   if (e.key === 's' || e.key === 'S') toCircuit();
   if (e.key === '?' || e.key === '/') { e.preventDefault(); toggleHelp(); }
   if (e.key === 'ArrowUp' && onB()) { e.preventDefault(); flip(false); }
