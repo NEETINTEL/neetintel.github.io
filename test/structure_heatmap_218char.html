@@ -599,6 +599,23 @@
             <span style="color: #b98fd6; font-weight: bold;" title="accent hues separate interleaved same-family pairs sharing one segment; the accent changes the shade only, not the pattern class">accents</span> &middot;
             <span style="color: #b98fd6; font-weight: bold;" title="minority alternative form living in the complement of a certified structure (e.g. ??XX where X??X is standard)">alt-forms</span>
         </div>
+        <div class="sort-controls">
+            <strong>Display Mode:</strong>
+            <div class="sort-buttons">
+                <button class="sort-btn active" id="sort-grouped">Group</button>
+                <button class="sort-btn" id="sort-chronological">Chronological</button>
+            </div>
+        </div>
+
+        <div class="filter-controls">
+            <strong>Filter by Group:</strong>
+            <div class="filter-group">
+                <div class="filter-checkbox">
+                    <input type="checkbox" id="filter-group-4" checked>
+                    <label for="filter-group-4"><span class="group-label group-label-4">Group 4</span></label>
+                </div>
+            </div>
+        </div>
         <div class="stat-card">
             <div class="stat-label">Messages</div>
             <div class="stat-value" id="stat-message-count">1</div>
@@ -1502,7 +1519,9 @@
                 } catch (e) {}
             });
 
-            const maxCount = Math.max(...positionCounts, 1);
+            // scale to the real maximum, as the Python build does (a floor of
+            // 1 here dimmed the strip on pages whose weighted counts are < 1)
+            const maxCount = Math.max(...positionCounts) || 1;
 
             positionCounts.forEach((count, i) => {
                 if (i >= heatmapCells.length) return;
@@ -1690,18 +1709,6 @@
             });
 
             sortMessages('grouped');
-        } else if (messagesContainer) {
-            // Single-group page: no controls are written, so nothing above
-            // builds the heading. Put the one group heading in by hand; the
-            // filter pass is skipped, since with no checkboxes it hides all.
-            const firstBlock = messagesContainer.querySelector('.message-block');
-            if (firstBlock) {
-                const g = firstBlock.getAttribute('data-group');
-                const only = document.createElement('div');
-                only.className = 'group-heading group-heading-' + g;
-                only.textContent = g === 'unclassified' ? 'Unknown Classification' : 'Group ' + g;
-                messagesContainer.insertBefore(only, firstBlock);
-            }
         }
 
         // Navigation jump handler
