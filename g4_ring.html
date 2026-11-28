@@ -52,9 +52,9 @@ body:not(.on-b) .wrap{padding-top:0;padding-bottom:22px}
 svg{display:block}
 body .totop{display:none}
 html:root .fab{display:none}   /* as on the circuit: language and theme stay on the keys (J, A) */
-#ring .faint{opacity:.18} #rails .faint>*{opacity:.18} #rails .faint>.rl-cell.hot{opacity:1}
-.rl-cell.hot .rl-t{fill:var(--hd)} .rl-cell.hot .rl-u,.rl-cell.hot .rl-tr{fill:var(--txt)} .rl-cell.hot .rl-bg{fill:color-mix(in srgb,var(--chip) 70%,var(--dim))}
-.rl-w.hot,.cols .rl-w.hot{opacity:1;stroke-width:2} .rl-f.hot{fill:var(--txt)}
+#ring .faint{opacity:.18} #rails .faint>*{opacity:.18} #rails .faint>.rl-cell.hot,#rails .faint>.rl-cell.lit{opacity:1}
+.rl-cell.hot .rl-t,.rl-cell.lit .rl-t{fill:var(--hd)} .rl-cell.hot .rl-u,.rl-cell.hot .rl-tr,.rl-cell.lit .rl-u,.rl-cell.lit .rl-tr{fill:var(--txt)} .rl-cell.hot .rl-bg,.rl-cell.lit .rl-bg{fill:color-mix(in srgb,var(--chip) 70%,var(--dim))}
+.rl-w.hot,.cols .rl-w.hot,.rl-w.lit,.cols .rl-w.lit{opacity:1;stroke-width:2} .rl-f.hot{fill:var(--txt)} .rl-q.lit{fill:var(--hd)}
 #rails [data-k],#ring [data-k]{cursor:pointer}
 .pin .rg-c{fill:var(--g4)} .pin .rl-len{fill:var(--g4)}
 .cols .rg-c,.cols [data-k]:hover .rg-c{fill:var(--mc)} .cols .rl-e{stroke:var(--mc)} .cols .rl-len{fill:var(--mc)} .cols .rl-pr{fill:var(--mc)}
@@ -87,7 +87,7 @@ rect.rl-k1{fill:color-mix(in srgb,var(--g4) 20%,var(--bg))}
 .rl-r.h{stroke-dasharray:1 5;stroke:var(--line)}
 .rl-f.h{fill:var(--mut);opacity:.75}
 .rl-d{font-family:"IBM Plex Mono",monospace;font-size:10px;fill:var(--mut)}
-.rl-len{font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:28px;fill:var(--ink)}
+.rl-len{font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:26px;fill:var(--ink)}
 .rl-n{font-family:"EVA Helvetica","Roboto Condensed","IBM Plex Sans JP",sans-serif;font-weight:700;font-size:10.5px;letter-spacing:.01em;fill:var(--hd)}
 .rl-n.q{fill:var(--mut)}
 .rl-q{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:14px;fill:var(--dim)}   /* the same quiet letter as round the ring (user 261128) */
@@ -386,7 +386,7 @@ function pick(id) {
 // its head as a small row over its first line, and the trailer as a head with nothing under it.
 function drawRails() {
   const host = document.getElementById('rails'), N = CUR.n, NR = Math.min(N, CUR.q.length), PL = plan();
-  const CH = 6.3, CU = CH, LB = 21, HB = 16, HDR = 82, LX = 2 * CH, CELLW = Math.ceil(24 * CH) + 14, COLW = CELLW + 16, LABW = 196, GAP = 12;
+  const CH = 6.3, CU = CH, LB = 21, HB = 16, HDR = 42, LX = 2 * CH, CELLW = Math.ceil(24 * CH) + 14, COLW = CELLW + 26, LABW = 196, GAP = 12;
   const inst = {}, heads = {}, cols = []; let end = null;
   PL.forEach((o, k) => {
     const m = o.m, cs = o.cs, col = { k, m, o, parts: [], off: !cs.length, tr: null, wraps: false };
@@ -458,20 +458,23 @@ function drawRails() {
   const xi = {}; let nv = 0;                               // where each column stands: all of them, or only the snapped line's carriers
   cols.forEach((c, ci) => { if (SNAP === null || c.o.cs.some(x => x[0] === SNAP)) xi[ci] = nv++; });
   const xOf = ci => xi[ci] * COLW + 6;
+  const LIT = new Set();                                   // snapped: every line all the shown messages carry is lit, not only the one clicked (user 261128)
+  if (SNAP !== null) for (let sl = 0; sl < NR; sl++) if (cols.every((c, ci) => xi[ci] === undefined || c.o.cs.some(x => x[0] === sl))) LIT.add(sl);
+  const lit = sl => LIT.has(+sl) ? ' lit' : '';
   const anyOff = SNAP === null && cols.some(c => c.off), H = (anyOff ? yOff + Math.max(1, ...offL) * 13 : yBot + 18) + 10, W = Math.max(nv * COLW + 8, 200);
   let g = '', wg = '', cg = '', lg = '', defs = '', nw = 0;
   const wire = (ca, cb, y, cls, sl) => { const x1 = xOf(ca) + CELLW, x2 = xOf(cb), id = 'wg' + nw++;   // one message's color at its end, the other's at its own
     defs += `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${x1}" x2="${x2}" y1="0" y2="0"><stop offset="0" style="stop-color:var(--sh${cols[ca].m.c})"/><stop offset="1" style="stop-color:var(--sh${cols[cb].m.c})"/></linearGradient>`;
-    return `<line class="rl-w${cls}" data-sl="${sl}" style="--wg:url(#${id})" x1="${x1}" x2="${x2}" y1="${y}" y2="${y + .01}"/>`; };
+    return `<line class="rl-w${cls}${lit(sl)}" data-sl="${sl}" style="--wg:url(#${id})" x1="${x1}" x2="${x2}" y1="${y}" y2="${y + .01}"/>`; };
   ROWS = [];
   for (let sl = 0; sl <= NR; sl++) {
     const y = sl < NR ? yR(sl) : yBot;
     g += `<line class="rl-r" x1="0" x2="${W}" y1="${y}" y2="${y}"/>`; lg += `<line class="rl-r" x1="0" x2="${LABW}" y1="${y}" y2="${y}"/>`;
     if (sl < NR && CUR.br.includes(sl)) { g += `<line class="rl-br" x1="0" x2="${W}" y1="${y - GAP / 2}" y2="${y - GAP / 2}"/>`; lg += `<line class="rl-br" x1="0" x2="${LABW}" y1="${y - GAP / 2}" y2="${y - GAP / 2}"/>`; }
     if (sl < NR) { const hb = hbOf(sl); ROWS.push([y, yE(sl)]);
-      g = `<rect class="rl-row${sl === SNAP ? ' on' : ''}" data-sl="${sl}" x="0" y="${y}" width="${W}" height="${yE(sl) - y}"/>` + g; lg = `<rect class="rl-row${sl === SNAP ? ' on' : ''}" data-sl="${sl}" x="0" y="${y}" width="${LABW}" height="${yE(sl) - y}"/>` + lg;
+      g = `<rect class="rl-row${LIT.has(sl) ? ' on' : ''}" data-sl="${sl}" x="0" y="${y}" width="${W}" height="${yE(sl) - y}"/>` + g; lg = `<rect class="rl-row${LIT.has(sl) ? ' on' : ''}" data-sl="${sl}" x="0" y="${y}" width="${LABW}" height="${yE(sl) - y}"/>` + lg;
       if (hb) { g += `<line class="rl-r h" x1="0" x2="${W}" y1="${y + hb}" y2="${y + hb}"/>`; lg += `<line class="rl-r h" x1="0" x2="${LABW}" y1="${y + hb}" y2="${y + hb}"/>`; }
-      lg += `<text class="rl-q" data-sl="${sl}" x="6" y="${y + hb + 16}">${CUR.q[sl] || ''}</text><text class="rl-f" data-sl="${sl}" x="30" y="${y + hb + 15}">${frame[sl] || ''}</text>` + (hb && hframe[sl] ? `<text class="rl-f h" x="30" y="${y + 12}">${hframe[sl]}</text>` : ''); }
+      lg += `<text class="rl-q${lit(sl)}" data-sl="${sl}" x="6" y="${y + hb + 16}">${CUR.q[sl] || ''}</text><text class="rl-f" data-sl="${sl}" x="30" y="${y + hb + 15}">${frame[sl] || ''}</text>` + (hb && hframe[sl] ? `<text class="rl-f h" x="30" y="${y + 12}">${hframe[sl]}</text>` : ''); }
   }
   Object.keys(inst).forEach(sl => inst[sl].filter(c => xi[c.col] !== undefined).forEach((c, n, vis) => {
     const nx = vis[n + 1]; if (!nx || nx.col === c.col) return;
@@ -486,20 +489,20 @@ function drawRails() {
   cols.forEach((col, ci) => {
     if (xi[ci] === undefined) return;
     const m = col.m, o = col.o, x = xOf(ci), tx = x + 8, ec = col.wraps ? ' w' : '';
-    let c = `<rect class="rl-hit" x="${x}" y="2" width="${CELLW}" height="${HDR - 6}"/><text class="rl-d" x="${x}" y="12">${m.d}</text>` +
-      `<text class="rl-d" x="${x}" y="25">${dow(m.w)} ${m.t}</text><text class="rl-len" x="${x - 1}" y="58">${m.L}</text>`;
+    let c = `<rect class="rl-hit" x="${x}" y="2" width="${CELLW}" height="${HDR - 6}"/><text class="rl-len" transform="translate(${x - 1} 22) scale(.76 1)">${m.pr}-${m.L}</text>` +   // as a circuit card's heading: the name big at the left, when it aired at the right
+      `<text class="rl-d" x="${x + CELLW - 2}" y="9" text-anchor="end">${m.d} ${dow(m.w)}</text><text class="rl-d" x="${x + CELLW - 2}" y="21" text-anchor="end">${m.t} UTC</text>`;
     const nt = o.float ? ['SHORT FORM', '短縮形', 'q'] : (o.cs.length && !o.first && o.known && o.skip) ? [`${o.skip} PASSED OVER`, `${o.skip}項目飛び`, ''] : null;   // only what is out of the ordinary is said
-    if (nt) c += `<text class="rl-n ${nt[2]}" x="${x}" y="73">${tr(nt[0], nt[1])}</text>`;
+    if (nt) c += `<text class="rl-n ${nt[2]}" x="${x}" y="35">${tr(nt[0], nt[1])}</text>`;
     col.parts.forEach(p => {
       if (p.first === null) return;
       const slots = p.lines.map(cl => cl.slot).concat(p.short ? p.short.slots : []);
       slots.forEach((sl, n) => { const y = yR(sl), top = n === 0 ? 3 : 0, bot = n === slots.length - 1 ? 3 : 0;   // one edge down the whole part, a gap before the next part
         c += `<line class="rl-e${ec}${p.short && !p.lines.length ? ' s' : ''}" x1="${x}" x2="${x}" y1="${y + top}" y2="${yE(sl) - bot}"/>`; });
       const y0 = yR(p.first);
-      if (p.head) c += `<g class="rl-cell" data-sl="${p.first}"><line class="rl-e${ec}" x1="${x}" x2="${x + 5}" y1="${y0 + 3}" y2="${y0 + 3}"/>` + chars(p.head, p.kk, tx + (24 - p.head.length) * CU, y0 + 12, 'rl-u', CU) +
+      if (p.head) c += `<g class="rl-cell${lit(p.first)}" data-sl="${p.first}"><line class="rl-e${ec}" x1="${x}" x2="${x + 5}" y1="${y0 + 3}" y2="${y0 + 3}"/>` + chars(p.head, p.kk, tx + (24 - p.head.length) * CU, y0 + 12, 'rl-u', CU) +
         (p === col.parts[0] ? `<text class="rl-u rl-pr" x="${tx}" y="${y0 + 12}">${m.s.slice(0, 2)}</text>` : '') + '</g>';   // the head; the first one starts with the message's prefix
       p.lines.forEach(cl => { const y = yL(cl.slot);
-        c += `<g class="rl-cell" data-sl="${cl.slot}"><rect class="rl-bg" x="${x + 1}" y="${y + 2}" width="${CELLW - 1}" height="${LB - 4}"/>` + chars(cl.t, cl.kk, tx + LX, y + 15, 'rl-t', CH) + '</g>'; });
+        c += `<g class="rl-cell${lit(cl.slot)}" data-sl="${cl.slot}"><rect class="rl-bg" x="${x + 1}" y="${y + 2}" width="${CELLW - 1}" height="${LB - 4}"/>` + chars(cl.t, cl.kk, tx + LX, y + 15, 'rl-t', CH) + '</g>'; });
       if (p.short) { const ys = yL(p.short.slots[0]), nr = Math.ceil(p.short.t.length / 22);
         p.short.slots.forEach(sl => { c += `<rect class="rl-hit" x="${x}" y="${yR(sl) + 2}" width="${CELLW}" height="${yE(sl) - yR(sl) - 4}"/>`; });
         c += `<rect class="rl-bg s" x="${x + 1}" y="${ys + 2}" width="${CELLW - 1}" height="${nr * 13 + 5}"/>`;
@@ -626,8 +629,8 @@ function drawAtlas() {                                   // every prefix as its 
   STRIP.forEach(s => { const y = yOf(s.d0); rows[y].push({ s, r: RG.find(r => r.id === s.id) || null, c: (X(s.d0) + (yOf(s.d1) === y ? X(s.d1) : fx(1))) / 2 }); });   // c: the middle of its dates, January at the left
   const pitch = y => (y < yZ ? C.rows[y + 1].top : H) - C.rows[y].top;                                 // a year's room, down to the next year
   const most = Math.max(...Object.values(rows).map(R => R.length)), low = Math.min(...Object.keys(rows).map(y => pitch(+y)));
-  const D0 = Math.max(26, Math.floor(Math.min(low - 14, (W - LABW - RP + 20) / most - 4)));   // what the shortest year and the fullest year allow
-  const dOf = y => Math.max(D0, Math.min(Math.round(D0 * 1.3), Math.floor(Math.min(pitch(y) - 14, (W - LABW - RP + 20) / rows[y].length - 4))));   // a year with more room gets rings up to 30% bigger (user 261128: bigger)
+  const D0 = Math.max(26, Math.floor(Math.min(low - 32, (W - LABW - RP + 20) / most - 4)));   // what the shortest year and the fullest year allow
+  const dOf = y => Math.max(D0, Math.min(Math.round(D0 * 1.3), Math.floor(Math.min(pitch(y) - 32, (W - LABW - RP + 20) / rows[y].length - 4))));   // 32: its label and clear air before the next year's rings   // a year with more room gets rings up to 30% bigger (user 261128: bigger)
   let bg = '', fg = '', rings = '';
   for (let y = yA; y <= yZ; y++) {
     const CR = C.rows[y], D = dOf(y), yT = CR.top - 8;   // at the very top of its year's row (user 261128: further up)
