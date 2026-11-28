@@ -15,7 +15,7 @@
             font-family: 'Roboto', sans-serif;
             background-color: #0d0d0d;
             color: #e0e0e0;
-            padding: 20px;
+            padding: 14px 20px 20px;
             margin: 0;
             max-width: 100%;
             overflow-x: hidden;
@@ -24,8 +24,8 @@
         h1 {
             color: #ffffff;
             border-bottom: 3px solid #4a9eff;
-            padding-bottom: 10px;
-            margin-bottom: 20px;
+            padding-bottom: 8px;
+            margin: 0 0 12px;
             font-size: clamp(1.2rem, 4vw, 1.5rem);
             word-wrap: break-word;
             overflow-wrap: break-word;
@@ -34,9 +34,9 @@
         /* Navigation */
         .nav-box {
             background-color: #1a1a1a;
-            padding: 10px 15px;
+            padding: 6px 12px;
             border-radius: 5px;
-            margin-bottom: 20px;
+            margin-bottom: 12px;
             border: 2px solid #4a9eff;
             display: flex;
             justify-content: space-between;
@@ -46,7 +46,7 @@
 
         .nav-link {
             display: inline-block;
-            padding: 8px 16px;
+            padding: 6px 14px;
             background-color: #4a9eff;
             color: #000;
             text-decoration: none;
@@ -95,8 +95,8 @@
         .notice {
             background: rgba(255, 193, 7, 0.15);
             border-left: 3px solid #ffc107;
-            padding: 12px 15px;
-            margin-bottom: 20px;
+            padding: 9px 14px;
+            margin-bottom: 12px;
             border-radius: 4px;
         }
 
@@ -124,15 +124,15 @@
         /* Stats section */
         .stats-section {
             display: flex;
-            gap: 12px;
-            margin: 15px 0;
+            gap: 10px;
+            margin: 12px 0 6px;
             flex-wrap: wrap;
         }
 
         .info-box {
             flex: 1;
             background-color: #1a1a1a;
-            padding: 15px;
+            padding: 10px 14px;
             border-radius: 5px;
             border-left: 4px solid #4a9eff;
         }
@@ -140,7 +140,7 @@
         /* Controls */
         .filter-controls, .sort-controls {
             background-color: #1a1a1a;
-            padding: 15px;
+            padding: 10px 14px;
             border-radius: 5px;
             flex: 1;
             min-width: 200px;
@@ -151,9 +151,9 @@
 
         .filter-group, .sort-buttons {
             display: flex;
-            gap: 15px;
+            gap: 6px 15px;
             flex-wrap: wrap;
-            margin-top: 10px;
+            margin-top: 6px;
         }
 
         .filter-checkbox {
@@ -212,8 +212,8 @@
 
         .group-heading {
             background-color: #2a2a2a;
-            padding: 10px 15px;
-            margin: 20px 0 10px 0;
+            padding: 7px 15px;
+            margin: 14px 0 8px 0;
             border-left: 5px solid;
             font-weight: bold;
             font-size: 1.1em;
@@ -229,7 +229,7 @@
         /* Stat cards */
         .stat-card {
             background-color: #1a1a1a;
-            padding: 15px;
+            padding: 10px 14px;
             border-radius: 5px;
             border-left: 4px solid #9063cd;
             display: flex;
@@ -265,7 +265,7 @@
             top: 0;
             z-index: 100;
             background-color: #0d0d0d;
-            padding: 15px 0;
+            padding: 10px 0;
             margin-bottom: 5px;
         }
 
@@ -418,7 +418,7 @@
             }
 
             .nav-box {
-                padding: 10px;
+                padding: 7px 8px;
             }
 
             .nav-link {
@@ -450,7 +450,7 @@
             .info-box {
                 min-width: 100%;
                 font-size: 0.85em;
-                padding: 12px;
+                padding: 9px 12px;
             }
 
             .filter-controls, .sort-controls {
@@ -526,6 +526,7 @@
                     <option value="68">68</option>
                     <option value="69">69</option>
                     <option value="70">70</option>
+                    <option value="71">71</option>
                     <option value="72">72</option>
                     <option value="75">75</option>
                     <option value="76">76</option>
@@ -1776,6 +1777,18 @@
             });
 
             sortMessages('grouped');
+        } else if (messagesContainer) {
+            // Single-group page: no controls are written, so nothing above
+            // builds the heading. Put the one group heading in by hand; the
+            // filter pass is skipped, since with no checkboxes it hides all.
+            const firstBlock = messagesContainer.querySelector('.message-block');
+            if (firstBlock) {
+                const g = firstBlock.getAttribute('data-group');
+                const only = document.createElement('div');
+                only.className = 'group-heading group-heading-' + g;
+                only.textContent = g === 'unclassified' ? 'Unknown Classification' : 'Group ' + g;
+                messagesContainer.insertBefore(only, firstBlock);
+            }
         }
 
         // Navigation jump handler
