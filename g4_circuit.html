@@ -261,6 +261,8 @@ button.pcap:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 /* the open message's name block inverted (black on white; white on black in the light theme), on the strip and on its card */
 .al-r.f .al-l,.pc.f .pc-h{background:var(--hd);color:var(--bg)}
 .al-r.f .al-l .pc-id b,.pc.f .pc-id b{color:var(--bg)}
+.al-r.f.fc .al-l,.pc.f.fc .pc-h{background:var(--fc);color:var(--fct)} .al-r.f.fc .al-l .pc-id b,.pc.f.fc .pc-id b{color:var(--fct)}   /* the open message, in its own color */
+body.cols-on .chip .lbl.len{fill:var(--mc)}   /* each column's length, in its message's color */
 .al-r{display:flex;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .al-r.f{border-color:var(--dim)}
 .al-l{position:sticky;left:0;z-index:1;flex:none;padding:3px 10px 3px 6px;background:var(--bg);border-right:1px solid var(--line);
@@ -967,7 +969,7 @@ function drawCircuit() {
     const landed = new Set();                              // reused either way: where blocks landed, and the blocks later messages took
     (byChild[k] || []).filter(live).forEach(l => l.mv.forEach(mv => { for (let p = Math.max(0, mv.ds); p < Math.min(m.L, mv.de); p++) landed.add(p); }));
     (bySrc[k] || []).filter(live).forEach(l => l.mv.forEach(mv => { for (let p = mv.s; p < mv.e; p++) landed.add(p); }));
-    let c = `<g class="chip" data-k="${k}">`;
+    let c = `<g class="chip" data-k="${k}" style="--mc:var(--sh${m.c})">`;
     const [yD, yW, yL] = EVA ? [12, 26, 66] : [24, 36, 49];   // the variant: the length as a big numeral right above its column
     c += `<text class="lbl" x="${x + CW / 2}" y="${yD}" text-anchor="middle">${m.d}</text>` +
          svgT(`class="lbl dow" x="${(x + CW / 2 - 3 * DA).toFixed(2)}" y="${yW}" text-anchor="middle"`, () => dow(m.w)) +   // the weekday centered in
@@ -1301,7 +1303,8 @@ function cardOf(k, mk, sub, o, fo, st) {                // fo: for the focus car
   const m = M[k], rows = cardRows(m);
   const head = `<div class="pc-h"><div class="pc-id"><b>${m.pr}-${m.L}</b><span class="pc-dt"><span>${m.d} ${biI(() => dow(m.w))}</span><span>${m.t} UTC</span></span></div></div>`;
   const body = rows.map(r => `<div class="pc-r"><i>${r.lab}</i>${pfx(m, r)}${chars(m, r.s, r.e, mk, fo)}</div>`).join('');
-  return { html: `<div class="pc${o === null ? ' f' : ''}" data-k="${k}"${o === null ? '' : ` data-o="${o}"`}${st ? ` style="${st}"` : ''}>${head}${body}${sub ? `<div class="pc-s"><div class="pc-sn">${sub}</div></div>` : ''}</div>`,
+  if (o === null && COLOURS) st = `--fc:var(--sh${m.c});--fct:var(--sht${m.c})`;
+  return { html: `<div class="pc${o === null ? ' f' : ''}${o === null && COLOURS ? ' fc' : ''}" data-k="${k}"${o === null ? '' : ` data-o="${o}"`}${st ? ` style="${st}"` : ''}>${head}${body}${sub ? `<div class="pc-s"><div class="pc-sn">${sub}</div></div>` : ''}</div>`,
            rows, hd: HD, h: HD + rows.length * PRH + 5 + (sub ? FT : 0) };
 }
 function rankOf(F, ins, outs) {                         // color slot per related message, nearest in time first: colors off = slot 0 (G4 pink)
@@ -1393,7 +1396,7 @@ function stripHtml(F, Lft, Rgt, show, fo, fmk, capIn, capOut) {   // capIn / cap
                                           st: shv(x.rank), sub: subLine(x.l.m, x.l.n, x.l.off) });
   rows.push({ head: capIn });                            // the top: the sources' caption, or the same room left empty (the cards' caption row)
   Lft.forEach((x, n) => rel(x, n, !show.in));
-  rows.push({ k: F, sh: 0, mk: fmk, o: null, cls: ' f', st: '', sub: '' });
+  rows.push({ k: F, sh: 0, mk: fmk, o: null, cls: COLOURS ? ' f fc' : ' f', st: COLOURS ? `--fc:var(--sh${M[F].c});--fct:var(--sht${M[F].c})` : '', sub: '' });
   Rgt.forEach((x, n) => rel(x, Lft.length + n, !show.out));
   if (capOut) rows.push({ head: capOut, foot: true });   // the bottom: the reusers' caption under their lines
   const lines = rows.filter(r => r.head === undefined);
@@ -1413,7 +1416,8 @@ function stripHtml(F, Lft, Rgt, show, fo, fmk, capIn, capOut) {   // capIn / cap
 // (outs, right); foc = the picked stacked cards, one per side { in, out } (index in that stack), act = the side ↑ / ↓ move
 let PIN = null, PREV_T = null;                           // the pinned selection; a hover only previews
 const SIDES = { in: true, out: true };                   // the panel's sides that are on (made from / reused by); kept while browsing
-let COLOURS = false; try { COLOURS = localStorage.getItem('g4-colours') === '1'; } catch (e) {}   // carried between this page and the ring page                                     // one colour per related message in the panel; off = everything G4 pink
+let COLOURS = false; try { COLOURS = localStorage.getItem('g4-colours') === '1'; } catch (e) {}
+document.body.classList.toggle('cols-on', COLOURS);   // carried between this page and the ring page                                     // one colour per related message in the panel; off = everything G4 pink
 let ALIGN = false;                                       // the panel's layout: the cards, or the messages lined up on one strip (H switches)
 try { ALIGN = localStorage.getItem('g4-panel') === 'aligned'; } catch (e) {}
 const ALN_X = {};                                        // where the strip was left, per message, while browsing
@@ -1498,7 +1502,7 @@ function flipLayout() {                                  // H / the bar: the pan
   if (SEL && dock.classList.contains('on')) openDock(SEL.k, { foc: SEL.foc, quiet: true, preview: SEL.preview });
 }
 function flipColours() {                                 // C / the bar: one color per related message, or all G4 pink
-  COLOURS = !COLOURS;
+  COLOURS = !COLOURS; document.body.classList.toggle('cols-on', COLOURS);
   try { localStorage.setItem('g4-colours', COLOURS ? '1' : '0'); } catch (e) {}
   paintBarRight();
   if (SEL && dock.classList.contains('on')) openDock(SEL.k, { foc: SEL.foc, quiet: true, preview: SEL.preview });

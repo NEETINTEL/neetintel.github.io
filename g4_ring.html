@@ -97,6 +97,7 @@ rect.rl-k1{fill:color-mix(in srgb,var(--g4) 20%,var(--bg))}
 .rg-c{fill:var(--track)}
 [data-k]:hover .rg-c{fill:var(--g4)}
 .rg-o{fill:var(--bg);stroke:var(--dim);stroke-width:1.2}
+#ring [data-k]:hover .rg-o,#ring .pin .rg-o{fill:var(--g4);stroke:var(--g4);stroke-width:3} .cols #ring [data-k]:hover .rg-o,.cols #ring .pin .rg-o{fill:var(--mc);stroke:var(--mc)}
 .rg-sp{fill:none;stroke:var(--grid);stroke-width:1}
 .rg-gap{fill:none;stroke:var(--mut);stroke-width:1;stroke-dasharray:2 3}
 .rg-tk{stroke:var(--rul);stroke-width:1}
@@ -363,7 +364,7 @@ function drawBar() {
 function toggleHelp(show) {                              // the key list, as the circuit's
   const h = document.getElementById('help'); show = show === undefined ? h.hidden : show;
   if (show) {
-    const K = [['Enter ↓', 'open the chosen prefix', '選んだ接頭辞を開く'], ['← →', 'previous / next prefix', '前 / 次の接頭辞'], ['↑', 'all prefixes', '全接頭辞'],
+    const K = [['Enter ↓', 'open the chosen prefix', '選んだ接頭辞を開く'], ['← →', 'previous / next prefix', '前 / 次の接頭辞'], ['↑ ↓', 'previous / next message', '前 / 次のメッセージ'],
                ['C', 'colors on / off', '色分け 入 / 切'], ['S', 'circuit page', '回路図のページ'], ['Esc', 'close', '閉じる'], ['J', '日本語 / English', '日本語 / English'], ['A', 'light / dark', 'ライト / ダーク']];
     const list = J => K.map(([k, en, j]) => `<b>${k}</b><span>${J ? j : en}</span>`).join('');
     h.innerHTML = `<div class="hh">${lab('キー操作', 'Keys')}<button type="button" class="tc x" data-x ${tt('close (Esc)', '閉じる（Esc）')}>${IC.x}</button></div>` +
@@ -449,19 +450,21 @@ function drawRails() {
       if (q && cls === 'rl-t') bg += `<rect class="rl-k${q}" x="${cx}" y="${y - 10}" width="${w + .3}" height="13"/>`;
       tx += `<tspan x="${cx}"${q ? ` class="k${q}"` : ''}>${t[j]}</tspan>`; }
     return bg + tx + '</text>'; };
-  const hbOf = sl => (heads[sl] && heads[sl].length) || (trs[sl] && trs[sl].length) ? HB : 0, YS = [];
-  for (let sl = 0, y = HDR; sl <= NR; sl++) { if (sl && sl < NR) y += (runOf(sl) - runOf(sl - 1)) * GAP; YS.push(y); if (sl < NR) y += hbOf(sl) + LB; }
-  const yR = sl => YS[Math.min(sl, NR)], yL = sl => yR(sl) + hbOf(sl), yE = sl => yL(sl) + LB;   // a slot's top, its line rail's top, its end
-  const yBot = NR ? yE(NR - 1) : HDR;                     // no line known: the messages are listed right under their headings
-  const offL = cols.map(c => c.off ? Math.ceil((c.m.L - 2) / 22) : 0), yOff = yBot + 34;
   if (SNAP !== null && !(SNAP < NR && cols.some(c => c.o.cs.some(x => x[0] === SNAP)))) SNAP = null;
+  // messages with no line on the list are written in a strip of their own under the last rail (user 261128: tried under the headings, where they read as
+  // sitting on the first rail; "made more sense at the bottom")
+  const offL = cols.map(c => c.off ? Math.ceil((c.m.L - 2) / 22) : 0), anyOff = SNAP === null && cols.some(c => c.off), TOPX = 0;
+  const hbOf = sl => (heads[sl] && heads[sl].length) || (trs[sl] && trs[sl].length) ? HB : 0, YS = [];
+  for (let sl = 0, y = HDR + TOPX; sl <= NR; sl++) { if (sl && sl < NR) y += (runOf(sl) - runOf(sl - 1)) * GAP; YS.push(y); if (sl < NR) y += hbOf(sl) + LB; }
+  const yR = sl => YS[Math.min(sl, NR)], yL = sl => yR(sl) + hbOf(sl), yE = sl => yL(sl) + LB;   // a slot's top, its line rail's top, its end
+  const yBot = NR ? yE(NR - 1) : HDR, yOff = yBot + 30;   // no line known: only the strip
   const xi = {}; let nv = 0;                               // where each column stands: all of them, or only the snapped line's carriers
   cols.forEach((c, ci) => { if (SNAP === null || c.o.cs.some(x => x[0] === SNAP)) xi[ci] = nv++; });
   const xOf = ci => xi[ci] * COLW + 6;
   const LIT = new Set();                                   // snapped: every line all the shown messages carry is lit, not only the one clicked (user 261128)
   if (SNAP !== null) for (let sl = 0; sl < NR; sl++) if (cols.every((c, ci) => xi[ci] === undefined || c.o.cs.some(x => x[0] === sl))) LIT.add(sl);
   const lit = sl => LIT.has(+sl) ? ' lit' : '';
-  const anyOff = SNAP === null && cols.some(c => c.off), H = (anyOff ? yOff + Math.max(1, ...offL) * 13 : yBot + 18) + 10, W = Math.max(nv * COLW + 8, 200);
+  const H = (anyOff ? yOff + Math.max(1, ...offL) * 13 : yBot + 18) + 10, W = Math.max(nv * COLW + 8, 200);
   let g = '', wg = '', cg = '', lg = '', defs = '', nw = 0;
   const wire = (ca, cb, y, cls, sl) => { const x1 = xOf(ca) + CELLW, x2 = xOf(cb), id = 'wg' + nw++;   // one message's color at its end, the other's at its own
     defs += `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${x1}" x2="${x2}" y1="0" y2="0"><stop offset="0" style="stop-color:var(--sh${cols[ca].m.c})"/><stop offset="1" style="stop-color:var(--sh${cols[cb].m.c})"/></linearGradient>`;
@@ -574,6 +577,14 @@ const msgKey = m => { const same = ALLM.filter(x => x.pr === m.pr && x !== m); l
   if (same.some(x => x.d === m.d)) { key += '-' + m.L; if (same.some(x => x.d === m.d && x.L === m.L)) key += '-' + m.t.replace(':', ''); }
   return key; };
 const addr = () => '?' + CUR.pr.toLowerCase() + (PIN !== null && CUR.msgs[+PIN] ? '-' + msgKey(CUR.msgs[+PIN]) : '');
+function stepMsg(d) {                                     // hold the previous / next message of this prefix, round from the last to the first
+  const n = CUR.msgs.length; if (!n) return;
+  const at = PIN === null ? (d > 0 ? -1 : n) : +PIN; PIN = String((at + d + n) % n);
+  if (SNAP !== null && !CUR.msgs[+PIN].rg.some(c => c[0] === SNAP)) { SNAP = null; drawRails(); }   // a snapped rail it does not carry lets go
+  hl(null); setUrl();
+  const g = document.querySelector(`#rails .sc [data-k="${PIN}"]`), sc = document.querySelector('#rails .sc');   // its column into view
+  if (g && sc) { const x = g.getBBox().x; if (x < sc.scrollLeft + 20 || x + 190 > sc.scrollLeft + sc.clientWidth) sc.scrollTo({ left: Math.max(0, x - 40), behavior: 'smooth' }); }
+}
 const toCircuit = () => { location.href = 'g4_circuit.html' + (onB() ? addr() : '#' + CUR.pr.toLowerCase()); };   // from the first screen: the circuit's first screen, the same prefix chosen
 const onB = () => document.body.classList.contains('on-b');      // the one-prefix screen is showing
 const setUrl = () => { try { history.replaceState(null, '', onB() ? addr() : location.pathname); } catch (e) {} };
@@ -692,8 +703,10 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { if (!document.getElementById('help').hidden) toggleHelp(false); else if (SNAP !== null) { SNAP = null; drawRails(); hl(null); } else { PIN = null; hl(null); setUrl(); } }
   if (e.key === 's' || e.key === 'S') toCircuit();
   if (e.key === '?' || e.key === '/') { e.preventDefault(); toggleHelp(); }
-  if (e.key === 'ArrowUp' && onB()) { e.preventDefault(); flip(false); }
-  if ((e.key === 'ArrowDown' || e.key === 'Enter') && !onB() && !(e.target.closest && e.target.closest('button, a'))) { e.preventDefault(); flip(true); }
+  // as on the circuit: on a prefix's screen ↑ / ↓ are the previous / next message (back to every prefix is the triangle's job);
+  // on the first screen ↑ is the previous prefix, ↓ / Enter open the chosen one
+  if (e.key === 'ArrowUp') { e.preventDefault(); if (onB()) stepMsg(-1); else pick(RG[(RG.indexOf(CUR) - 1 + RG.length) % RG.length].id); }
+  if (e.key === 'ArrowDown' || (e.key === 'Enter' && !onB() && !(e.target.closest && e.target.closest('button, a')))) { e.preventDefault(); if (onB()) stepMsg(1); else flip(true); }
   if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); pick(RG[(RG.indexOf(CUR) + (e.key === 'ArrowLeft' ? -1 : 1) + RG.length) % RG.length].id); }
 });
 document.addEventListener('langchange', () => { if (CUR) { drawBar(); toggleHelp(false); drawRails(); drawRing(); drawAtlas(); hl(null); } });
