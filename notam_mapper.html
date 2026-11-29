@@ -752,7 +752,7 @@ const NON_WAYPOINT_5LETTER = new Set([
 
 // === NAMED FIXES ===
 // Named fixes come from, in order: the hand entries in KNOWN_WAYPOINTS, the FAA
-// fix table next to this page (notam_mapper_waypoints.json, rebuilt each 28-day NASR
+// fix table in notam_mapper_auxiliary/ beside this page (notam_mapper_waypoints.json, rebuilt each 28-day NASR
 // cycle by build_notam_waypoints_json.py), then the FAA map layers below for anything
 // the table lacks, mostly foreign fixes. Many ordinary
 // NOTAM words are also fix names somewhere in the world (BRAVO, KELLY, ALPHA,
@@ -880,7 +880,7 @@ async function queryFixLayer(layer, idents) {
 // flat [lat, lng] lists, with two pairs if the FAA lists a name twice. If it
 // can't load (offline, or the page opened from disk) the map layers cover, and
 // the next lookup tries again.
-const FIX_TABLE_URL = 'notam_mapper_waypoints.json';
+const FIX_TABLE_URL = 'notam_mapper_auxiliary/notam_mapper_waypoints.json';
 let fixTablePromise = null;
 function loadFixTable() {
   if (!fixTablePromise) {
