@@ -551,7 +551,7 @@
   /* a block's tag: the Japanese in an orange box, the English beside it in orange on black (BRS .eva-tag) */
   .eva-tag { display: inline-flex; align-items: stretch; line-height: 1; white-space: nowrap; font-size: 13px; }
   .eva-tag.sm { font-size: 11px; }
-  .eva-tag b, .eva-tag i { display: inline-block; padding: 0.25em 0.45em; }
+  .eva-tag b, .eva-tag i { display: inline-block; padding: calc(0.25em + var(--ink, 0px)) 0.45em calc(0.25em - var(--ink, 0px)); }
   .eva-tag b { font-family: var(--eva-kanji-sm); font-weight: 700; background: var(--eva-orange); color: #000; border: 1px solid transparent; }
   .eva-tag i { font-family: var(--eva-sans); font-weight: 700; font-style: normal; text-transform: uppercase; letter-spacing: 0.04em;
                color: var(--eva-orange); background: var(--eva-bg); border: 1px solid var(--eva-orange); border-left: none; padding-right: 0.5em; }
@@ -657,6 +657,13 @@
   .clock-cells .c { width: var(--colon-w, 0.3em); margin: 0 calc(var(--colon-w, 0.3em) * (var(--squeeze) - 1) / 2); }
   .clock-cells .g { display: inline-block; width: 0.3em; }
   .clock-cells .u { display: inline-block; margin-left: 0.3em; transform: scaleX(var(--squeeze)); transform-origin: 0 50%; }
+  /* the page's own tooltips: the map's dark box and sidebar, the stream's mono */
+  .nm-tip { position: fixed; z-index: 3000; max-width: 320px; padding: 6px 9px 7px; background: rgba(5,1,0,0.96); border-left: 3px solid var(--eva-orange);
+            color: var(--eva-ink); font-family: var(--eva-mono); font-size: 11px; line-height: 1.4; pointer-events: none; box-shadow: 0 0 0 1px var(--eva-line); }
+  .nm-tip kbd { display: inline-block; min-width: 1.5em; margin-left: 4px; padding: 0 4px; text-align: center; font-family: var(--eva-mono); font-weight: 700;
+                font-size: 10px; color: #000; background: var(--eva-orange); }
+  body.simple .nm-tip { background: #000; color: #fff; border-left-color: #ffe14d; box-shadow: 0 0 0 1px #6e6e6e; font-size: 13px; }
+  body.simple .nm-tip kbd { background: #ffe14d; }
   /* the header's switches: the stream's tags, lit when on, dim when off */
   .hud-toggles { display: flex; gap: 8px; align-items: center; }   /* (beside the title: user, 11-29) */
   .hud-toggles + .hud-clock { margin-left: auto; }
@@ -668,7 +675,8 @@
   /* the zoom bar, on the map's left edge */
   .nm-zoombar { position: fixed; left: 12px; top: 50%; transform: translateY(-50%); z-index: 1000; display: flex; flex-direction: column;
                 align-items: center; gap: 5px; user-select: none; }
-  .zb-head { font-family: var(--eva-kanji-sm); font-weight: 700; font-size: 10px; color: #000; background: var(--eva-orange); padding: 2px 4px; }
+  .zb-head { font-family: var(--eva-kanji-sm); font-weight: 700; font-size: 10px; line-height: 1; color: #000; background: var(--eva-orange);
+             padding: calc(3px + var(--ink, 0px)) 4px calc(3px - var(--ink, 0px)); }
   .zb-track { position: relative; width: 6px; height: 220px; border: 1px solid var(--eva-line); background: rgba(5,1,0,0.85);
                cursor: ns-resize; touch-action: none; }
   .zb-track::before { content: ''; position: absolute; inset: -6px -9px; }   /* (a wider grip than it looks) */
@@ -696,6 +704,7 @@
     <button class="eva-tag sm hud-toggle" id="tgNames" onclick="toggleNames()" title="Place names: countries, seas, towns and cities, more as you zoom in (key N)"><b>地名</b><i>NAMES</i></button>
     <button class="eva-tag sm hud-toggle" id="tgPlan" onclick="togglePlan()" title="Flight plan: chain each filing's lettered areas (AREA A, B, C ...) in order, great-circle legs with true course and distance. Inferred from the letters: the NOTAMs give no route (key P)"><b>航路</b><i>FLIGHT PLAN</i></button>
     <button class="eva-tag sm hud-toggle" id="tgSimple" onclick="toggleSimple()" title="View type: the livestream's look, or a plain one with high contrast, colour-blind-safe colours and bigger type (key V)"><b>表示</b><i>VIEW TYPE</i></button>
+    <button class="eva-tag sm hud-toggle hud-action" id="tgFit" onclick="fitPressed()" title="Fit the map to every NOTAM on it (key F)"><b>全体</b><i>FIT</i></button>
   </div>
   <div class="hud-clock clock-cells" id="clock">--:--:--</div>
 </div>
@@ -726,7 +735,6 @@
       <div class="no-data">No data</div>
     </div>
     <div class="notam-list-footer">
-      <button class="btn btn-fit" onclick="fitAll()">FIT</button>
       <button class="btn btn-kml" onclick="exportKml()" title="Download plotted NOTAMs as KML">KML</button>
       <button class="btn btn-share" onclick="shareNotams()" title="Copy a shareable link containing all entered NOTAMs">SHARE</button>
       <button class="btn btn-clear" onclick="clearAll()">CLEAR</button>
@@ -2247,12 +2255,20 @@ function toggleSimple() {
 }
 document.getElementById('tgNames').classList.toggle('on', namesOn);
 document.getElementById('tgSimple').classList.toggle('on', simpleOn);
-// N, P and V press the header's switches (user, 11-29): not while typing in a field, nor with Cmd, Ctrl or Alt held
+// FIT (user, 11-29: "'fit' should be a top of page toggle"): an action, not a state, so it lights for a moment when pressed
+function fitPressed() {
+  fitAll();
+  const b = document.getElementById('tgFit');
+  b.classList.add('on');
+  clearTimeout(b._off);
+  b._off = setTimeout(() => b.classList.remove('on'), 450);
+}
+// N, P, V and F press the header's switches (user, 11-29): not while typing in a field, nor with Cmd, Ctrl or Alt held
 document.addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
   const t = e.target;
   if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
-  const act = { n: toggleNames, p: togglePlan, v: toggleSimple }[e.key.toLowerCase()];
+  const act = { n: toggleNames, p: togglePlan, v: toggleSimple, f: fitPressed }[e.key.toLowerCase()];
   if (act) { e.preventDefault(); act(); }
 });
 // The zoom bar (user, 11-29: "not wild about the +/- ... maybe a zoom bar on the side", "that bar should be like,
@@ -2309,6 +2325,66 @@ document.addEventListener('keydown', e => {
   map.on('zoomend', () => { if (!drag) paint(map.getZoom()); });
   paint(map.getZoom());
 })();
+// Tooltips in the page's look, not the browser's (user, 11-29: "dont use browser tooltips, but generate them
+// yourself so they match the page aesthetic"): any element's title moves to data-tip the moment the pointer is on
+// it (before the browser would show its own), and after a short pause a dark box with the map's sidebar shows the
+// text beside it, below if there's room, else above; a trailing "(key X)" becomes a keycap. Gone on leaving, on
+// pressing, on scrolling.
+(() => {
+  const tip = document.createElement('div');
+  tip.className = 'nm-tip';
+  tip.hidden = true;
+  document.body.appendChild(tip);
+  let timer = 0, cur = null;
+  const hide = () => { clearTimeout(timer); tip.hidden = true; cur = null; };
+  const show = el => {
+    const raw = el.dataset.tip || '', key = /\s*\(key ([A-Z0-9+-])\)\s*$/i.exec(raw);
+    tip.innerHTML = esc(key ? raw.slice(0, key.index) : raw) + (key ? ` <kbd>${esc(key[1].toUpperCase())}</kbd>` : '');
+    tip.hidden = false;
+    const r = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight, gap = 8;
+    let x = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2));
+    let y = r.bottom + gap;
+    if (y + h > innerHeight - 8) y = Math.max(8, r.top - gap - h);
+    tip.style.left = `${Math.round(x)}px`;
+    tip.style.top = `${Math.round(y)}px`;
+  };
+  document.addEventListener('mouseover', e => {
+    const el = e.target.closest && e.target.closest('[title], [data-tip]');
+    if (el === cur) return;
+    hide();
+    if (!el) return;
+    if (el.hasAttribute('title')) { el.dataset.tip = el.getAttribute('title'); el.removeAttribute('title'); }
+    if (!el.dataset.tip) return;
+    cur = el;
+    timer = setTimeout(() => { if (cur === el && el.isConnected) show(el); }, 380);
+  });
+  document.addEventListener('mousedown', hide, true);
+  document.addEventListener('keydown', hide, true);
+  window.addEventListener('scroll', hide, true);
+  map.on('movestart zoomstart', hide);
+})();
+// The tags' words centred on their ink, not their line (user, 11-29: "is your vertical centering quite right..?"): a
+// line box keeps room for descenders, so capitals and kanji sat high with even padding. Each tag's own text is measured
+// in its own face once the faces have loaded, and --ink moves it down (or up) by the gap between the ink's middle and
+// the line's, as the stream's tags do (BRS .eva-tag --ink).
+function centerInk() {
+  const c = document.createElement('canvas').getContext('2d');
+  for (const el of document.querySelectorAll('.eva-tag b, .eva-tag i, .zb-head')) {
+    el.style.setProperty('--ink', '0px');
+    const cs = getComputedStyle(el), fs = parseFloat(cs.fontSize);
+    c.font = `${cs.fontStyle} ${cs.fontWeight} ${fs}px ${cs.fontFamily}`;
+    const m = c.measureText(cs.textTransform === 'uppercase' ? el.textContent.toUpperCase() : el.textContent);
+    // where the browser actually put the baseline: a zero-size box sitting on it
+    const probe = document.createElement('span');
+    probe.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline';
+    el.appendChild(probe);
+    const base = probe.getBoundingClientRect().top, box = el.getBoundingClientRect();
+    probe.remove();
+    const inkMid = base - (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
+    el.style.setProperty('--ink', `${((box.top + box.bottom) / 2 - inkMid).toFixed(2)}px`);
+  }
+}
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(() => requestAnimationFrame(centerInk));
 function setSimple(on) {
   simpleOn = on;
   try { localStorage.setItem('nm.simple', on ? '1' : '0'); } catch (e) { /* storage unavailable */ }
