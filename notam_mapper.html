@@ -8,33 +8,43 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/lz-string@1.5.0/libs/lz-string.min.js"></script>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Barlow+Semi+Condensed:wght@400;500;600;700&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;700&family=Roboto+Condensed:wght@400;600;700&family=Shippori+Mincho+B1:wght@800&family=Zen+Kaku+Gothic+New:wght@900&display=swap');
+  /* the livestream's faces (BRS ?view=onair): condensed Helvetica caps for labels where installed, Roboto Condensed
+     otherwise; IBM Plex Mono for data; Shippori Mincho for the clock; a gothic for the tags' kanji */
+  @font-face { font-family: "EVA Helvetica"; src: local("HelveticaNeue-CondensedBold"), local("Helvetica Neue Condensed Bold"); font-weight: 700; }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
   :root {
+    /* the livestream's palette (BRS on air): orange on black */
+    --eva-bg: #050100; --eva-ink: #ffe2c2; --eva-amber: #ffb000; --eva-orange: #ff6a00;
+    --eva-red: #ff2a14; --eva-line: #5a2208; --eva-dim: #b8642e;
+    --eva-mincho: "Shippori Mincho B1", "Hiragino Mincho ProN", "Yu Mincho", serif;
+    --eva-kanji-sm: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Zen Kaku Gothic New", sans-serif;
+    --eva-sans: "EVA Helvetica", "Roboto Condensed", "Helvetica Neue", sans-serif;
+    --eva-mono: "IBM Plex Mono", monospace;
     --nerv-orange: #FF9830;
     --nerv-orange-dim: #C87020;
     --nerv-orange-hot: #FFCC50;
-    --nerv-green: #50FF50;
+    --nerv-green: #ffb000;
     --nerv-green-dim: #30BB30;
     --nerv-cyan: #20F0FF;
     --nerv-cyan-dim: #10A0B0;
-    --nerv-red: #FF3030;
+    --nerv-red: #ff2a14;
     --nerv-red-dim: #CC2020;
     --nerv-amber: #FFAA00;
     --nerv-yellow: #FFE820;
     --nerv-magenta: #F030C0;
-    --nerv-steel: #D8D8D0;
+    --nerv-steel: var(--eva-ink);
     --nerv-steel-dim: #888880;
     --nerv-void: #000000;
     --nerv-panel: #0C0C0A;
   }
 
   body {
-    background: var(--nerv-void);
-    color: #D8D8D0;
-    font-family: 'Barlow Semi Condensed', sans-serif;
+    background: var(--eva-bg);
+    color: var(--eva-ink);
+    font-family: var(--eva-sans);
     overflow: hidden;
     height: 100vh;
     position: relative;
@@ -43,34 +53,34 @@
   #map { width: 100%; height: 100vh; z-index: 2; position: relative; }
   .leaflet-control-attribution { display: none !important; }
   .leaflet-control-zoom a {
-    background: var(--nerv-void) !important;
-    color: #D8D8D0 !important;
-    border: 1px solid rgba(255,255,255,0.2) !important;
+    background: var(--eva-bg) !important;
+    color: var(--eva-ink) !important;
+    border: 1px solid rgba(255,226,194,0.2) !important;
     border-radius: 0 !important;
-    font-family: 'JetBrains Mono', monospace !important;
+    font-family: var(--eva-mono) !important;
     font-weight: 500 !important;
     font-size: 14px !important;
   }
-  .leaflet-control-zoom a:hover { background: rgba(255,255,255,0.08) !important; }
+  .leaflet-control-zoom a:hover { background: rgba(255,226,194,0.08) !important; }
   .leaflet-control-zoom { border-radius: 0 !important; }
   .leaflet-top.leaflet-left { top: 50px; }
 
   /* HEADER */
   .hud-header {
     position: fixed; top: 0; left: 0; right: 0; height: 40px;
-    background: var(--nerv-void);
+    background: var(--eva-bg);
     display: flex; align-items: center; padding: 0 16px;
     z-index: 1000;
-    border-bottom: 1px solid rgba(255,255,255,0.12);
+    border-bottom: 1px solid rgba(255,226,194,0.12);
   }
   .hud-header h1 {
-    font-family: 'Barlow Semi Condensed', sans-serif;
+    font-family: var(--eva-sans);
     font-size: 14px; font-weight: 600; letter-spacing: 0.02em;
-    color: #FFFFFF;
+    color: var(--eva-ink);
   }
   .hud-clock {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 12px; font-weight: 500; color: rgba(255,255,255,0.8);
+    font-family: var(--eva-mono);
+    font-size: 12px; font-weight: 500; color: rgba(255,226,194,0.8);
     letter-spacing: 0.04em; margin-left: auto;
     font-variant-numeric: tabular-nums;
   }
@@ -85,92 +95,92 @@
 
   /* INPUT PANEL */
   .input-panel {
-    background: var(--nerv-void);
-    border: 1px solid rgba(255,255,255,0.12);
+    background: var(--eva-bg);
+    border: 1px solid rgba(255,226,194,0.12);
     flex-shrink: 0;
   }
   .panel-title-bar {
-    background: rgba(255,255,255,0.04);
+    background: rgba(255,226,194,0.04);
     padding: 4px 10px; display: flex; align-items: center; gap: 10px;
-    border-bottom: 1px solid rgba(255,255,255,0.08);
+    border-bottom: 1px solid rgba(255,226,194,0.08);
   }
   .panel-title-bar span {
-    font-family: 'Barlow Semi Condensed', sans-serif;
+    font-family: var(--eva-sans);
     font-size: 11px; font-weight: 600; letter-spacing: 0.02em;
-    color: #FFFFFF;
+    color: var(--eva-ink);
   }
   .panel-body { padding: 6px; }
   .input-panel textarea {
     width: 100%; height: 90px;
     min-height: 60px; max-height: 300px;
-    background: var(--nerv-void);
-    border: 1px solid rgba(255,255,255,0.15); border-radius: 0;
-    color: #D8D8D0;
-    font-family: 'JetBrains Mono', monospace;
+    background: var(--eva-bg);
+    border: 1px solid rgba(255,226,194,0.15); border-radius: 0;
+    color: var(--eva-ink);
+    font-family: var(--eva-mono);
     font-size: 10px; font-weight: 400;
     padding: 6px 8px; resize: vertical; outline: none;
   }
-  .input-panel textarea:focus { border-color: rgba(255,255,255,0.4); }
-  .input-panel textarea::placeholder { color: rgba(255,255,255,0.12); }
+  .input-panel textarea:focus { border-color: rgba(255,226,194,0.4); }
+  .input-panel textarea::placeholder { color: rgba(255,226,194,0.12); }
   .input-hint {
     font-size: 9px; font-weight: 500; letter-spacing: 0.08em;
-    color: rgba(255,255,255,0.3); margin-top: 4px; text-transform: uppercase;
+    color: rgba(255,226,194,0.3); margin-top: 4px; text-transform: uppercase;
   }
   .btn-row { display: flex; gap: 4px; margin-top: 2px; }
   .btn {
     flex: 1; padding: 5px 8px;
-    font-family: 'JetBrains Mono', monospace;
+    font-family: var(--eva-mono);
     font-size: 10px; font-weight: 700;
     letter-spacing: 0.1em; text-transform: uppercase;
     border: 1px solid; border-radius: 0;
-    cursor: pointer; background: var(--nerv-void);
+    cursor: pointer; background: var(--eva-bg);
   }
-  .btn-add { border-color: rgba(255,255,255,0.2); color: rgba(255,255,255,0.7); }
-  .btn-add:hover { background: rgba(255,255,255,0.06); color: #FFFFFF; }
-  .btn-clear { border-color: rgba(255,255,255,0.2); color: rgba(255,255,255,0.7); flex: 1; }
-  .btn-clear:hover { background: rgba(255,255,255,0.06); color: #FFFFFF; }
-  .btn-fit { border-color: rgba(255,255,255,0.2); color: rgba(255,255,255,0.7); flex: 1; }
-  .btn-fit:hover { background: rgba(255,255,255,0.06); color: #FFFFFF; }
-  .btn-kml { border-color: rgba(255,255,255,0.2); color: rgba(255,255,255,0.7); flex: 1; }
-  .btn-kml:hover { background: rgba(255,255,255,0.06); color: #FFFFFF; }
+  .btn-add { border-color: rgba(255,226,194,0.2); color: rgba(255,226,194,0.7); }
+  .btn-add:hover { background: rgba(255,226,194,0.06); color: var(--eva-ink); }
+  .btn-clear { border-color: rgba(255,226,194,0.2); color: rgba(255,226,194,0.7); flex: 1; }
+  .btn-clear:hover { background: rgba(255,226,194,0.06); color: var(--eva-ink); }
+  .btn-fit { border-color: rgba(255,226,194,0.2); color: rgba(255,226,194,0.7); flex: 1; }
+  .btn-fit:hover { background: rgba(255,226,194,0.06); color: var(--eva-ink); }
+  .btn-kml { border-color: rgba(255,226,194,0.2); color: rgba(255,226,194,0.7); flex: 1; }
+  .btn-kml:hover { background: rgba(255,226,194,0.06); color: var(--eva-ink); }
   .btn-kml:disabled { opacity: 0.35; cursor: not-allowed; }
-  .btn-share { border-color: rgba(255,255,255,0.2); color: rgba(255,255,255,0.7); flex: 1; }
-  .btn-share:hover { background: rgba(255,255,255,0.06); color: #FFFFFF; }
+  .btn-share { border-color: rgba(255,226,194,0.2); color: rgba(255,226,194,0.7); flex: 1; }
+  .btn-share:hover { background: rgba(255,226,194,0.06); color: var(--eva-ink); }
   .btn-share.copied { border-color: var(--nerv-green); color: var(--nerv-green); }
 
   .notam-list-footer {
     padding: 6px; flex-shrink: 0;
     display: flex; gap: 4px;
-    border-top: 1px solid rgba(255,255,255,0.08);
+    border-top: 1px solid rgba(255,226,194,0.08);
   }
   .notam-list-panel.collapsed .notam-list-footer { display: none; }
 
   .collapse-toggle {
     position: absolute; top: 2px; right: 6px;
-    background: none; border: none; color: rgba(255,255,255,0.25);
+    background: none; border: none; color: rgba(255,226,194,0.25);
     cursor: pointer; font-size: 13px;
-    font-family: 'JetBrains Mono', monospace; padding: 2px 4px;
+    font-family: var(--eva-mono); padding: 2px 4px;
   }
-  .collapse-toggle:hover { color: #FFFFFF; }
+  .collapse-toggle:hover { color: var(--eva-ink); }
   .input-panel.collapsed .panel-body { display: none; }
 
   /* NOTAM LIST */
   .notam-list-panel {
-    background: var(--nerv-void);
-    border: 1px solid rgba(255,255,255,0.12);
+    background: var(--eva-bg);
+    border: 1px solid rgba(255,226,194,0.12);
     display: flex; flex-direction: column;
     flex: 1 1 auto; min-height: 0;
   }
   .notam-list-header {
-    background: rgba(255,255,255,0.04);
+    background: rgba(255,226,194,0.04);
     padding: 4px 10px; display: flex; align-items: baseline; gap: 8px;
-    border-bottom: 1px solid rgba(255,255,255,0.08); flex-shrink: 0;
+    border-bottom: 1px solid rgba(255,226,194,0.08); flex-shrink: 0;
     cursor: pointer;
   }
-  .notam-list-header:hover { background: rgba(255,255,255,0.08); }
+  .notam-list-header:hover { background: rgba(255,226,194,0.08); }
   .list-collapse-toggle {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 12px; color: rgba(255,255,255,0.5);
+    font-family: var(--eva-mono);
+    font-size: 12px; color: rgba(255,226,194,0.5);
     margin-left: auto; user-select: none;
   }
   .notam-list-panel.collapsed .notam-list-body { display: none; }
@@ -195,69 +205,69 @@
   }
   .notam-card.expired .notam-card-type { opacity: 0.4; }
   .notam-list-header h3 {
-    font-family: 'Barlow Semi Condensed', sans-serif;
+    font-family: var(--eva-sans);
     font-size: 11px; font-weight: 600; letter-spacing: 0.02em;
-    color: #FFFFFF;
+    color: var(--eva-ink);
   }
   .notam-list-count {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 10px; font-weight: 500; color: rgba(255,255,255,0.6);
+    font-family: var(--eva-mono);
+    font-size: 10px; font-weight: 500; color: rgba(255,226,194,0.6);
     font-variant-numeric: tabular-nums;
   }
   .notam-list-body { overflow-y: auto; flex: 1; padding: 4px; }
   .notam-list-body::-webkit-scrollbar { width: 3px; }
-  .notam-list-body::-webkit-scrollbar-track { background: var(--nerv-void); }
-  .notam-list-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); }
+  .notam-list-body::-webkit-scrollbar-track { background: var(--eva-bg); }
+  .notam-list-body::-webkit-scrollbar-thumb { background: rgba(255,226,194,0.2); }
 
   .notam-card {
-    background: var(--nerv-void);
+    background: var(--eva-bg);
     border: none;
-    border-bottom: 1px solid rgba(255,255,255,0.06);
+    border-bottom: 1px solid rgba(255,226,194,0.06);
     padding: 5px 8px;
     cursor: pointer; transition: background 0.1s, opacity 0.1s;
   }
-  .notam-card:hover { background: rgba(255,255,255,0.03); }
+  .notam-card:hover { background: rgba(255,226,194,0.03); }
   .notam-card.dimmed { opacity: 0.2; }
   .notam-card.dimmed:hover { opacity: 0.6; }
   .notam-card-header { display: flex; align-items: center; gap: 6px; margin-bottom: 2px; }
   .notam-card-id {
-    font-family: 'Barlow Semi Condensed', sans-serif;
+    font-family: var(--eva-sans);
     font-size: 11px; font-weight: 600; letter-spacing: 0.02em; flex: 1;
-    color: #FFFFFF;
+    color: var(--eva-ink);
   }
   .notam-card-type {
-    font-family: 'JetBrains Mono', monospace;
+    font-family: var(--eva-mono);
     font-size: 8px; font-weight: 700; letter-spacing: 0.08em;
-    padding: 1px 5px; border: 1px solid rgba(255,255,255,0.15);
-    text-transform: uppercase; color: rgba(255,255,255,0.55);
+    padding: 1px 5px; border: 1px solid rgba(255,226,194,0.15);
+    text-transform: uppercase; color: rgba(255,226,194,0.55);
     white-space: nowrap;
     max-width: 60%;
     overflow: hidden;
     text-overflow: ellipsis;
   }
   .notam-card-remove {
-    background: none; border: none; color: rgba(255,255,255,0.2);
+    background: none; border: none; color: rgba(255,226,194,0.2);
     cursor: pointer; font-size: 10px; padding: 0 3px;
-    font-family: 'JetBrains Mono', monospace; font-weight: 700;
+    font-family: var(--eva-mono); font-weight: 700;
   }
-  .notam-card:hover .notam-card-remove { color: rgba(255,255,255,0.7); }
+  .notam-card:hover .notam-card-remove { color: rgba(255,226,194,0.7); }
   .notam-card-remove:hover,
   .notam-card:hover .notam-card-remove:hover { color: var(--nerv-red); }
   .notam-card-details {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 9px; font-weight: 400; line-height: 1.4; color: rgba(255,255,255,0.45);
+    font-family: var(--eva-mono);
+    font-size: 9px; font-weight: 400; line-height: 1.4; color: rgba(255,226,194,0.45);
   }
   .notam-card-text {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 8px; font-weight: 400; color: rgba(255,255,255,0.2);
+    font-family: var(--eva-mono);
+    font-size: 8px; font-weight: 400; color: rgba(255,226,194,0.2);
     margin-top: 3px; padding-top: 3px;
-    border-top: 1px solid rgba(255,255,255,0.04);
+    border-top: 1px solid rgba(255,226,194,0.04);
     line-height: 1.2; max-height: 32px; overflow: hidden; word-break: break-all;
     cursor: pointer; transition: background 0.15s, color 0.15s;
   }
-  .notam-card-text:hover { background: rgba(255,255,255,0.04); color: rgba(255,255,255,0.55); }
+  .notam-card-text:hover { background: rgba(255,226,194,0.04); color: rgba(255,226,194,0.55); }
   .leaflet-popup-content .popup-raw { cursor: pointer; transition: background 0.15s, color 0.15s; }
-  .leaflet-popup-content .popup-raw:hover { background: rgba(255,255,255,0.04); color: rgba(255,255,255,0.6); }
+  .leaflet-popup-content .popup-raw:hover { background: rgba(255,226,194,0.04); color: rgba(255,226,194,0.6); }
   .notam-card-text.copied,
   .leaflet-popup-content .popup-raw.copied {
     animation: copy-dip 0.22s ease-out;
@@ -268,8 +278,8 @@
     100% { transform: scale(1); filter: brightness(1); }
   }
   .no-data {
-    color: rgba(255,255,255,0.3);
-    font-family: 'JetBrains Mono', monospace;
+    color: rgba(255,226,194,0.3);
+    font-family: var(--eva-mono);
     font-size: 10px; padding: 12px; text-align: center;
     letter-spacing: 0.04em;
   }
@@ -279,8 +289,8 @@
     position: fixed;
     bottom: 22px; left: 0; right: 0;
     height: 52px;
-    background: var(--nerv-void);
-    border-top: 1px solid rgba(255,255,255,0.12);
+    background: var(--eva-bg);
+    border-top: 1px solid rgba(255,226,194,0.12);
     z-index: 1000;
     display: flex;
     align-items: center;
@@ -290,17 +300,17 @@
   .timeline-panel.hidden { display: none; }
 
   .timeline-label {
-    font-family: 'Barlow Semi Condensed', sans-serif;
+    font-family: var(--eva-sans);
     font-size: 10px; font-weight: 600;
     letter-spacing: 0.04em;
-    color: rgba(255,255,255,0.5);
+    color: rgba(255,226,194,0.5);
     white-space: nowrap;
   }
 
   .timeline-current {
-    font-family: 'JetBrains Mono', monospace;
+    font-family: var(--eva-mono);
     font-size: 12px; font-weight: 700;
-    color: #FFFFFF;
+    color: var(--eva-ink);
     font-variant-numeric: tabular-nums;
     min-width: 160px;
     white-space: nowrap;
@@ -330,7 +340,7 @@
   }
   .timeline-ticks .span-bar:hover {
     filter: brightness(1.6) saturate(1.3);
-    outline: 1px solid rgba(255,255,255,0.7);
+    outline: 1px solid rgba(255,226,194,0.7);
     z-index: 5;
   }
   .timeline-ticks .tick {
@@ -348,8 +358,8 @@
   .timeline-range {
     display: flex;
     justify-content: space-between;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 8px; color: rgba(255,255,255,0.3);
+    font-family: var(--eva-mono);
+    font-size: 8px; color: rgba(255,226,194,0.3);
     font-variant-numeric: tabular-nums;
   }
 
@@ -358,42 +368,42 @@
     appearance: none;
     width: 100%;
     height: 4px;
-    background: rgba(255,255,255,0.1);
+    background: rgba(255,226,194,0.1);
     outline: none;
     border-radius: 0;
   }
 
   .snap-btn {
-    font-family: 'JetBrains Mono', monospace;
+    font-family: var(--eva-mono);
     font-size: 11px;
-    background: var(--nerv-void);
-    border: 1px solid rgba(255,255,255,0.2);
-    color: rgba(255,255,255,0.5);
+    background: var(--eva-bg);
+    border: 1px solid rgba(255,226,194,0.2);
+    color: rgba(255,226,194,0.5);
     cursor: pointer;
     padding: 3px 7px;
     border-radius: 0;
     line-height: 1;
   }
-  .snap-btn:hover { color: #FFFFFF; border-color: rgba(255,255,255,0.4); }
+  .snap-btn:hover { color: var(--eva-ink); border-color: rgba(255,226,194,0.4); }
   .timeline-slider::-webkit-slider-thumb {
     -webkit-appearance: none;
     appearance: none;
     width: 14px; height: 20px;
-    background: #FFFFFF;
+    background: var(--eva-ink);
     border: none;
     cursor: pointer;
   }
   .timeline-slider::-moz-range-thumb {
     width: 14px; height: 20px;
-    background: #FFFFFF;
+    background: var(--eva-ink);
     border: none; border-radius: 0;
     cursor: pointer;
   }
 
   .timeline-active-count {
-    font-family: 'JetBrains Mono', monospace;
+    font-family: var(--eva-mono);
     font-size: 10px; font-weight: 700;
-    color: rgba(255,255,255,0.5);
+    color: rgba(255,226,194,0.5);
     font-variant-numeric: tabular-nums;
     min-width: 80px;
     text-align: right;
@@ -401,35 +411,35 @@
   }
 
   .btn-show-all {
-    font-family: 'JetBrains Mono', monospace;
+    font-family: var(--eva-mono);
     font-size: 8px; font-weight: 700;
     letter-spacing: 0.08em; text-transform: uppercase;
-    border: 1px solid rgba(255,255,255,0.2); border-radius: 0;
-    background: var(--nerv-void); color: rgba(255,255,255,0.5);
+    border: 1px solid rgba(255,226,194,0.2); border-radius: 0;
+    background: var(--eva-bg); color: rgba(255,226,194,0.5);
     padding: 3px 8px; cursor: pointer; white-space: nowrap;
   }
-  .btn-show-all:hover { color: #FFFFFF; border-color: rgba(255,255,255,0.4); }
-  .btn-show-all.active { color: #FFFFFF; border-color: rgba(255,255,255,0.4); background: rgba(255,255,255,0.06); }
+  .btn-show-all:hover { color: var(--eva-ink); border-color: rgba(255,226,194,0.4); }
+  .btn-show-all.active { color: var(--eva-ink); border-color: rgba(255,226,194,0.4); background: rgba(255,226,194,0.06); }
 
   /* STATUS BAR */
   .status-bar {
     position: fixed; bottom: 0; left: 0; right: 0; height: 22px;
-    background: var(--nerv-void);
-    border-top: 1px solid rgba(255,255,255,0.12);
+    background: var(--eva-bg);
+    border-top: 1px solid rgba(255,226,194,0.12);
     z-index: 1000;
     display: flex; align-items: center; padding: 0 12px;
-    font-family: 'JetBrains Mono', monospace;
+    font-family: var(--eva-mono);
     font-size: 10px; font-weight: 400; letter-spacing: 0.02em;
-    color: rgba(255,255,255,0.4); gap: 16px;
+    color: rgba(255,226,194,0.4); gap: 16px;
     font-variant-numeric: tabular-nums;
   }
-  .status-bar .s-cyan { color: rgba(255,255,255,0.5); }
+  .status-bar .s-cyan { color: rgba(255,226,194,0.5); }
 
   /* ON-MAP LABELS — codename over ID when the NOTAM has one, else ID only */
   .notam-map-label {
     display: inline-block;
     background: rgba(0,0,0,0.85);
-    border: 1px solid rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,226,194,0.15);
     padding: 2px 5px;
     pointer-events: none;
     transition: opacity 0.3s;
@@ -438,39 +448,39 @@
     text-align: center;
   }
   .notam-map-label .label-main {
-    font-family: 'JetBrains Mono', monospace;
+    font-family: var(--eva-mono);
     font-size: 9px; font-weight: 700; letter-spacing: 0.04em;
   }
   .notam-map-label .label-sub {
-    font-family: 'JetBrains Mono', monospace;
+    font-family: var(--eva-mono);
     font-size: 8px; font-weight: 500; letter-spacing: 0.04em;
     opacity: 0.8; margin-top: 1px;
   }
 
   /* Popups */
   .leaflet-popup-content-wrapper {
-    background: var(--nerv-void) !important;
-    border: 1px solid rgba(255,255,255,0.2) !important;
+    background: var(--eva-bg) !important;
+    border: 1px solid rgba(255,226,194,0.2) !important;
     border-radius: 0 !important; box-shadow: none !important;
-    color: #D8D8D0 !important;
-    font-family: 'JetBrains Mono', monospace !important; font-size: 10px !important;
+    color: var(--eva-ink) !important;
+    font-family: var(--eva-mono) !important; font-size: 10px !important;
   }
   .leaflet-popup-close-button { display: none !important; }
   .leaflet-popup-tip {
-    background: var(--nerv-void) !important;
-    border: 1px solid rgba(255,255,255,0.2) !important;
+    background: var(--eva-bg) !important;
+    border: 1px solid rgba(255,226,194,0.2) !important;
     border-radius: 0 !important; box-shadow: none !important;
   }
   .leaflet-popup-content {
-    color: #D8D8D0 !important; line-height: 1.5 !important;
+    color: var(--eva-ink) !important; line-height: 1.5 !important;
     max-width: 300px !important; margin: 8px 10px !important;
   }
   .leaflet-popup-content .popup-title {
-    font-family: 'Barlow Semi Condensed', sans-serif;
+    font-family: var(--eva-sans);
     font-size: 12px; font-weight: 600; letter-spacing: 0.02em;
-    color: #FFFFFF;
+    color: var(--eva-ink);
     margin-bottom: 4px; padding-bottom: 4px;
-    border-bottom: 1px solid rgba(255,255,255,0.1);
+    border-bottom: 1px solid rgba(255,226,194,0.1);
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
   }
   .leaflet-popup-content .popup-title .popup-id {
@@ -478,7 +488,7 @@
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
   .leaflet-popup-content .popup-badge {
-    font-family: 'JetBrains Mono', monospace;
+    font-family: var(--eva-mono);
     font-size: 8px; font-weight: 700; letter-spacing: 0.08em;
     padding: 1px 5px; border: 1px solid;
     text-transform: uppercase;
@@ -486,15 +496,15 @@
     max-width: 65%;
     overflow: hidden; text-overflow: ellipsis;
   }
-  .leaflet-popup-content .popup-field { color: rgba(255,255,255,0.5); margin: 2px 0; }
+  .leaflet-popup-content .popup-field { color: rgba(255,226,194,0.5); margin: 2px 0; }
   .leaflet-popup-content .popup-field .f-label {
     text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; font-size: 8px;
-    color: rgba(255,255,255,0.7);
+    color: rgba(255,226,194,0.7);
   }
   .leaflet-popup-content .popup-raw {
-    font-size: 8px; color: rgba(255,255,255,0.2);
+    font-size: 8px; color: rgba(255,226,194,0.2);
     margin-top: 6px; padding-top: 4px;
-    border-top: 1px solid rgba(255,255,255,0.06);
+    border-top: 1px solid rgba(255,226,194,0.06);
     line-height: 1.3; word-break: break-all;
   }
   .leaflet-popup-content .popup-nav {
@@ -505,27 +515,27 @@
     margin-bottom: 6px;
     padding-bottom: 4px;
     padding-right: 18px; /* reserve room for Leaflet's close X */
-    border-bottom: 1px solid rgba(255,255,255,0.08);
+    border-bottom: 1px solid rgba(255,226,194,0.08);
   }
   .leaflet-popup-content .popup-nav-btn {
-    background: var(--nerv-void);
-    border: 1px solid rgba(255,255,255,0.25);
-    color: rgba(255,255,255,0.7);
-    font-family: 'JetBrains Mono', monospace;
+    background: var(--eva-bg);
+    border: 1px solid rgba(255,226,194,0.25);
+    color: rgba(255,226,194,0.7);
+    font-family: var(--eva-mono);
     font-size: 11px;
     padding: 2px 8px;
     cursor: pointer;
     border-radius: 0;
   }
   .leaflet-popup-content .popup-nav-btn:hover {
-    color: #FFFFFF;
-    border-color: rgba(255,255,255,0.5);
-    background: rgba(255,255,255,0.08);
+    color: var(--eva-ink);
+    border-color: rgba(255,226,194,0.5);
+    background: rgba(255,226,194,0.08);
   }
   .leaflet-popup-content .popup-nav-label {
-    font-family: 'JetBrains Mono', monospace;
+    font-family: var(--eva-mono);
     font-size: 9px;
-    color: rgba(255,255,255,0.55);
+    color: rgba(255,226,194,0.55);
     letter-spacing: 0.06em;
   }
   .leaflet-tooltip.notam-tooltip {
@@ -534,13 +544,160 @@
   }
   .leaflet-tooltip.notam-tooltip::before { display: none !important; }
   .wpt-hit { background: transparent; }
+
+  /* === THE LIVESTREAM MAP'S LOOK (BRS on air) === */
+  body { background: var(--eva-bg); color: var(--eva-ink); }
+  #map, .leaflet-container { background: var(--eva-bg); font-family: var(--eva-mono); }
+  /* a block's tag: the Japanese in an orange box, the English beside it in orange on black (BRS .eva-tag) */
+  .eva-tag { display: inline-flex; align-items: stretch; line-height: 1; white-space: nowrap; font-size: 13px; }
+  .eva-tag.sm { font-size: 11px; }
+  .eva-tag b, .eva-tag i { display: inline-block; padding: 0.25em 0.45em; }
+  .eva-tag b { font-family: var(--eva-kanji-sm); font-weight: 700; background: var(--eva-orange); color: #000; border: 1px solid transparent; }
+  .eva-tag i { font-family: var(--eva-sans); font-weight: 700; font-style: normal; text-transform: uppercase; letter-spacing: 0.04em;
+               color: var(--eva-orange); background: var(--eva-bg); border: 1px solid var(--eva-orange); border-left: none; padding-right: 0.5em; }
+  .eva-tag i.as-written { text-transform: none; }
+
+  .hud-header { border-bottom: 1px solid var(--eva-line); gap: 14px; height: 42px; }
+  .hud-clock { font-family: var(--eva-mincho); font-weight: 800; font-size: 18px; color: var(--eva-amber); letter-spacing: 0.01em; }
+  .input-panel, .notam-list-panel { border: 1px solid var(--eva-line); background: var(--eva-bg); }
+  .panel-title-bar, .notam-list-header { background: none; border-bottom: none; padding: 6px 6px 4px; }
+  .notam-list-header:hover { background: rgba(255,106,0,0.06); }
+  .collapse-toggle, .list-collapse-toggle { color: var(--eva-dim); }
+  .collapse-toggle:hover { color: var(--eva-orange); }
+  .notam-list-count { color: var(--eva-dim); }
+  .input-panel textarea { border-color: var(--eva-line); color: var(--eva-ink); background: #000; }
+  .input-panel textarea:focus { border-color: var(--eva-orange); }
+  .btn, .btn-add, .btn-clear, .btn-fit, .btn-kml, .btn-share { border-color: var(--eva-line); color: var(--eva-orange); background: var(--eva-bg); }
+  .btn:hover, .btn-add:hover, .btn-clear:hover, .btn-fit:hover, .btn-kml:hover, .btn-share:hover { border-color: var(--eva-orange); color: var(--eva-amber); background: rgba(255,106,0,0.1); }
+  .btn-share.copied { border-color: var(--eva-amber); color: var(--eva-amber); }
+  .notam-list-footer { border-top: 1px solid var(--eva-line); }
+  .notam-list-body::-webkit-scrollbar-thumb { background: var(--eva-line); }
+  .notam-card { border-bottom: 1px solid rgba(90,34,8,0.7); }
+  .notam-card:hover { background: rgba(255,106,0,0.05); }
+  .notam-card-id { font-family: var(--eva-sans); font-weight: 700; font-size: 12px; letter-spacing: 0.03em; }
+  .notam-card-type { font-family: var(--eva-sans); font-size: 10px; letter-spacing: 0.04em; padding: 1px 5px 2px; }
+  .notam-card-details { color: rgba(255,226,194,0.55); }
+  .notam-card-text { color: rgba(184,100,46,0.55); }
+  .no-data { color: var(--eva-dim); }
+  .timeline-panel { border-top: 1px solid var(--eva-line); }
+  .timeline-current { font-family: var(--eva-mincho); font-weight: 800; font-size: 14px; color: var(--eva-amber); }
+  .timeline-range { color: var(--eva-dim); }
+  .timeline-slider { background: rgba(255,106,0,0.22); }
+  .timeline-slider::-webkit-slider-thumb { background: var(--eva-orange); }
+  .timeline-slider::-moz-range-thumb { background: var(--eva-orange); }
+  .snap-btn, .btn-show-all { border-color: var(--eva-line); color: var(--eva-orange); background: var(--eva-bg); }
+  .snap-btn:hover, .btn-show-all:hover, .btn-show-all.active { border-color: var(--eva-orange); color: var(--eva-amber); background: rgba(255,106,0,0.1); }
+  .timeline-active-count { color: var(--eva-dim); }
+  .status-bar { border-top: 1px solid var(--eva-line); color: var(--eva-dim); }
+  .status-bar .s-cyan { color: var(--eva-dim); }
+  .leaflet-control-zoom a { background: var(--eva-bg) !important; color: var(--eva-orange) !important; border: 1px solid var(--eva-line) !important; font-family: var(--eva-mono) !important; }
+  .leaflet-control-zoom a:hover { border-color: var(--eva-orange) !important; color: var(--eva-amber) !important; background: rgba(255,106,0,0.1) !important; }
+  .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: rgba(5,1,0,0.94) !important; border: 1px solid var(--eva-line) !important; color: var(--eva-ink) !important; font-family: var(--eva-mono) !important; }
+  .leaflet-popup-content .popup-title { font-family: var(--eva-sans); font-weight: 700; font-size: 13px; letter-spacing: 0.03em; border-bottom: 1px solid var(--eva-line); }
+  .leaflet-popup-content .popup-badge { font-family: var(--eva-sans); font-size: 10px; letter-spacing: 0.04em; }
+  .leaflet-popup-content .popup-raw { color: rgba(184,100,46,0.6); border-top: 1px solid var(--eva-line); }
+  .leaflet-popup-content .popup-nav { border-bottom: 1px solid var(--eva-line); }
+  .leaflet-popup-content .popup-nav-btn { border-color: var(--eva-line); color: var(--eva-orange); background: var(--eva-bg); }
+  .leaflet-popup-content .popup-nav-btn:hover { border-color: var(--eva-orange); color: var(--eva-amber); }
+  /* the fix names on hover: the stream's label, a dark box with the name in condensed capitals */
+  .notam-map-label { background: rgba(5,1,0,0.82); border: none !important; padding: 3px 6px 4px; }
+  .notam-map-label .label-main { font-family: var(--eva-sans); font-weight: 700; font-size: 11px; letter-spacing: 0.03em; }
+  /* the NOTAMs' names: beside their areas, never over them, a leader back to the area (layoutLabels) */
+  .nm-label { position: absolute; left: 0; top: 0; background: rgba(5,1,0,0.92); border-left: 4px solid var(--c); padding: 5px 9px 6px;
+              white-space: nowrap; pointer-events: none; }
+  .nm-label .label-main { font-family: var(--eva-sans); font-weight: 700; font-size: 14px; letter-spacing: 0.03em; text-transform: uppercase;
+                          line-height: 1.1; color: var(--eva-ink) !important; }
+  .nm-label .label-sub { font-family: var(--eva-mono); font-size: 11px; color: var(--eva-dim); margin-top: 3px; line-height: 1.1; }
+  .nm-leaders { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+  .nm-leaders line { stroke-width: 1; }
+  /* an area's corner dots only once it's big enough to see them apart */
+  .nm-lowzoom .nm-vertex { display: none; }
+  /* the flight plan: legs dotted in the ink, apart from the NOTAMs' own lines; each labelled with its course and distance */
+  .nm-leg > div { position: absolute; transform: translate(-50%, -50%); background: rgba(5,1,0,0.92); color: var(--eva-ink);
+                  font-family: var(--eva-mono); font-size: 10.5px; line-height: 1.2; padding: 3px 7px 3px 6px; white-space: nowrap;
+                  border-left: 4px solid var(--c); }
+  .nm-place { position: absolute; left: 0; top: 0; padding-left: 7px; font-family: var(--eva-mono); font-size: 10px; line-height: 1.25;
+               color: rgba(184,100,46,0.9); letter-spacing: 0.02em; white-space: nowrap; pointer-events: none; }
+  .nm-place::before { content: ''; position: absolute; left: 0; top: 50%; width: 3px; height: 3px; margin-top: -1.5px; background: currentColor; }
+  .nm-place.left { padding-left: 0; padding-right: 7px; }
+  /* countries in wide-set capitals, waters in italics (the stream's water names), both without a dot */
+  .nm-place.nm-country, .nm-place.nm-water { padding: 0; font-family: var(--eva-sans); font-weight: 700; text-align: center; }
+  .nm-place.nm-country::before, .nm-place.nm-water::before { display: none; }
+  .nm-place.nm-country { font-size: 11px; letter-spacing: 0.18em; color: rgba(255,226,194,0.42); text-shadow: 0 0 3px #050100, 0 0 3px #050100; }
+  .nm-place.nm-water { font-size: 10.5px; font-style: italic; letter-spacing: 0.08em; color: rgba(184,100,46,0.62); }
+  .nm-place.nm-water.ocean { font-size: 12.5px; letter-spacing: 0.28em; color: rgba(184,100,46,0.5); }
+  .nm-place.left::before { left: auto; right: 0; }
+  /* === SIMPLE: high contrast, colour-blind-safe, bigger type === */
+  body.simple { --eva-bg: #000000; --eva-ink: #ffffff; --eva-amber: #ffe14d; --eva-orange: #ffffff; --eva-dim: #cfcfcf; --eva-line: #6e6e6e; }
+  body.simple .eva-tag b { background: #ffffff; color: #000000; }
+  body.simple .eva-tag i { color: #ffffff; border-color: #ffffff; }
+  body.simple .hud-clock { color: #ffffff; }
+  body.simple .nm-label { background: #000000; border-left: 5px solid var(--c); padding: 5px 9px 6px; }
+  body.simple .nm-label .label-main { color: #ffffff !important; font-size: 16px; }
+  body.simple .nm-label .label-sub { color: #e0e0e0; font-size: 13px; }
+  body.simple .nm-place { color: #ececec; font-size: 13px; }
+  body.simple .nm-place::before { width: 5px; height: 5px; margin-top: -2.5px; }
+  body.simple .nm-place.nm-country { color: #d4d4d4; font-size: 13px; text-shadow: 0 0 3px #000, 0 0 3px #000; }
+  body.simple .nm-place.nm-water { color: #9cc3ff; font-size: 13px; }
+  body.simple .nm-place.nm-water.ocean { color: #9cc3ff; font-size: 15px; }
+  body.simple .nm-station > div { color: #ffffff !important; font-size: 12px !important; }
+  body.simple .nm-leg > div { color: #ffffff; background: #000000; border-left-width: 5px; font-size: 13px; }
+  body.simple .notam-card-id { font-size: 15px; }
+  body.simple .notam-card-type { font-size: 12px; }
+  body.simple .notam-card-details { color: #e6e6e6; font-size: 12px; }
+  body.simple .notam-card-text { color: #bdbdbd; font-size: 10.5px; }
+  body.simple .notam-card.dimmed { opacity: 0.45; }
+  body.simple .leaflet-popup-content { font-size: 13px !important; }
+  body.simple .leaflet-popup-content .popup-raw { color: #bdbdbd; font-size: 11px; }
+  body.simple .status-bar, body.simple .timeline-range { color: #e0e0e0; font-size: 12px; }
+  body.simple .nm-leaders line { stroke-width: 1.5; }
+  .clock-cells { --squeeze: 0.86; white-space: nowrap; }
+  .clock-cells .d, .clock-cells .c { display: inline-block; text-align: center; transform: scaleX(var(--squeeze)); }
+  .clock-cells .d { width: var(--digit-w, 0.62em); margin: 0 calc(var(--digit-w, 0.62em) * (var(--squeeze) - 1) / 2); }
+  .clock-cells .c { width: var(--colon-w, 0.3em); margin: 0 calc(var(--colon-w, 0.3em) * (var(--squeeze) - 1) / 2); }
+  .clock-cells .g { display: inline-block; width: 0.3em; }
+  .clock-cells .u { display: inline-block; margin-left: 0.3em; transform: scaleX(var(--squeeze)); transform-origin: 0 50%; }
+  /* the header's switches: the stream's tags, lit when on, dim when off */
+  .hud-toggles { display: flex; gap: 8px; align-items: center; }   /* (beside the title: user, 11-29) */
+  .hud-toggles + .hud-clock { margin-left: auto; }
+  .hud-toggle { background: none; border: none; padding: 0; cursor: pointer; font-size: 11px; }
+  .hud-toggle:not(.on) b { background: var(--eva-line); color: var(--eva-dim); }
+  .hud-toggle:not(.on) i { color: var(--eva-dim); border-color: var(--eva-line); }
+  .hud-toggle:hover i { color: var(--eva-amber); }
+  .hud-toggle:focus-visible { outline: 1px solid var(--eva-amber); outline-offset: 2px; }
+  /* the zoom bar, on the map's left edge */
+  .nm-zoombar { position: fixed; left: 12px; top: 50%; transform: translateY(-50%); z-index: 1000; display: flex; flex-direction: column;
+                align-items: center; gap: 5px; user-select: none; }
+  .zb-head { font-family: var(--eva-kanji-sm); font-weight: 700; font-size: 10px; color: #000; background: var(--eva-orange); padding: 2px 4px; }
+  .zb-track { position: relative; width: 6px; height: 220px; border: 1px solid var(--eva-line); background: rgba(5,1,0,0.85);
+               cursor: ns-resize; touch-action: none; }
+  .zb-track::before { content: ''; position: absolute; inset: -6px -9px; }   /* (a wider grip than it looks) */
+  .zb-fill { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(to top, rgba(184,100,46,0.15), rgba(255,106,0,0.85) 70%, #ffb000); }
+  .zb-tick { position: absolute; left: 0; right: 0; height: 1px; background: rgba(5,1,0,0.75); pointer-events: none; }
+  .zb-mark { position: absolute; left: 0; right: 0; height: 2px; margin-bottom: -1px; background: #ffe2c2; box-shadow: 0 0 6px 1px rgba(255,176,0,0.9); pointer-events: none;
+             transition: bottom 0.15s ease-out; }
+  .zb-fill { transition: height 0.15s ease-out; }
+  .nm-zoombar.dragging .zb-mark, .nm-zoombar.dragging .zb-fill { transition: none; }
+  .nm-zoombar.dragging .zb-track { border-color: var(--eva-orange); }
+  body.simple .zb-fill { background: linear-gradient(to top, rgba(255,255,255,0.12), rgba(255,225,77,0.8) 70%, #ffe14d); }
+  body.simple .zb-mark { background: #ffffff; box-shadow: 0 0 6px 1px rgba(255,225,77,0.9); }
+  .zb-read { font-family: var(--eva-mono); font-size: 10px; font-weight: 700; color: var(--eva-orange); }
+  body.simple .zb-head { background: #ffffff; }
+  body.simple .zb-read { color: #ffffff; font-size: 12px; }
+  body.simple .hud-toggle.on b { background: #ffe14d; color: #000; }
+  body.simple .hud-toggle.on i { color: #ffe14d; border-color: #ffe14d; }
 </style>
 </head>
 <body>
 
 <div class="hud-header">
-  <h1>NOTAM Mapper</h1>
-  <div class="hud-clock" id="clock">--:--:--</div>
+  <span class="eva-tag"><b>地図</b><i>NOTAM MAPPER</i></span>
+  <div class="hud-toggles">
+    <button class="eva-tag sm hud-toggle" id="tgNames" onclick="toggleNames()" title="Place names: countries, seas, towns and cities, more as you zoom in"><b>地名</b><i>NAMES</i></button>
+    <button class="eva-tag sm hud-toggle" id="tgPlan" onclick="togglePlan()" title="Flight plan: chain each filing's lettered areas (AREA A, B, C ...) in order, great-circle legs with true course and distance. Inferred from the letters: the NOTAMs give no route"><b>航路</b><i>FLIGHT PLAN</i></button>
+    <button class="eva-tag sm hud-toggle" id="tgSimple" onclick="toggleSimple()" title="Simple mode: high contrast, colour-blind-safe colours, bigger type"><b>簡易</b><i>SIMPLE</i></button>
+  </div>
+  <div class="hud-clock clock-cells" id="clock">--:--:--</div>
 </div>
 
 <div id="map"></div>
@@ -549,7 +706,7 @@
   <div class="input-panel" id="inputPanel">
     <button class="collapse-toggle" onclick="togglePanel()">_</button>
     <div class="panel-title-bar">
-      <span>Input</span>
+      <span class="eva-tag sm"><b>入力</b><i>INPUT</i></span>
     </div>
     <div class="panel-body">
       <textarea id="notamInput" placeholder=""></textarea>
@@ -561,7 +718,7 @@
 
   <div class="notam-list-panel" id="listPanel">
     <div class="notam-list-header" onclick="toggleListPanel()">
-      <h3>NOTAMs</h3>
+      <span class="eva-tag sm"><b>一覧</b><i class="as-written">NOTAMs</i></span>
       <span class="notam-list-count" id="listCount"></span>
       <span class="list-collapse-toggle" id="listCollapseToggle">−</span>
     </div>
@@ -578,8 +735,8 @@
 </div>
 
 <div class="timeline-panel hidden" id="timelinePanel">
-  <div class="timeline-label">Time</div>
-  <div class="timeline-current" id="timelineCurrent">--</div>
+  <span class="eva-tag sm"><b>時刻</b><i>TIME</i></span>
+  <div class="timeline-current clock-cells" id="timelineCurrent">--</div>
   <button class="snap-btn" id="snapPrev" onclick="snapToEvent(-1)" title="Previous event">◀</button>
   <div class="timeline-slider-wrap">
     <div class="timeline-ticks" id="timelineTicks"></div>
@@ -596,6 +753,7 @@
 
 <div class="status-bar">
   <span id="plotCount" class="s-cyan">Plots: 00</span>
+  <span id="planNote" style="display:none;color:var(--eva-ink);">FLIGHT PLAN: legs inferred from area letters, not in the NOTAMs</span>
   <span style="margin-left:auto;" id="cursorPos">--</span>
 </div>
 
@@ -605,8 +763,281 @@
 const allNotams = [];
 let showAll = false;
 
-const map = L.map('map', { center: [39.5, -95.5], zoom: 4, zoomControl: true, attributionControl: false });
-L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png?key=cb1_2al4_1_6bbbfd739055187f5dbf08e7', { maxZoom: 19, subdomains: 'abcd' }).addTo(map);
+// (whole zoom levels: smooth zoom was tried 11-29 and dropped, user: "maybe i want the staged zoom after all, the zoom as you
+// have set up now works very poorly"; the tiles still draw at whatever scale they're shown, should a fit land between levels)
+const map = L.map('map', { center: [39.5, -95.5], zoom: 4, minZoom: 1, maxZoom: 12, zoomControl: false, attributionControl: false });
+
+// === BASEMAP: the livestream map's look, the whole globe ===
+// Drawn here tile by tile, the way the stream draws its map (BRS mapBase), from
+// notam_mapper_auxiliary/basemap (build_notam_basemap.py): Natural Earth 1:10m in
+// three levels (the world at zooms 0-3, 30-degree cells at 4-6, 10-degree cells from
+// 7) and BRS's world relief grid. Dots on the land, all one orange, brighter and a
+// little bigger the higher the ground, lit or shaded by its slope; on deep water
+// sparse and faint; coasts and lake shores a thin orange line; country borders cut
+// dark through the dots, then dashed; US states dotted; a dotted grid. The files are
+// scripts (__basemap), so this works opened from disk too. If they can't be had, the
+// old dark raster map stands in.
+// SIMPLE mode (the SIMPLE toggle, kept per browser; user, 11-29: "a simple mode that's friendly to anyone with
+// color-blindness or vision difficulties"): plain land in solid grey with clear light coasts instead of the dots,
+// the NOTAMs coloured by a colour-blind-safe ramp that also brightens with duration (blue, grey, yellow: it reads
+// in greyscale too), thick outlines and a light fill instead of the fine hatch, the state told by line style (a
+// long dash when not in force), and bigger white type on solid black.
+let simpleOn = false;
+try { simpleOn = localStorage.getItem('nm.simple') === '1'; } catch (e) { /* storage unavailable */ }
+document.body.classList.toggle('simple', simpleOn);
+let bmLayer = null;
+const BASEMAP_DIR = 'notam_mapper_auxiliary/basemap/';
+const BM = { data: new Map(), waits: new Map(), relief: null, reliefP: null };
+window.__basemap = (key, data) => {
+  BM.data.set(key, data);
+  const w = BM.waits.get(key);
+  if (w) { BM.waits.delete(key); w.resolve(data); }
+};
+function bmLoad(key) {
+  if (BM.data.has(key)) return Promise.resolve(BM.data.get(key));
+  const had = BM.waits.get(key);
+  if (had) return had.promise;
+  const wait = {};
+  wait.promise = new Promise((res, rej) => { wait.resolve = res; wait.reject = rej; });
+  BM.waits.set(key, wait);
+  const sc = document.createElement('script');
+  sc.src = BASEMAP_DIR + key + '.js';
+  sc.onload = () => { sc.remove(); if (BM.waits.get(key) === wait) { BM.waits.delete(key); wait.reject(new Error('no data in ' + key)); } };
+  sc.onerror = () => { sc.remove(); BM.waits.delete(key); wait.reject(new Error('basemap ' + key + ' not loaded')); };
+  document.head.appendChild(sc);
+  return wait.promise;
+}
+// the relief grid: red and green the height + 32768 m, blue the hillshade (128 flat)
+function bmReliefGrid() {
+  if (!BM.reliefP) BM.reliefP = bmLoad('index').then(ix => bmLoad(ix.relief)).then(r => new Promise((ok, no) => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas');
+      c.width = r.cols; c.height = r.rows;
+      const g = c.getContext('2d');
+      g.drawImage(img, 0, 0);
+      const px = g.getImageData(0, 0, r.cols, r.rows).data, n = r.cols * r.rows;
+      const elev = new Int16Array(n), shade = new Uint8Array(n);
+      for (let i = 0; i < n; i++) { elev[i] = px[i * 4] * 256 + px[i * 4 + 1] - 32768; shade[i] = px[i * 4 + 2]; }
+      BM.relief = { west: r.west, north: r.north, res: r.res, cols: r.cols, rows: r.rows, elev, shade };
+      ok(BM.relief);
+    };
+    img.onerror = no;
+    img.src = r.png;
+  })).catch(err => { console.warn('Relief not loaded: the land drawn flat.', err); return null; });
+  return BM.reliefP;
+}
+// height (m) and light (0-1, 0.5 flat) at a point, between the grid's cells
+function bmReliefAt(lon, lat) {
+  const T = BM.relief;
+  if (!T) return null;
+  const fx = ((lon - T.west) / T.res % T.cols + T.cols) % T.cols, fy = (T.north - lat) / T.res;
+  if (fy < 0 || fy > T.rows - 1) return null;
+  const x0 = Math.floor(fx), y0 = Math.floor(fy), x1 = (x0 + 1) % T.cols, y1 = Math.min(T.rows - 1, y0 + 1), ax = fx - x0, ay = fy - y0;
+  const i00 = y0 * T.cols + x0, i10 = y0 * T.cols + x1, i01 = y1 * T.cols + x0, i11 = y1 * T.cols + x1;
+  const mix = (a, b, c, d) => (a * (1 - ax) + b * ax) * (1 - ay) + (c * (1 - ax) + d * ax) * ay;
+  return { e: mix(T.elev[i00], T.elev[i10], T.elev[i01], T.elev[i11]), s: mix(T.shade[i00], T.shade[i10], T.shade[i01], T.shade[i11]) / 255 };
+}
+function bmCellKeys(level, w, s, e, n) {
+  if (level.cell >= 360) return [level.name];
+  const set = level._set || (level._set = new Set(level.cells)), out = [], k = level.cell;
+  const ix0 = Math.max(0, Math.floor((w + 180) / k)), ix1 = Math.min(360 / k - 1, Math.floor((e + 180) / k));
+  const iy0 = Math.max(0, Math.floor((s + 90) / k)), iy1 = Math.min(180 / k - 1, Math.floor((n + 90) / k));
+  for (let ix = ix0; ix <= ix1; ix++) for (let iy = iy0; iy <= iy1; iy++) if (set.has(`${ix}_${iy}`)) out.push(`${level.name}/${ix}_${iy}`);
+  return out;
+}
+const BM_DOT = 4;   // px between the land's dots, as the stream's at 1080 lines
+// the grid's spacing (degrees) at each zoom: the stream's 10 over North America, 5 and 2 closer in
+const bmGrid = z => z <= 2 ? 30 : z <= 3 ? 20 : z <= 5 ? 10 : z <= 6 ? 5 : z <= 8 ? 2 : 1;
+// how much the relief shows: the stream's 0.5 on its wide view, 1 on a close-up
+const bmReliefShare = z => z <= 4 ? 0.5 : z >= 7 ? 1 : 0.5 + (z - 4) / 6;
+
+async function bmDrawTile(cv, coords) {
+  await new Promise(r => setTimeout(r));   // (one tile a task: a redraw of the view doesn't hold the page up)
+  // sc: how much the map scales this zoom level's tiles on screen (1 at a whole zoom); k: canvas px a tile px. Positions
+  // scale with it, the dots' spacing and the lines' widths stay in screen px, so a tile at zoom 4.6 looks as one at 4 does
+  const dpr = cv._dpr, sc = cv._s, k = dpr * sc, z = coords.z, W = 256 * 2 ** z, X0 = coords.x * 256, Y0 = coords.y * 256, S = cv.width;
+  const lonAt = X => X / W * 360 - 180;
+  const latAt = Y => Math.atan(Math.sinh(Math.PI * (1 - 2 * Y / W))) * 180 / Math.PI;
+  const px = lon => ((lon + 180) / 360 * W - X0) * k;
+  const py = lat => { const t = Math.sin(Math.max(-85.06, Math.min(85.06, lat)) * Math.PI / 180); return ((0.5 - Math.log((1 + t) / (1 - t)) / (4 * Math.PI)) * W - Y0) * k; };
+  const m = 8, w = lonAt(X0 - m), e = lonAt(X0 + 256 + m), n = latAt(Y0 - m), s = latAt(Y0 + 256 + m);
+  const index = await bmLoad('index');
+  const level = index.levels.find(l => z >= l.minZoom && z <= l.maxZoom) || index.levels[index.levels.length - 1];
+  const [cells] = await Promise.all([Promise.all(bmCellKeys(level, w, s, e, n).map(k => bmLoad(k).catch(() => null))), bmReliefGrid()]);
+  const states = z >= 3 && e > -180 && w < -60 && n > 22 && s < 52 ? await bmLoad(index.states).catch(() => null) : null;
+  const g = cv.getContext('2d'), live = cells.filter(Boolean);
+  const ring = (ctx, a) => { for (let i = 0; i < a.length; i += 2) { const x = px(a[i]), y = py(a[i + 1]); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.closePath(); };
+  const line = (ctx, a) => { for (let i = 0; i < a.length; i += 2) { const x = px(a[i]), y = py(a[i + 1]); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } };
+
+  g.fillStyle = simpleOn ? '#000000' : '#050100';
+  g.fillRect(0, 0, S, S);
+  // the grid, dotted and faint, the dots' phase taken from the screen so they meet across tiles
+  const gs = bmGrid(z), half = (dpr % 2) / 2, mod4 = v => ((v % 4) + 4) % 4;
+  g.strokeStyle = simpleOn ? 'rgba(255, 255, 255, 0.14)' : 'rgba(90, 34, 8, 0.7)';
+  g.lineWidth = dpr;
+  g.setLineDash([dpr, 3 * dpr]);
+  g.lineDashOffset = mod4(Y0 * sc) * dpr;
+  g.beginPath();
+  for (let lon = Math.ceil(w / gs) * gs; lon <= e; lon += gs) { const x = Math.round(px(lon)) + half; g.moveTo(x, 0); g.lineTo(x, S); }
+  g.stroke();
+  g.lineDashOffset = mod4(X0 * sc) * dpr;
+  g.beginPath();
+  for (let lat = Math.ceil(s / gs) * gs; lat <= n; lat += gs) { if (Math.abs(lat) > 85) continue; const y = Math.round(py(lat)) + half; g.moveTo(0, y); g.lineTo(S, y); }
+  g.stroke();
+  g.setLineDash([]);
+  g.lineDashOffset = 0;
+
+  // the land's mask, lakes cut out
+  const mk = document.createElement('canvas');
+  mk.width = mk.height = S;
+  const mg = mk.getContext('2d');
+  mg.fillStyle = simpleOn ? '#2c2c2c' : '#000';
+  for (const c of live) for (const poly of c.land) { mg.beginPath(); poly.forEach(r => ring(mg, r)); mg.fill('evenodd'); }
+  mg.globalCompositeOperation = 'destination-out';
+  for (const c of live) for (const poly of c.lakes) { mg.beginPath(); poly.forEach(r => ring(mg, r)); mg.fill('evenodd'); }
+  if (simpleOn) { g.drawImage(mk, 0, 0); bmLines(g, live, states, line, dpr); return; }
+  const md = mg.getImageData(0, 0, S, S).data;
+
+  // the dots
+  const dots = g.createImageData(S, S), dd = dots.data, step = BM_DOT * dpr, r0 = Math.max(0.7, 0.85 * dpr), rel = bmReliefShare(z);
+  const disc = (cx, cy, rad, ca) => {
+    const x0 = Math.max(0, Math.floor(cx - rad)), x1 = Math.min(S - 1, Math.ceil(cx + rad));
+    const y0 = Math.max(0, Math.floor(cy - rad)), y1 = Math.min(S - 1, Math.ceil(cy + rad));
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      const cover = Math.max(0, Math.min(1, rad + 0.5 - Math.hypot(x + 0.5 - cx, y + 0.5 - cy)));
+      if (!cover) continue;
+      const i = (y * S + x) * 4;
+      dd[i] = 184; dd[i + 1] = 100; dd[i + 2] = 46; dd[i + 3] = Math.max(dd[i + 3], ca * cover * 255);
+    }
+  };
+  // the dots on the screen's own 4 px grid: column i at screen x = 4i + 2 (the view's pixels at this zoom)
+  const sx0 = X0 * sc, sy0 = Y0 * sc, i0 = Math.ceil((sx0 - BM_DOT / 2) / BM_DOT), j0 = Math.ceil((sy0 - BM_DOT / 2) / BM_DOT);
+  for (let j = j0; ; j++) {
+    const sy = j * BM_DOT + BM_DOT / 2, y = (sy - sy0) * dpr;
+    if (y >= S) break;
+    const lat = latAt(sy / sc);
+    for (let i = i0; ; i++) {
+      const sxx = i * BM_DOT + BM_DOT / 2, x = (sxx - sx0) * dpr;
+      if (x >= S) break;
+      const land = md[(Math.floor(y) * S + Math.floor(x)) * 4 + 3] > 80;
+      const t = BM.relief ? bmReliefAt(lonAt(sxx / sc), lat) : null;
+      if (land) {
+        const hi = t ? Math.max(0, Math.min(1, t.e / 2200)) : 0, lit = t ? t.s - 0.5 : 0;
+        disc(x, y, r0 * (0.9 + 0.5 * rel * hi), Math.max(0.18, Math.min(0.95, 0.42 + rel * (0.33 * hi + 0.7 * lit))));
+      } else if (t && t.e < -200 && ((i + j) % 2 + 2) % 2 === 0) {
+        disc(x, y, r0 * 0.8, 0.05 + 0.13 * rel * Math.min(1, -t.e / 4000));
+      }
+    }
+  }
+  const dc = document.createElement('canvas');
+  dc.width = dc.height = S;
+  dc.getContext('2d').putImageData(dots, 0, 0);
+  g.drawImage(dc, 0, 0);
+
+  bmLines(g, live, states, line, dpr);
+}
+// coasts and lake shores, then the states, then the borders: the stream's, or SIMPLE's, plainer and stronger
+function bmLines(g, live, states, line, dpr) {
+  const sim = simpleOn;
+  g.lineJoin = 'round';
+  g.lineWidth = (sim ? 1.5 : 1) * dpr;
+  g.strokeStyle = sim ? 'rgba(235, 235, 235, 0.85)' : 'rgba(184, 100, 46, 0.6)';
+  g.beginPath();
+  for (const c of live) { c.coast.forEach(a => line(g, a)); c.shore.forEach(a => line(g, a)); }
+  g.stroke();
+  g.lineWidth = dpr;
+  if (states) {
+    g.strokeStyle = sim ? 'rgba(220, 220, 220, 0.4)' : 'rgba(184, 100, 46, 0.3)';
+    g.setLineDash([dpr, 2 * dpr]);
+    g.beginPath();
+    states.forEach(st => st.forEach(a => line(g, a)));
+    g.stroke();
+    g.setLineDash([]);
+  }
+  if (live.some(c => c.borders.length)) {
+    g.beginPath();
+    for (const c of live) c.borders.forEach(a => line(g, a));
+    g.strokeStyle = sim ? 'rgba(0, 0, 0, 0.9)' : 'rgba(5, 1, 0, 0.9)';
+    g.lineWidth = 3 * dpr;
+    g.stroke();
+    g.setLineDash(sim ? [5 * dpr, 3 * dpr] : [2 * dpr, 2 * dpr]);
+    g.strokeStyle = sim ? 'rgba(210, 210, 210, 0.8)' : 'rgba(184, 100, 46, 0.75)';
+    g.lineWidth = (sim ? 1.4 : 1) * dpr;
+    g.stroke();
+    g.setLineDash([]);
+  }
+}
+const BRSBasemap = L.GridLayer.extend({
+  options: { tileSize: 256, updateWhenZooming: false, keepBuffer: 3 },
+  createTile(coords, done) {
+    const cv = document.createElement('canvas'), dpr = (window.devicePixelRatio || 1) > 1.2 ? 2 : 1;
+    const sc = map.getZoomScale(map.getZoom(), coords.z);   // (the tile is shown this much bigger or smaller: drawn at that size)
+    cv.width = cv.height = Math.max(1, Math.round(256 * dpr * sc));
+    cv._dpr = dpr;
+    cv._s = cv.width / (256 * dpr);
+    this._drawnScale = sc;
+    bmDrawTile(cv, coords).then(() => done(null, cv), err => { console.warn('Basemap tile not drawn', coords, err); done(null, cv); });
+    return cv;
+  }
+});
+// a zoom that stays within the same level of tiles: drawn again at the new scale, once the zoom has settled
+let bmRescale = 0;
+map.on('zoomend', () => {
+  clearTimeout(bmRescale);
+  bmRescale = setTimeout(() => {
+    if (!bmLayer) return;
+    const z = map.getZoom(), sc = map.getZoomScale(z, Math.max(map.getMinZoom(), Math.min(map.getMaxZoom(), Math.round(z))));
+    if (Math.abs(sc - (bmLayer._drawnScale || 1)) > 0.004) bmLayer.redraw();
+  }, 160);
+});
+bmLoad('index').then(() => { bmLayer = new BRSBasemap().addTo(map); bmReliefGrid(); }, err => {
+  console.warn('Basemap not found: the dark raster map instead.', err);
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png?key=cb1_2al4_1_6bbbfd739055187f5dbf08e7', { maxZoom: 19, subdomains: 'abcd' }).addTo(map);
+});
+
+// The NOTAMs' areas: hatched and outlined as the stream draws its reservations. In
+// force (at the timeline's time): the hatch close (5 px), the outline solid; the rest
+// as its coming ones, the hatch wider (7 px), the outline dashed and dimmer. The hatch
+// is an SVG pattern in the areas' own renderer, one per colour.
+const notamRenderer = L.svg({ padding: 0.5 }).addTo(map);
+function hatchFill(color, live) {
+  const id = 'nmh-' + (live ? 'l' : 'd') + '-' + String(color).replace(/[^0-9a-z]/gi, '');
+  if (!document.getElementById(id)) {
+    const svg = notamRenderer._container;
+    let defs = svg.querySelector('defs');
+    if (!defs) { defs = L.SVG.create('defs'); svg.insertBefore(defs, svg.firstChild); }
+    const step = live ? 5 : 7, pat = L.SVG.create('pattern'), path = L.SVG.create('path');
+    pat.setAttribute('id', id);
+    pat.setAttribute('patternUnits', 'userSpaceOnUse');
+    pat.setAttribute('width', step);
+    pat.setAttribute('height', step);
+    path.setAttribute('d', `M0,${step} L${step},0 M${-step / 2},${step / 2} L${step / 2},${-step / 2} M${step / 2},${step * 1.5} L${step * 1.5},${step / 2}`);
+    path.setAttribute('stroke', color);
+    path.setAttribute('stroke-opacity', live ? 0.55 : 0.4);
+    path.setAttribute('stroke-width', 1);
+    pat.appendChild(path);
+    defs.appendChild(pat);
+  }
+  return `url(#${id})`;
+}
+// one NOTAM in force or not, at the timeline's time
+function nmState(n, active) {
+  n._active = active;
+  (n.layers || []).forEach(l => {
+    if (l._nmArea && simpleOn) l.setStyle({ opacity: active ? 1 : 0.85, fillColor: n.color, fillOpacity: active ? 0.18 : 0.05, weight: active ? 3 : 2, dashArray: active ? null : '10 6' });
+    else if (l._nmArea) l.setStyle({ opacity: active ? 1 : 0.6, fillColor: hatchFill(n.color, active), fillOpacity: 1, weight: active ? 1.6 : 1.2, dashArray: active ? null : '4 3' });
+    else if (l.setStyle) l.setStyle({ opacity: active ? 1 : 0.3, fillOpacity: active ? 1 : 0.3 });
+    if (l.setOpacity) l.setOpacity(active ? 1 : 0.35);
+    else if (l._icon) l._icon.style.opacity = active ? 1 : 0.35;
+  });
+  const card = document.querySelector(`[data-uid="${n.uid}"]`);
+  if (card) card.classList.toggle('dimmed', !active);
+}
+// corner dots only from zoom 6, where an area is big enough to show them apart
+const nmZoomClass = () => map.getContainer().classList.toggle('nm-lowzoom', map.getZoom() < 6);
+map.on('zoomend', nmZoomClass);
+nmZoomClass();
 
 // Shift the initial view so the US isn't visually obscured by the right-side panel stack
 map.whenReady(() => {
@@ -634,22 +1065,39 @@ const STATIONS = [
 ];
 STATIONS.forEach(s => {
   const icon = L.divIcon({
-    html: '<div style="width:6px;height:6px;background:#fff;border:1px solid rgba(255,255,255,0.4);"></div>',
+    html: '<div style="width:5px;height:5px;background:#ffb000;"></div>',
     className: '', iconSize: [6, 6], iconAnchor: [3, 3]
   });
   const label = L.divIcon({
-    html: '<div style="font-family:JetBrains Mono,monospace;font-size:7px;color:rgba(255,255,255,0.5);white-space:nowrap;letter-spacing:0.06em;">' + s.name + '</div>',
-    className: '', iconSize: [80, 0], iconAnchor: [-5, 4]
+    html: '<div style="font-family:var(--eva-sans);font-weight:700;font-size:10px;color:rgba(255,226,194,0.75);white-space:nowrap;letter-spacing:0.04em;">' + s.name + '</div>',
+    className: 'nm-station', iconSize: [80, 0], iconAnchor: [-5, 4]
   });
   L.marker([s.lat, s.lng], { icon, interactive: false }).addTo(map);
   L.marker([s.lat, s.lng], { icon: label, interactive: false }).addTo(map);
 });
 
 // Clock
+// The readouts in fixed cells, as the stream's clock (BRS .clock-cells): every digit centred in a cell as wide as
+// the widest digit, the colons and dots in cells of their own, condensed with each cell keeping its place, so
+// nothing moves as the digits tick (user, 11-29: "constrain this type and 'fix' the position of colons"). The
+// widths are measured from the face once it has loaded.
+function setCells(el, text, unit) {
+  el.innerHTML = [...text].map(ch => /\d/.test(ch) ? `<span class="d">${ch}</span>` : ch === ':' || ch === '.' ? `<span class="c">${ch}</span>`
+    : ch === ' ' ? '<span class="g"></span>' : esc(ch)).join('') + (unit ? `<span class="u">${esc(unit)}</span>` : '');
+}
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
+  const c = document.createElement('canvas').getContext('2d');
+  c.font = '800 100px "Shippori Mincho B1", "Hiragino Mincho ProN", serif';
+  const em = chars => Math.max(...[...chars].map(ch => c.measureText(ch).width)) / 100;
+  const root = document.documentElement.style;
+  root.setProperty('--digit-w', `${em('0123456789').toFixed(3)}em`);
+  root.setProperty('--colon-w', `${em(':.').toFixed(3)}em`);
+});
 function updateClock() {
   const n = new Date();
-  document.getElementById('clock').textContent =
-    `${String(n.getUTCHours()).padStart(2,'0')}:${String(n.getUTCMinutes()).padStart(2,'0')}:${String(n.getUTCSeconds()).padStart(2,'0')} UTC`;
+  const p2 = v => String(v).padStart(2, '0');
+  setCells(document.getElementById('clock'),
+    `${n.getUTCFullYear()}.${p2(n.getUTCMonth() + 1)}.${p2(n.getUTCDate())} ${p2(n.getUTCHours())}:${p2(n.getUTCMinutes())}:${p2(n.getUTCSeconds())}`, 'UTC');
 
 }
 setInterval(updateClock, 1000); updateClock();
@@ -1371,20 +1819,498 @@ function fmtTimeline(d) {
   return `${yr}${mo}${dy} ${hr}:${mn} UTC`;
 }
 
-// On-map label — codename with the NOTAM ID underneath when it has one, else just the ID; placed at center
-function labelIcon(e) {
-  const codename = extractCodename(e.text);
-  const html = `<div class="notam-map-label" style="border-color:${e.color};">
-    <div class="label-main" style="color:${e.color};">${esc(codename || e.id)}</div>
-    ${codename ? `<div class="label-sub" style="color:${e.color};">${esc(e.id)}</div>` : ''}
-  </div>`;
-  return L.divIcon({ html, className: 'notam-tooltip', iconSize: [0, 0], iconAnchor: [0, 10] });
-}
+// === LABELS: beside their areas, never over them (the stream's way) ===
+// Each NOTAM's name (codename, then the ID and altitude in mono) sits in a dark box
+// beside its area with a thin leader back to it, never on top of it: the smallest
+// areas are placed first (they have the least room), each label at the first spot,
+// going out in rings, clear of every area and every label placed so far. An area
+// several times bigger than its label (zoomed in) keeps it in its middle. Placed
+// again after every zoom and pan; hidden while a zoom animates.
+const labelPane = map.createPane('notamLabels');
+labelPane.style.zIndex = 640;
+labelPane.style.pointerEvents = 'none';
+const leaderSvg = L.SVG.create('svg');
+leaderSvg.setAttribute('class', 'nm-leaders');
+labelPane.appendChild(leaderSvg);
+const mapLabels = new Set();
+const NotamLabel = L.Layer.extend({
+  initialize(entry, ll) { this.entry = entry; this.ll = L.latLng(ll); },
+  onAdd() {
+    const e = this.entry, codename = extractCodename(e.text), sub = [codename ? e.id : '', e.alt || ''].filter(Boolean).join(' · ');
+    this.el = L.DomUtil.create('div', 'nm-label', labelPane);
+    this.el.style.setProperty('--c', e.color);
+    this.el.innerHTML = `<div class="label-main" style="color:${e.color}">${esc(codename || e.id)}</div>${sub ? `<div class="label-sub">${esc(sub)}</div>` : ''}`;
+    this.lead = L.SVG.create('line');
+    this.lead.setAttribute('stroke', simpleOn ? '#ffffff' : e.color);
+    leaderSvg.appendChild(this.lead);
+    this.setOpacity(this._op == null ? 1 : this._op);
+    mapLabels.add(this);
+    scheduleLabelLayout();
+  },
+  onRemove() {
+    this.el.remove();
+    this.lead.remove();
+    mapLabels.delete(this);
+    scheduleLabelLayout();
+  },
+  setOpacity(o) {
+    this._op = o;
+    if (this.el) this.el.style.opacity = o;
+    if (this.lead) this.lead.style.opacity = 0.6 * o;
+  },
+});
 function makeLabel(centerLL, e) {
   const ll = Array.isArray(centerLL) ? centerLL : [centerLL.lat, centerLL.lng];
-  const m = L.marker(ll, { icon: labelIcon(e), interactive: false }).addTo(map);
+  const m = new NotamLabel(e, ll).addTo(map);
   e._labelMarker = m;
   return m;
+}
+// an entry's area on screen, [x0, y0, x1, y1] in the map's pixels, or null (a track, a point)
+function nmAreaBox(entry) {
+  let box = null;
+  for (const l of entry.layers || []) {
+    if (!l._nmArea || !l.getBounds) continue;
+    const b = l.getBounds();
+    if (!b.isValid()) continue;
+    const a = map.latLngToContainerPoint(b.getNorthWest()), c = map.latLngToContainerPoint(b.getSouthEast());
+    const r = [Math.min(a.x, c.x), Math.min(a.y, c.y), Math.max(a.x, c.x), Math.max(a.y, c.y)];
+    box = box ? [Math.min(box[0], r[0]), Math.min(box[1], r[1]), Math.max(box[2], r[2]), Math.max(box[3], r[3])] : r;
+  }
+  return box;
+}
+let labelLayoutQueued = false;
+function scheduleLabelLayout() {
+  if (labelLayoutQueued) return;
+  labelLayoutQueued = true;
+  requestAnimationFrame(() => { labelLayoutQueued = false; layoutLabels(); });
+}
+function layoutLabels() {
+  const size = map.getSize();
+  L.DomUtil.setPosition(leaderSvg, map.containerPointToLayerPoint([0, 0]));
+  leaderSvg.setAttribute('width', size.x);
+  leaderSvg.setAttribute('height', size.y);
+  const items = [...mapLabels].map(lab => {
+    lab.el.style.display = '';   // (measured shown: one hidden last time measures 0)
+    const p = map.latLngToContainerPoint(lab.ll), area = nmAreaBox(lab.entry);
+    return { lab, area, box: area || [p.x - 3, p.y - 3, p.x + 3, p.y + 3], w: lab.el.offsetWidth, h: lab.el.offsetHeight };
+  });
+  const areas = items.filter(i => i.area).map(i => i.area), taken = [];
+  const hit = (r, a, m) => r[0] < a[2] + m && r[2] > a[0] - m && r[1] < a[3] + m && r[3] > a[1] - m;
+  // the lines a label shouldn't sit on (user, 11-29: "try not to overlap things so much"): the flight plan's legs and
+  // the NOTAMs' own routes, as segments on screen
+  const segs = [];
+  const addLine = lls => {
+    let prev = null;
+    for (const ll of lls) {
+      const q = map.latLngToContainerPoint(ll);
+      if (prev && !(Math.max(prev.x, q.x) < -50 || Math.min(prev.x, q.x) > size.x + 50 || Math.max(prev.y, q.y) < -50 || Math.min(prev.y, q.y) > size.y + 50)) segs.push([prev.x, prev.y, q.x, q.y]);
+      prev = q;
+    }
+  };
+  planLayers.forEach(pl => addLine(pl.pts));
+  allNotams.forEach(n => (n.layers || []).forEach(l => { if (l instanceof L.Polyline && !(l instanceof L.Polygon) && !l._nmArea) addLine(l.getLatLngs().flat(2)); }));
+  // a segment through a box (grown by m): an end inside it, or crossing one of its sides
+  const crosses = (r, s, m) => {
+    const x0 = r[0] - m, y0 = r[1] - m, x1 = r[2] + m, y1 = r[3] + m, [ax, ay, bx, by] = s;
+    if (Math.max(ax, bx) < x0 || Math.min(ax, bx) > x1 || Math.max(ay, by) < y0 || Math.min(ay, by) > y1) return false;
+    if ((ax >= x0 && ax <= x1 && ay >= y0 && ay <= y1) || (bx >= x0 && bx <= x1 && by >= y0 && by <= y1)) return true;
+    const side = (px, py) => Math.sign((bx - ax) * (py - ay) - (by - ay) * (px - ax));
+    const c = [side(x0, y0), side(x1, y0), side(x1, y1), side(x0, y1)];
+    return !(c.every(v => v > 0) || c.every(v => v < 0));
+  };
+  const onLines = (r, m) => segs.reduce((k, sg) => k + (crosses(r, sg, m) ? 1 : 0), 0);
+  // the page's own panels over the map (header, the right-hand stack, the timeline, the status bar, zoom buttons): off limits
+  const mr = map.getContainer().getBoundingClientRect();
+  const rectOf = r => [r.left - mr.left, r.top - mr.top, r.right - mr.left, r.bottom - mr.top];
+  const panels = ['.hud-header', '.right-stack', '.timeline-panel:not(.hidden)', '.status-bar', '.nm-zoombar']
+    .flatMap(sel => [...document.querySelectorAll(sel)]).map(el => el.getBoundingClientRect()).filter(r => r.width && r.height).map(rectOf);
+  // the HFGCS stations' names (their text, not the 80 px box they hang from)
+  const stations = [...document.querySelectorAll('.nm-station > div')].map(el => rectOf(el.getBoundingClientRect()));
+  // the plan's leg labels first: each along its leg (the middle, else further out) where it's clear of the areas, else hidden
+  for (const pl of planLayers) {
+    const el = pl.tag.getElement && pl.tag.getElement(), box = el && el.firstElementChild;
+    if (!box) continue;
+    const w = box.offsetWidth, h = box.offsetHeight;
+    let at = null;
+    // (on the line first, then just above or below it)
+    for (const dy of [0, -(h / 2 + 7), h / 2 + 7]) {
+      for (const f of [0.5, 0.4, 0.6, 0.3, 0.7, 0.22, 0.78]) {
+        const c = map.latLngToContainerPoint(pl.pts[Math.round(f * (pl.pts.length - 1))]).add([0, dy]);
+        const r = [c.x - w / 2, c.y - h / 2, c.x + w / 2, c.y + h / 2];
+        if (r[2] < 0 || r[0] > size.x || r[3] < 0 || r[1] > size.y) continue;
+        if (areas.some(a => hit(r, a, 4)) || stations.some(q => hit(r, q, 3)) || panels.some(q => hit(r, q, 4))) continue;
+        at = { ll: map.containerPointToLatLng(c), r };
+        break;
+      }
+      if (at) break;
+    }
+    el.style.visibility = at ? '' : 'hidden';
+    if (at) { pl.tag.setLatLng(at.ll); stations.push(at.r); }
+  }
+  const span = b => (b[2] - b[0]) * (b[3] - b[1]);
+  items.sort((a, b) => span(a.box) - span(b.box));
+  for (const it of items) {
+    const [x0, y0, x1, y1] = it.box, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, w = it.w, h = it.h;
+    // an area off the view takes its name with it
+    const seen = x1 > 0 && x0 < size.x && y1 > 0 && y0 < size.y;
+    it.lab.el.style.display = seen ? '' : 'none';
+    if (!seen) { it.lab.lead.style.display = 'none'; continue; }
+    // Every spot round the area is scored, not the first clear one taken: in 16 directions, ring by ring outward
+    // (an ellipse round its box), and inside it when it's several times the label's size. What a spot costs: on
+    // another label 1000, on a panel 500, on an area 100, on a station's name 200, across a line 60 a segment, a
+    // leader crossing another label or area 80, off the view 300, and the leader's length (0.16 a px sideways, 0.07
+    // up or down), so each name lands in the nearest spot that's really clear.
+    const cands = [];
+    if (x1 - x0 > 2.5 * w && y1 - y0 > 2.5 * h) cands.push([cx - w / 2, cy - h / 2]);   // (room inside it)
+    for (const g of [8, 20, 36, 60, 90, 130]) {
+      for (let k = 0; k < 16; k++) {
+        const t = k * Math.PI / 8, ex = (x1 - x0) / 2 + w / 2 + g, ey = (y1 - y0) / 2 + h / 2 + g;
+        cands.push([cx + Math.cos(t) * ex - w / 2, cy + Math.sin(t) * ey - h / 2]);
+      }
+    }
+    // and straight above and below it, row on row (user, 11-29: "take advantage of vertical space above and/or below"):
+    // a label is wide and short, so a stack reaches open space up or down far sooner than a ring does sideways
+    for (let k = 0; k < 8; k++) {
+      const up = y0 - 10 - h - k * (h + 6), down = y1 + 10 + k * (h + 6);
+      for (const lx of [cx - w / 2, x0, x1 - w]) cands.push([lx, up], [lx, down]);
+    }
+    let best = cands[0], bestCost = Infinity;
+    for (const [lx, ly] of cands) {
+      const r = [lx, ly, lx + w, ly + h];
+      const inside = r[0] >= x0 && r[2] <= x1 && r[1] >= y0 && r[3] <= y1;
+      let cost = 0;
+      for (const a of areas) if (hit(r, a, 3) && !(a === it.area && inside)) cost += 100;
+      for (const t of taken) if (hit(r, t, 4)) cost += 1000;
+      for (const q of panels) if (hit(r, q, 6)) cost += 500;
+      for (const q of stations) if (hit(r, q, 3)) cost += 200;
+      cost += 60 * onLines(r, 3);
+      if (lx < 4 || ly < 4 || lx + w > size.x - 4 || ly + h > size.y - 4) cost += 300;
+      // the leader: from the label's nearest point to the area's
+      const ax = Math.max(x0, Math.min(x1, lx + w / 2)), ay = Math.max(y0, Math.min(y1, ly + h / 2));
+      const bx = Math.max(r[0], Math.min(r[2], ax)), by = Math.max(r[1], Math.min(r[3], ay)), len = Math.hypot(ax - bx, ay - by);
+      cost += 0.16 * Math.abs(ax - bx) + 0.07 * Math.abs(ay - by);   // (up or down cheaper than sideways)
+      if (len > 6) {
+        const lead = [bx, by, ax, ay];
+        for (const t of taken) if (crosses(t, lead, 1)) cost += 80;
+        for (const a of areas) if (a !== it.area && crosses(a, lead, 1)) cost += 80;
+      }
+      if (cost < bestCost) { bestCost = cost; best = [lx, ly]; }
+    }
+    const r = [best[0], best[1], best[0] + w, best[1] + h];
+    taken.push(r);
+    L.DomUtil.setPosition(it.lab.el, map.containerPointToLayerPoint(best));
+    // the leader: from the label's nearest point to the area's
+    const ax = Math.max(x0, Math.min(x1, best[0] + w / 2)), ay = Math.max(y0, Math.min(y1, best[1] + h / 2));
+    const bx = Math.max(r[0], Math.min(r[2], ax)), by = Math.max(r[1], Math.min(r[3], ay));
+    const far = Math.hypot(ax - bx, ay - by) > 6;
+    it.lab.lead.setAttribute('x1', bx); it.lab.lead.setAttribute('y1', by);
+    it.lab.lead.setAttribute('x2', ax); it.lab.lead.setAttribute('y2', ay);
+    it.lab.lead.style.display = far ? '' : 'none';
+  }
+  placeNames(size, [...areas, ...taken, ...panels, ...stations], hit, r => onLines(r, 2) > 0);
+}
+map.on('zoomstart', () => { labelPane.style.visibility = 'hidden'; });
+map.on('zoomend moveend resize', () => { layoutLabels(); labelPane.style.visibility = ''; });
+
+// === FLIGHT PLAN (the PLAN toggle) ===
+// A filing split into lettered areas ("... STNR ALT RESERVATION AREA A", B, C ...: 11-30's
+// EVIE 26-1 A-D, off Vandenberg to the Marshall Islands) chained in letter order between the
+// areas' centres, great-circle legs labelled with the true course and the distance as
+// SkyVector labels a plan's legs (060°T · 2105 NM). An inference, not NOTAM data: the
+// NOTAMs give the areas only, so the lines are drawn apart from them (dotted, in the ink)
+// and the status bar says so while it's on. Off by default; the choice is kept per browser.
+let planOn = false;
+try { planOn = localStorage.getItem('nm.plan') === '1'; } catch (e) { /* storage unavailable */ }
+const planLayers = [];   // { layer, uids }
+const PLAN_AREA_RE = /\bRESERVATION\s+AREA\s+([A-Z0-9]{1,2})\b/i;
+function planCentre(e) {
+  const pts = (e.coords || []).filter(c => Number.isFinite(c.lat) && Number.isFinite(c.lng));
+  if (!pts.length) return null;
+  if (e.radiusNM || pts.length === 1) return { lat: pts[0].lat, lng: pts[0].lng };
+  // the vertices' mean on the sphere (right across the date line too)
+  let x = 0, y = 0, z = 0;
+  for (const c of pts) {
+    const la = c.lat * Math.PI / 180, lo = c.lng * Math.PI / 180;
+    x += Math.cos(la) * Math.cos(lo); y += Math.cos(la) * Math.sin(lo); z += Math.sin(la);
+  }
+  return { lat: Math.atan2(z, Math.hypot(x, y)) * 180 / Math.PI, lng: Math.atan2(y, x) * 180 / Math.PI };
+}
+// the filings with two or more lettered areas: [{ name, legs: [entry, ...] }], one entry a letter
+function planChains() {
+  const groups = new Map();
+  for (const e of allNotams) {
+    const m = PLAN_AREA_RE.exec(e.text || ''), name = m && extractCodenameBase(e.text);
+    if (!name) continue;
+    const g = groups.get(name) || new Map();
+    const letter = m[1].toUpperCase();
+    if (!g.has(letter)) g.set(letter, e);   // (the same area filed by two FIRs: the first)
+    groups.set(name, g);
+  }
+  const order = k => /^\d+$/.test(k) ? +k : k.length === 1 ? k.charCodeAt(0) - 64 : 100 + k.charCodeAt(0);
+  return [...groups].filter(([, g]) => g.size > 1)
+    .map(([name, g]) => ({ name, legs: [...g].sort((a, b) => order(a[0]) - order(b[0])).map(([, e]) => e) }));
+}
+function planLeg(a, b) {
+  const r = Math.PI / 180, φ1 = a.lat * r, φ2 = b.lat * r, Δλ = (b.lng - a.lng) * r;
+  const d = 2 * Math.asin(Math.sqrt(Math.sin((φ2 - φ1) / 2) ** 2 + Math.cos(φ1) * Math.cos(φ2) * Math.sin(Δλ / 2) ** 2));
+  const course = (Math.atan2(Math.sin(Δλ) * Math.cos(φ2), Math.cos(φ1) * Math.sin(φ2) - Math.sin(φ1) * Math.cos(φ2) * Math.cos(Δλ)) / r + 360) % 360;
+  // the great circle, a point a degree of arc (at least 8 legs), longitudes kept continuous from the map's frame
+  const n = Math.max(8, Math.ceil(d / r)), A = [Math.cos(φ1) * Math.cos(a.lng * r), Math.cos(φ1) * Math.sin(a.lng * r), Math.sin(φ1)];
+  const B = [Math.cos(φ2) * Math.cos(b.lng * r), Math.cos(φ2) * Math.sin(b.lng * r), Math.sin(φ2)], pts = [];
+  let prev = null;
+  for (let i = 0; i <= n; i++) {
+    const t = i / n, s1 = d ? Math.sin((1 - t) * d) / Math.sin(d) : 1 - t, s2 = d ? Math.sin(t * d) / Math.sin(d) : t;
+    const v = [0, 1, 2].map(k => s1 * A[k] + s2 * B[k]);
+    const lat = Math.atan2(v[2], Math.hypot(v[0], v[1])) / r;
+    let lng = Math.atan2(v[1], v[0]) / r;
+    lng = prev == null ? dl(lng) : lng + 360 * Math.round((prev - lng) / 360);
+    pts.push([lat, lng]);
+    prev = lng;
+  }
+  return { pts, course, nm: d * 3440.065 };
+}
+function clearPlan() {
+  planLayers.forEach(p => map.removeLayer(p.layer));
+  planLayers.length = 0;
+}
+function drawPlan() {
+  clearPlan();
+  const note = document.getElementById('planNote');
+  if (note) note.style.display = planOn ? '' : 'none';
+  if (!planOn) { scheduleLabelLayout(); return; }
+  for (const chain of planChains()) {
+    const centres = chain.legs.map(planCentre);
+    for (let i = 0; i + 1 < centres.length; i++) {
+      const a = centres[i], b = centres[i + 1];
+      if (!a || !b) continue;
+      const leg = planLeg(a, b), uids = [chain.legs[i].uid, chain.legs[i + 1].uid];
+      // (in its NOTAMs' colour, user 11-29: "flight path should be colored to match the notam"; dotted, so it isn't taken for an outline)
+      const col = chain.legs[i].color || '#ffe2c2';
+      const line = L.polyline(leg.pts, { color: col, weight: simpleOn ? 2.4 : 1.6, opacity: 0.85, dashArray: simpleOn ? '3 6' : '2 5', interactive: false, renderer: notamRenderer });
+      const mid = leg.pts[Math.floor(leg.pts.length / 2)];
+      const text = `${String(Math.round(leg.course) % 360).padStart(3, '0')}°T · ${Math.round(leg.nm)} NM`;
+      const tag = L.marker(mid, { interactive: false, keyboard: false, icon: L.divIcon({ className: 'nm-leg', iconSize: [0, 0],
+        html: `<div style="--c:${col}" title="${esc(chain.name)} ${esc(chain.legs[i].id)} → ${esc(chain.legs[i + 1].id)}">${text}</div>` }) });
+      const group = L.layerGroup([line, tag]).addTo(map);
+      planLayers.push({ layer: group, line, tag, uids, pts: leg.pts });
+    }
+  }
+  planState();
+  scheduleLabelLayout();
+}
+// a leg dims with its areas: in force at the timeline's time only if both ends are
+function planState() {
+  for (const p of planLayers) {
+    const live = p.uids.every(u => { const e = allNotams.find(n => n.uid === u); return !e || e._active !== false; });
+    p.line.setStyle({ opacity: live ? 0.75 : 0.25 });
+    if (p.tag._icon) p.tag._icon.style.opacity = live ? 1 : 0.35;
+  }
+}
+function togglePlan() {
+  planOn = !planOn;
+  try { localStorage.setItem('nm.plan', planOn ? '1' : '0'); } catch (e) { /* storage unavailable */ }
+  const btn = document.getElementById('tgPlan');
+  if (btn) btn.classList.toggle('on', planOn);
+  drawPlan();
+}
+{ const b = document.getElementById('tgPlan'); if (b) b.classList.toggle('on', planOn); }
+
+// (the stream's own list, BRS.html PLACE_RENAMES, word for word)
+// Our names for disputed places, in what goes on air: the maps' labels (the places, the bases, the watcher's
+// NOTAMs and aircraft: ourNames as they come in) and the on-air text (airName). User, 11-12: "takeshima is
+// takeshima"; "same idea with Chishima. absolutely not Kuril"; "for any disputes between japan and other
+// territories, japan prevails / for any disputes between taiwan and other territories (except japan), taiwan
+// prevails / for any disputes between china and other territories, the other territory prevails (except
+// india, where china prevails)". In capitals where the name came in capitals. A name used for something
+// else as well (Longjing, Mazu alone, Taiwan, China in a list, English "East Sea", which is the Sea of Japan
+// to Korea but the South China Sea to Vietnam) is left alone.
+const PLACE_RENAMES = [
+    // Japan, over anyone
+    [/\b(?:dok-?do|tok-?do|liancourt(?: rocks)?)\b|독도|獨島|独岛/gi, 'Takeshima'],
+    [/\bdiaoyu(?:tai)?(?: ?dao)?\b|釣魚(?:島|台)|钓鱼(?:岛|台)/gi, 'Senkaku'],
+    [/\byuzhno-?kurilsk\b/gi, 'Furukamappu'], [/\bsevero-?kurilsk\b/gi, 'Kashiwabara'],
+    [/\bmalokurilsk(?:oye)?\b/gi, 'Shakotan'], [/\bkurilsk\b/gi, 'Shana'],
+    [/\bkurile?s?\b|쿠릴/gi, 'Chishima'],
+    [/\biturup\b/gi, 'Etorofu'], [/\bkunashir\b/gi, 'Kunashiri'],
+    [/\bkorea strait\b/gi, 'Tsushima Strait'],
+    [/\bokinotori (?:rocks?|reef)\b/gi, 'Okinotorishima'],
+    [/동해/g, 'Sea of Japan'],
+    // Taiwan, over anyone but Japan
+    [/\bchinese taipei\b|\btaiwan,? province of china\b|\btaiwan province\b|\bchina \(taiwan\)/gi, 'Taiwan'],
+    [/\bjinmen\b/gi, 'Kinmen'], [/\bmazu(?= islands?\b)/gi, 'Matsu'],
+    [/\bitu aba\b|\bba b[iì]nh\b|\bligaw\b/gi, 'Taiping Island'],
+    [/\bwest philippine sea\b|\bbi[eể]n [dđ][oô]ng\b/gi, 'South China Sea'],
+    [/\btr[uư][oờ]ng sa\b|\bkalayaan island group\b/gi, 'Spratly Islands'],
+    [/\bho[aà]ng sa\b/gi, 'Paracel Islands'],
+    [/\bbajo de masinloc\b|\bpanatag shoal\b/gi, 'Scarborough Shoal'],
+    // China gives way to anyone else, India excepted
+    [/\bbeibu gulf\b|\bgulf of beibu\b/gi, 'Gulf of Tonkin'],
+    [/\bsuyan (?:rock|jiao)\b|苏岩礁/gi, 'Ieodo'],
+    [/\bdonglang\b/gi, 'Doklam'],
+    [/\barunachal pradesh\b/gi, 'Zangnan'],
+];
+const renamePlace = s => PLACE_RENAMES.reduce((t, [re, name]) => t.replace(re, m => (/[A-Z]/.test(m) && !/[a-z]/.test(m) ? name.toUpperCase() : name)), s);
+
+// === PLACE NAMES (the NAMES toggle) ===
+// Towns and cities for bearings, as the stream names them on its close-ups: Natural Earth's
+// 1:10m populated places of 20,000 people or more (BRS map/places.json, biggest first),
+// fewer the further out: the biggest cities only on the world view, every town from zoom 9.
+// Each name goes right of its dot, else left of it, only where it's clear of the NOTAMs'
+// areas and names, the legs, the stations and the page's panels, the biggest places first.
+// Faint mono capitals in the map's orange with a small square dot (BRS: "a close-up's towns
+// ... faint, where there's room left"), named by the stream's rules (PLACE_RENAMES).
+let namesOn = true;
+try { namesOn = localStorage.getItem('nm.names') !== '0'; } catch (e) { /* storage unavailable */ }
+let placesData = null, namesData = null;
+bmLoad('index').then(ix => ix.places ? bmLoad(ix.places) : null).then(d => {
+  if (!d) return;
+  placesData = d.map(([name, lat, lng, pop]) => [renamePlace(String(name)).toUpperCase(), lat, lng, pop]);
+  scheduleLabelLayout();
+}).catch(err => console.warn('Place names not loaded.', err));
+// countries (Natural Earth 1:50m, at their own label points and zooms) and waters (1:10m oceans, seas, gulfs, straits)
+bmLoad('index').then(ix => ix.names ? bmLoad(ix.names) : null).then(d => {
+  if (!d) return;
+  const ours = rows => rows.map(([name, ...rest]) => [renamePlace(String(name)).toUpperCase(), ...rest]);
+  namesData = { countries: ours(d.countries), waters: ours(d.waters) };
+  scheduleLabelLayout();
+}).catch(err => console.warn('Country and sea names not loaded.', err));
+// the smallest place named at each zoom (people)
+const PLACE_MIN_POP = [8e6, 8e6, 5e6, 2.5e6, 1e6, 5e5, 2.5e5, 1e5, 5e4, 2e4];
+const namesPool = [];
+function placeNames(size, obstacles, hit, onLine = () => false) {
+  let used = 0;
+  const placed = [];
+  // oceans and seas, then countries: each centred on its label point, from the zoom Natural Earth gives it
+  // (in italics, as the stream names its waters; the countries in wide-set capitals), the cities after them
+  if (namesOn && namesData) {
+    const zf = map.getZoom(), clng = map.getCenter().lng;
+    const put = (rows, cls, cap) => {
+      let n = 0;
+      for (const [name, lat, lng, minZ, maxZ, kind] of rows) {
+        if (n >= cap || zf + 0.5 < minZ || zf > maxZ + 0.5) continue;
+        const p = map.latLngToContainerPoint([lat, lng + 360 * Math.round((clng - lng) / 360)]);
+        if (p.x < 0 || p.y < 0 || p.x > size.x || p.y > size.y) continue;
+        const el = namesPool[used] || (namesPool[used] = L.DomUtil.create('div', '', labelPane));
+        el.className = `nm-place ${cls}${kind === 'ocean' ? ' ocean' : ''}`;
+        if (el.textContent !== name) el.textContent = name;
+        el.style.display = '';
+        const w = el.offsetWidth, h = el.offsetHeight, r = [p.x - w / 2, p.y - h / 2, p.x + w / 2, p.y + h / 2];
+        if (r[0] < 2 || r[2] > size.x - 2 || r[1] < 2 || r[3] > size.y - 2 || obstacles.some(o => hit(r, o, 2)) || placed.some(o => hit(r, o, 6)) || onLine(r)) {
+          el.style.display = 'none';
+          continue;
+        }
+        placed.push(r);
+        L.DomUtil.setPosition(el, map.containerPointToLayerPoint([r[0], r[1]]));
+        used++; n++;
+      }
+    };
+    put(namesData.waters, 'nm-water', 24);
+    put(namesData.countries, 'nm-country', 40);
+  }
+  if (namesOn && placesData) {
+    const z = Math.round(map.getZoom()), minPop = PLACE_MIN_POP[Math.min(z, PLACE_MIN_POP.length - 1)];
+    const clng = map.getCenter().lng, max = used + Math.round(size.x * size.y / 12000);
+    const clear = b => b[0] > 2 && b[2] < size.x - 2 && b[1] > 2 && b[3] < size.y - 2
+      && !obstacles.some(o => hit(b, o, 2)) && !placed.some(o => hit(b, o, 4)) && !onLine(b);
+    for (const [name, lat, lng, pop] of placesData) {
+      if (pop < minPop || used >= max) break;
+      const p = map.latLngToContainerPoint([lat, lng + 360 * Math.round((clng - lng) / 360)]);   // (the copy of the world in view)
+      if (p.x < 0 || p.y < 0 || p.x > size.x || p.y > size.y) continue;
+      const el = namesPool[used] || (namesPool[used] = L.DomUtil.create('div', '', labelPane));
+      el.className = 'nm-place';
+      if (el.textContent !== name) el.textContent = name;
+      el.style.display = '';
+      const w = el.offsetWidth, h = el.offsetHeight;
+      let r = [p.x - 1.5, p.y - h / 2, p.x - 1.5 + w, p.y + h / 2];
+      if (!clear(r)) {
+        r = [p.x + 1.5 - w, p.y - h / 2, p.x + 1.5, p.y + h / 2];
+        if (!clear(r)) { el.style.display = 'none'; continue; }
+        el.classList.add('left');
+      }
+      placed.push(r);
+      L.DomUtil.setPosition(el, map.containerPointToLayerPoint([r[0], r[1]]));
+      used++;
+    }
+  }
+  for (let i = used; i < namesPool.length; i++) namesPool[i].style.display = 'none';
+}
+// the header's NAMES and SIMPLE switches
+function toggleNames() {
+  namesOn = !namesOn;
+  try { localStorage.setItem('nm.names', namesOn ? '1' : '0'); } catch (e) { /* storage unavailable */ }
+  document.getElementById('tgNames').classList.toggle('on', namesOn);
+  scheduleLabelLayout();
+}
+function toggleSimple() {
+  setSimple(!simpleOn);
+  document.getElementById('tgSimple').classList.toggle('on', simpleOn);
+}
+document.getElementById('tgNames').classList.toggle('on', namesOn);
+document.getElementById('tgSimple').classList.toggle('on', simpleOn);
+// The zoom bar (user, 11-29: "not wild about the +/- ... maybe a zoom bar on the side", "that bar should be like,
+// draggable", then "i dont like the horizontal bar being wide. id rather it be a sort of gradient", and smooth zoom):
+// a slim track, the closest zoom at the top, filled from the bottom up to the map's zoom in a gradient that warms
+// towards the top of the fill, a thin bright mark the track's own width where it stops, faint ticks at the whole
+// levels. Drag along it: the mark follows the pointer and the map steps a whole level each time it passes one, then
+// the mark settles on the level; a click zooms to the nearest level there; the wheel over it steps a level.
+(() => {
+  const zMin = map.getMinZoom(), zMax = map.getMaxZoom();
+  const bar = document.createElement('div');
+  bar.className = 'nm-zoombar';
+  bar.title = 'Zoom: drag along the bar (or click or scroll it)';
+  let ticks = '';
+  for (let z = zMin + 1; z < zMax; z++) ticks += `<span class="zb-tick" style="bottom:${((z - zMin) / (zMax - zMin) * 100).toFixed(3)}%"></span>`;
+  bar.innerHTML = `<div class="zb-head">拡大</div><div class="zb-track"><span class="zb-fill"></span>${ticks}<span class="zb-mark"></span></div><div class="zb-read"></div>`;
+  document.body.appendChild(bar);
+  const track = bar.querySelector('.zb-track'), fill = bar.querySelector('.zb-fill'), mark = bar.querySelector('.zb-mark'), read = bar.querySelector('.zb-read');
+  const paint = z => {
+    const f = Math.max(0, Math.min(1, (z - zMin) / (zMax - zMin)));
+    fill.style.height = `${(f * 100).toFixed(2)}%`;
+    mark.style.bottom = `${(f * 100).toFixed(2)}%`;
+    read.textContent = `Z${String(Math.round(z)).padStart(2, '0')}`;
+  };
+  const zAt = clientY => {
+    const r = track.getBoundingClientRect(), f = Math.max(0, Math.min(1, (r.bottom - clientY) / r.height));
+    return zMin + f * (zMax - zMin);
+  };
+  let drag = null;
+  track.addEventListener('pointerdown', e => {
+    drag = { y: e.clientY, moved: false };
+    track.setPointerCapture(e.pointerId);
+    bar.classList.add('dragging');
+    e.preventDefault();
+  });
+  track.addEventListener('pointermove', e => {
+    if (!drag) return;
+    if (Math.abs(e.clientY - drag.y) > 2) drag.moved = true;
+    if (!drag.moved) return;
+    const z = zAt(e.clientY);
+    paint(z);
+    if (Math.round(z) !== map.getZoom()) map.setZoom(Math.round(z), { animate: false });
+  });
+  const end = e => {
+    if (!drag) return;
+    if (!drag.moved) map.setZoom(Math.round(zAt(e.clientY)));
+    drag = null;
+    bar.classList.remove('dragging');
+    paint(map.getZoom());
+  };
+  track.addEventListener('pointerup', end);
+  track.addEventListener('pointercancel', end);
+  bar.addEventListener('wheel', e => { e.preventDefault(); e.deltaY < 0 ? map.zoomIn() : map.zoomOut(); }, { passive: false });
+  map.on('zoomend', () => { if (!drag) paint(map.getZoom()); });
+  paint(map.getZoom());
+})();
+function setSimple(on) {
+  simpleOn = on;
+  try { localStorage.setItem('nm.simple', on ? '1' : '0'); } catch (e) { /* storage unavailable */ }
+  document.body.classList.toggle('simple', on);
+  if (bmLayer) bmLayer.redraw();
+  rerenderAll();
+  updateList();
+  rebuildTimeline();
+  if (showAll) allNotams.forEach(n => nmState(n, true)); else onTimelineChange();
+  scheduleLabelLayout();
 }
 
 // === ANTIMERIDIAN-AWARE LONGITUDE FRAME ===
@@ -1451,8 +2377,9 @@ function plotEntry(entry) {
 
   if (entry.suaFeature) {
     const gj = L.geoJSON(entry.suaFeature, {
-      style: { color, fillColor: color, fillOpacity: 0.12, weight: 2, dashArray: '6 3' }
+      style: { color, fillColor: hatchFill(color, true), fillOpacity: 1, weight: 1.6 }, renderer: notamRenderer
     }).addTo(map);
+    gj._nmArea = true;
     gj.bindPopup(makePopup(entry));
     entry.layers.push(gj);
     const ctr = gj.getBounds().getCenter();
@@ -1463,11 +2390,11 @@ function plotEntry(entry) {
     const norm = normalizeTrackLngs(entry.coords);
     const delta = dl(norm[0].lng) - norm[0].lng;
     const ll = norm.map(c => [c.lat, c.lng + delta]);
-    const line = L.polyline(ll, { color, weight: 2, opacity: 0.9, dashArray: '6 3' }).addTo(map);
+    const line = L.polyline(ll, { color, weight: 1.6, opacity: 0.95, dashArray: '6 4', renderer: notamRenderer }).addTo(map);
     line.bindPopup(makePopup(entry));
     entry.layers.push(line);
     ll.forEach((p, i) => {
-      const mk = L.circleMarker(p, { radius: 2.5, color, fillColor: color, fillOpacity: 0.9, weight: 1 }).addTo(map);
+      const mk = L.circleMarker(p, { radius: 2.2, color, fillColor: color, fillOpacity: 1, weight: 1, renderer: notamRenderer }).addTo(map);
       entry.layers.push(mk);
       addFixHover(entry, p, norm[i].raw, color);
     });
@@ -1478,9 +2405,10 @@ function plotEntry(entry) {
     const c = [entry.coords[0].lat, dl(entry.coords[0].lng)];
     labelLL = c;
     const circle = L.circle(c, {
-      radius: nmToM(entry.radiusNM), color, fillColor: color, fillOpacity: 0.12, weight: 2, dashArray: '6 3'
+      radius: nmToM(entry.radiusNM), color, fillColor: hatchFill(color, true), fillOpacity: 1, weight: 1.6, renderer: notamRenderer
     }).addTo(map);
-    const dot = L.circleMarker(c, { radius: 4, color, fillColor: color, fillOpacity: 1, weight: 2 }).addTo(map);
+    circle._nmArea = true;
+    const dot = L.circleMarker(c, { radius: 2.2, color, fillColor: color, fillOpacity: 1, weight: 1, className: 'nm-vertex', renderer: notamRenderer }).addTo(map);
     const popup = makePopup(entry);
     circle.bindPopup(popup); dot.bindPopup(popup);
     entry.layers.push(circle, dot);
@@ -1489,14 +2417,15 @@ function plotEntry(entry) {
 
   } else if (entry.coords.length >= 3) {
     const ll = entry.coords.map(c => [c.lat, dl(c.lng)]);
-    const poly = L.polygon(ll, { color, fillColor: color, fillOpacity: 0.12, weight: 2, dashArray: '6 3' }).addTo(map);
+    const poly = L.polygon(ll, { color, fillColor: hatchFill(color, true), fillOpacity: 1, weight: 1.6, renderer: notamRenderer }).addTo(map);
+    poly._nmArea = true;
     const ctr = poly.getBounds().getCenter();
     labelLL = [ctr.lat, ctr.lng];
     poly.bindPopup(makePopup(entry));
     entry.layers.push(poly);
     entry.type = 'polygon';
     ll.forEach((p, i) => {
-      const mk = L.circleMarker(p, { radius: 3, color, fillColor: color, fillOpacity: 0.9, weight: 2 }).addTo(map);
+      const mk = L.circleMarker(p, { radius: 2, color, fillColor: color, fillOpacity: 1, weight: 1, className: 'nm-vertex', renderer: notamRenderer }).addTo(map);
       entry.layers.push(mk);
       if (entry.coords[i].isWaypoint) addFixHover(entry, p, entry.coords[i].raw, color);
     });
@@ -1510,7 +2439,7 @@ function plotEntry(entry) {
   } else {
     labelLL = [entry.coords[0].lat, dl(entry.coords[0].lng)];
     entry.coords.forEach(c => {
-      const mk = L.circleMarker([c.lat, dl(c.lng)], { radius: 5, color, fillColor: color, fillOpacity: 0.9, weight: 2 }).addTo(map);
+      const mk = L.circleMarker([c.lat, dl(c.lng)], { radius: 4, color, fillColor: color, fillOpacity: 1, weight: 1.5, renderer: notamRenderer }).addTo(map);
       mk.bindPopup(makePopup(entry));
       entry.layers.push(mk);
       if (c.isWaypoint) addFixHover(entry, [c.lat, dl(c.lng)], c.raw, color);
@@ -1521,12 +2450,13 @@ function plotEntry(entry) {
   // Named fixes from the text that aren't part of the shape
   (entry.fixPoints || []).forEach(f => {
     const p = [f.lat, dl(f.lng)];
-    const mk = L.circleMarker(p, { radius: 3, color, fillColor: color, fillOpacity: 0.9, weight: 1 }).addTo(map);
+    const mk = L.circleMarker(p, { radius: 2.5, color, fillColor: color, fillOpacity: 1, weight: 1, renderer: notamRenderer }).addTo(map);
     entry.layers.push(mk);
     addFixHover(entry, p, f.raw, color);
   });
 
   if (!entry._skipLabel) entry.layers.push(makeLabel(labelLL, entry));
+  nmState(entry, entry._active !== false);
 }
 
 // Full repaint: recompute global duration colors + the longitude frame, then
@@ -1543,6 +2473,7 @@ function rerenderAll() {
   allNotams.forEach(entry => {
     try { plotEntry(entry); } catch (err) { console.error('Plot error:', err, entry.id); }
   });
+  drawPlan();
 }
 
 // Color by duration: red=longest, orange=mid, yellow=shortest
@@ -1556,35 +2487,35 @@ function getEffectiveDuration(e) {
 }
 
 function getDurationColor(entry, allEntries) {
-  if (!entry.time || !entry.time.startTs || !entry.time.endTs) return '#FFFFFF';
+  if (!entry.time || !entry.time.startTs || !entry.time.endTs) return simpleOn ? '#ffffff' : '#ffe2c2';
 
   const durations = allEntries
     .filter(e => e.time && e.time.startTs && e.time.endTs)
     .map(e => getEffectiveDuration(e));
 
-  if (durations.length === 0) return '#FFFFFF';
+  if (durations.length === 0) return simpleOn ? '#ffffff' : '#ffe2c2';
 
   const dur = getEffectiveDuration(entry);
   const minD = Math.min(...durations);
   const maxD = Math.max(...durations);
 
-  if (maxD === minD) return '#FFAA00'; // all same duration
+  if (maxD === minD) return simpleOn ? '#ffe14d' : '#ff6a00'; // all same duration
 
   const t = (dur - minD) / (maxD - minD); // 0=shortest, 1=longest
 
-  // Yellow (#FFE820) → Orange (#FF8800) → Red (#FF3030)
+  // SIMPLE: blue (#7d9bff) → grey (#c2c0b5) → yellow (#ffe14d), brighter as it goes (colour-blind safe, greyscale safe)
+  if (simpleOn) {
+    const mix = (a, b, s) => a.map((v, i) => Math.round(v + (b[i] - v) * s));
+    const c = t < 0.5 ? mix([125, 155, 255], [194, 192, 181], t * 2) : mix([194, 192, 181], [255, 225, 77], (t - 0.5) * 2);
+    return `rgb(${c.join(',')})`;
+  }
+  // The stream's palette: amber (#ffb000) → orange (#ff6a00) → red (#ff2a14)
   if (t < 0.5) {
-    const s = t * 2; // 0-1 within yellow→orange
-    const r = 255;
-    const g = Math.round(232 - (232 - 136) * s);
-    const b = Math.round(32 - 32 * s);
-    return `rgb(${r},${g},${b})`;
+    const s = t * 2; // 0-1 within amber→orange
+    return `rgb(255,${Math.round(176 - 70 * s)},0)`;
   } else {
     const s = (t - 0.5) * 2; // 0-1 within orange→red
-    const r = 255;
-    const g = Math.round(136 - (136 - 48) * s);
-    const b = Math.round(0 + 48 * s);
-    return `rgb(${r},${g},${b})`;
+    return `rgb(255,${Math.round(106 - 64 * s)},${Math.round(20 * s)})`;
   }
 }
 
@@ -1617,8 +2548,8 @@ function makePopup(e, group, idx) {
     ${geomField}
     ${fixField}
     ${e.radiusNM ? `<div class="popup-field"><span class="f-label" style="color:${e.color}">RADIUS: </span>${e.radiusNM} NM</div>` : ''}
-    ${e.alt ? `<div class="popup-field"><span class="f-label" style="color:#FFAA00">ALT: </span>${esc(e.alt)}</div>` : ''}
-    ${e.time ? `<div class="popup-field"><span class="f-label" style="color:#888880">TIME: </span>${e.time.from} — ${e.time.to}${e.time.dailyWindows && e.time.dailyWindows.length > 1 ? ` (${e.time.dailyWindows.length} windows)` : ''}</div>` : ''}
+    ${e.alt ? `<div class="popup-field"><span class="f-label" style="color:var(--eva-amber)">ALT: </span>${esc(e.alt)}</div>` : ''}
+    ${e.time ? `<div class="popup-field"><span class="f-label" style="color:var(--eva-dim)">TIME: </span>${e.time.from} — ${e.time.to}${e.time.dailyWindows && e.time.dailyWindows.length > 1 ? ` (${e.time.dailyWindows.length} windows)` : ''}</div>` : ''}
     <div class="popup-raw" onclick="copyNotamText(this, event)" title="Click to copy">${esc(e.text)}</div>`;
 }
 
@@ -1899,7 +2830,7 @@ function onTimelineChange() {
 
   const ts = parseFloat(document.getElementById('timelineSlider').value);
   const currentDate = new Date(ts);
-  document.getElementById('timelineCurrent').textContent = fmtTimeline(currentDate);
+  setCells(document.getElementById('timelineCurrent'), fmtTimeline(currentDate).replace(/ UTC$/, ''), 'UTC');
 
   let activeCount = 0;
 
@@ -1917,14 +2848,7 @@ function onTimelineChange() {
     }
 
     if (isActive) activeCount++;
-    const opacity = isActive ? 1 : 0.08;
-
-    n.layers.forEach(l => {
-      if (l.setOpacity) l.setOpacity(opacity);
-      if (l.setStyle) l.setStyle({ opacity, fillOpacity: isActive ? 0.12 : 0.01 });
-      // For DivIcon markers (labels)
-      if (l._icon) l._icon.style.opacity = opacity;
-    });
+    nmState(n, isActive);
 
     // Dim card in list
     const card = document.querySelector(`[data-uid="${n.uid}"]`);
@@ -1933,6 +2857,7 @@ function onTimelineChange() {
 
   document.getElementById('timelineActive').textContent = `${activeCount}/${allNotams.length} ACTIVE`;
   setListCount(activeCount);
+  if (planLayers.length) planState();
 }
 
 // List header: how many of the plotted NOTAMs are active at the timeline's time
@@ -1951,12 +2876,9 @@ function toggleShowAll() {
     document.getElementById('timelineCurrent').textContent = 'ALL';
     document.getElementById('timelineActive').textContent = `${allNotams.length}/${allNotams.length} ACTIVE`;
     setListCount(allNotams.length);
+    if (planLayers.length) { allNotams.forEach(n => { n._active = true; }); planState(); }
     allNotams.forEach(n => {
-      n.layers.forEach(l => {
-        if (l.setOpacity) l.setOpacity(1);
-        if (l.setStyle) l.setStyle({ opacity: 1, fillOpacity: 0.12 });
-        if (l._icon) l._icon.style.opacity = 1;
-      });
+      nmState(n, true);
       const card = document.querySelector(`[data-uid="${n.uid}"]`);
       if (card) card.classList.remove('dimmed');
     });
@@ -2376,6 +3298,7 @@ function fitAll() {
 function clearAll() {
   allNotams.forEach(n=>n.layers.forEach(l=>map.removeLayer(l)));
   allNotams.length = 0;
+  drawPlan();
   document.getElementById('notamInput').value = '';
   updateList(); rebuildTimeline();
   syncShareHash();
