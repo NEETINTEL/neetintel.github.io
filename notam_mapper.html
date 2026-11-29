@@ -693,9 +693,9 @@
 <div class="hud-header">
   <span class="eva-tag"><b>地図</b><i>NOTAM MAPPER</i></span>
   <div class="hud-toggles">
-    <button class="eva-tag sm hud-toggle" id="tgNames" onclick="toggleNames()" title="Place names: countries, seas, towns and cities, more as you zoom in"><b>地名</b><i>NAMES</i></button>
-    <button class="eva-tag sm hud-toggle" id="tgPlan" onclick="togglePlan()" title="Flight plan: chain each filing's lettered areas (AREA A, B, C ...) in order, great-circle legs with true course and distance. Inferred from the letters: the NOTAMs give no route"><b>航路</b><i>FLIGHT PLAN</i></button>
-    <button class="eva-tag sm hud-toggle" id="tgSimple" onclick="toggleSimple()" title="Simple mode: high contrast, colour-blind-safe colours, bigger type"><b>簡易</b><i>SIMPLE</i></button>
+    <button class="eva-tag sm hud-toggle" id="tgNames" onclick="toggleNames()" title="Place names: countries, seas, towns and cities, more as you zoom in (key N)"><b>地名</b><i>NAMES</i></button>
+    <button class="eva-tag sm hud-toggle" id="tgPlan" onclick="togglePlan()" title="Flight plan: chain each filing's lettered areas (AREA A, B, C ...) in order, great-circle legs with true course and distance. Inferred from the letters: the NOTAMs give no route (key P)"><b>航路</b><i>FLIGHT PLAN</i></button>
+    <button class="eva-tag sm hud-toggle" id="tgSimple" onclick="toggleSimple()" title="View type: the livestream's look, or a plain one with high contrast, colour-blind-safe colours and bigger type (key V)"><b>表示</b><i>VIEW TYPE</i></button>
   </div>
   <div class="hud-clock clock-cells" id="clock">--:--:--</div>
 </div>
@@ -2247,6 +2247,14 @@ function toggleSimple() {
 }
 document.getElementById('tgNames').classList.toggle('on', namesOn);
 document.getElementById('tgSimple').classList.toggle('on', simpleOn);
+// N, P and V press the header's switches (user, 11-29): not while typing in a field, nor with Cmd, Ctrl or Alt held
+document.addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+  const t = e.target;
+  if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+  const act = { n: toggleNames, p: togglePlan, v: toggleSimple }[e.key.toLowerCase()];
+  if (act) { e.preventDefault(); act(); }
+});
 // The zoom bar (user, 11-29: "not wild about the +/- ... maybe a zoom bar on the side", "that bar should be like,
 // draggable", then "i dont like the horizontal bar being wide. id rather it be a sort of gradient", and smooth zoom):
 // a slim track, the closest zoom at the top, filled from the bottom up to the map's zoom in a gradient that warms
