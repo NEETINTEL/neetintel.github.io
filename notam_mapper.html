@@ -729,15 +729,20 @@ function parseCoords(str) {
   return deg;
 }
 
-// Hand-entered fixes, stored as decimal degrees (S/W negative). They win over
-// the FAA fix table and map layers (see NAMED FIXES), so add one only when those
-// lack a fix or have it in the wrong place. build_notam_waypoints_json.py reports any
-// that drift from the FAA table.
+// Hand-entered points, stored as decimal degrees (S/W negative). They win over
+// the point tables and map layers (see NAMED FIXES), so add one only when those
+// lack a point or have it in the wrong place. build_notam_waypoints_json.py reports any
+// 5-letter entry that drifts from the FAA table.
 const KNOWN_WAYPOINTS = {
   RATSU: { lat: 61.0,    lng: -10.0   },  // Reykjavik / Shanwick boundary
   // Offshore Atlantic, San Juan Center. Not in the FAA map layers; position
   // from the FAA NASR fix file effective 2026-10-01 (20-42-38.02N 068-07-31.01W)
-  DONQU: { lat: 20.71056111, lng: -68.12528055 }
+  DONQU: { lat: 20.71056111, lng: -68.12528055 },
+  // Baghdad FIR reroute points (ORBB A0471/26) missing from the VATME sector
+  // files. Positions from NavData/isec.txt in the Kuwait-Iraq vACC sector file,
+  // whose header says AIRAC 2510 (github.com/Kuwait-Iraq-vACC/ORBB-Sectorfile)
+  TAGLA: { lat: 32.368889, lng: 43.833333 },   // fix between LOTAN and MUTAG
+  KIR:   { lat: 35.472636, lng: 44.346050 }    // beside Kirkuk (ORKK); type unconfirmed
 };
 
 // 5-letter all-caps words that commonly appear in NOTAM prose but are not
@@ -747,23 +752,29 @@ const NON_WAYPOINT_5LETTER = new Set([
   'AREAS','LIMIT','BOUND','FIRST','THIRD','TOTAL','RANGE','UNTIL','ROUTE',
   'COAST','ALONG','RADII','BLOCK','STAGE','TOWER','ALERT','FINAL','GRAND',
   'CIRCL','POSIT','VICIN','AFTER','WHILE','EVERY','OTHER','STILL','DAILY',
-  'BTWEN','APRX','APRCH','RWAYS','FIELD','NAVAL','RANGE','UNDER'
+  'BTWEN','APRX','APRCH','RWAYS','FIELD','NAVAL','RANGE','UNDER','SHALL'
 ]);
 
 // === NAMED FIXES ===
-// Named fixes come from, in order: the hand entries in KNOWN_WAYPOINTS, the FAA
-// fix table in notam_mapper_auxiliary/ beside this page (notam_mapper_waypoints.json, rebuilt each 28-day NASR
-// cycle by build_notam_waypoints_json.py), then the FAA map layers below for anything
-// the table lacks, mostly foreign fixes. Many ordinary
+// Named points come from, in order: the hand entries in KNOWN_WAYPOINTS, the
+// tables in notam_mapper_auxiliary/ beside this page (the FAA fix table notam_mapper_waypoints.json, rebuilt
+// each 28-day NASR cycle by build_notam_waypoints_json.py, and the Middle East
+// table notam_mapper_waypoints_mideast.json from the VATME sector files, built by
+// build_notam_waypoints_mideast.py), then the FAA map layers below for 5-letter
+// fixes the tables lack. Navaids (2-3 letters) and airports (4 letters) resolve
+// only through the tables, so only in the Middle East so far. Many ordinary
 // NOTAM words are also fix names somewhere in the world (BRAVO, KELLY, ALPHA,
 // SCORE, SPACE), so a 5-letter word only counts as a fix when its place in the
 // E) field says so:
-//   - after VIA / BTN / DCT / FIX / WPT / WAYPOINT, "N OF", "RADIUS OF", "50NM SE"
+//   - after VIA / BTN / DCT / FIX / WPT / WAYPOINT / INBOUND / OUTBOUND, "N OF",
+//     "RADIUS OF", "50NM SE"; "VIA (MURIB, MODIK AND PASIP)" reads as VIA MURIB
 //   - before STAR / SID / DP / TRANSITION / FIX / WPT / WAYPOINT or "(NEXT FIX)"
 //   - next to an airway (Q87, R220) or a lat/long
 //   - next to another fix, directly or across TO / AND / - / slash / comma
 // Short labels in parens like "(OAK ALPHA)" or "(IBEX)" are never fixes, and
 // neither is a reservation name with a number after it ("BUSKA 26-2").
+// Flight-plan route strings ("LOTAN DCT TAGLA DCT MUTAG Z417 UMESA") are read
+// separately by parseRouteStrings and drawn as lines.
 const FIX_LAYERS = [
   // FAA map layer: about a quarter of the FAA's fixes, plus some foreign ones
   { url: 'https://services6.arcgis.com/ssFJjBXIUyZDrSYZ/arcgis/rest/services/DesignatedPoints/FeatureServer/0/query', field: 'IDENT' },
@@ -771,9 +782,9 @@ const FIX_LAYERS = [
   // for idents the current layer lacks, since some positions have moved since.
   { url: 'https://services6.arcgis.com/ssFJjBXIUyZDrSYZ/arcgis/rest/services/DesignatedPoint/FeatureServer/0/query', field: 'IDENT_TXT' }
 ];
-const fixCache = new Map();   // IDENT -> [{lat, lng}, ...]; [] = in neither layer
+const fixCache = new Map();   // IDENT -> [{lat, lng}, ...]; [] = in no table or layer
 
-const FIX_BEFORE = new Set(['VIA','BTN','DCT','DIRECT','FIX','WPT','WAYPOINT']);
+const FIX_BEFORE = new Set(['VIA','BTN','DCT','DIRECT','FIX','WPT','WAYPOINT','INBOUND','OUTBOUND']);
 const FIX_AFTER  = new Set(['STAR','SID','DP','TRANSITION','FIX','WPT','WAYPOINT']);
 const FIX_LINK   = new Set(['TO','AND','-','/',',']);
 const COMPASS_RE = /^(?:N|S|E|W|NE|NW|SE|SW|NNE|ENE|ESE|SSE|SSW|WSW|WNW|NNW)$/;
@@ -799,6 +810,7 @@ function eFieldText(flat) {
 // 5-letter words the E) field uses as fixes, in order of first appearance
 function findTextFixes(text) {
   const t = joinSplitLatLngs(text.toUpperCase())
+    .replace(/\bVIA\s*\(/g, 'VIA ')
     .replace(/\(\s*NEXT\s+FIX\s*\)/g, ' FIX ')
     .replace(/\([A-Z0-9 ]{1,24}\)/g, ' | ')
     .match(/[A-Z0-9]+(?:\.\d+)?|[^\sA-Z0-9]/g) || [];
@@ -876,43 +888,55 @@ async function queryFixLayer(layer, idents) {
   }
 }
 
-// FAA fix table next to this page, fetched once on the first lookup. Values are
-// flat [lat, lng] lists, with two pairs if the FAA lists a name twice. If it
-// can't load (offline, or the page opened from disk) the map layers cover, and
-// the next lookup tries again.
-const FIX_TABLE_URL = 'notam_mapper_auxiliary/notam_mapper_waypoints.json';
-let fixTablePromise = null;
-function loadFixTable() {
-  if (!fixTablePromise) {
-    fixTablePromise = fetch(FIX_TABLE_URL)
+// Point tables in notam_mapper_auxiliary/ beside this page, fetched once on the first lookup: the FAA fix
+// table (notam_mapper_waypoints.json, 5-letter fixes) and the Middle East table
+// (notam_mapper_waypoints_mideast.json: fixes, navaids and airports from the VATME
+// sector files). Values are flat [lat, lng] lists, with more pairs if a name is
+// listed at more than one place. A table that can't load (offline, or the page
+// opened from disk) is skipped, the map layers cover the 5-letter fixes, and the
+// next lookup tries again.
+const FIX_TABLE_URLS = ['notam_mapper_auxiliary/notam_mapper_waypoints.json', 'notam_mapper_auxiliary/notam_mapper_waypoints_mideast.json'];
+const fixTablePromises = new Map();   // url -> Promise of the table's fixes, or null
+function loadFixTable(url) {
+  if (!fixTablePromises.has(url)) {
+    fixTablePromises.set(url, fetch(url)
       .then(r => r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)))
       .then(d => d && d.fixes ? d.fixes : Promise.reject(new Error('no fixes in table')))
       .catch(e => {
-        console.warn('FAA fix table not loaded; using the map layers only.', e);
-        fixTablePromise = null;
+        console.warn('Point table ' + url + ' not loaded.', e);
+        fixTablePromises.delete(url);
         return null;
-      });
+      }));
   }
-  return fixTablePromise;
+  return fixTablePromises.get(url);
 }
 
-// Look up 5-letter fixes: the FAA fix table first, then the map layers for the
-// rest, current layer first. A failed request leaves the remaining idents
-// uncached so the next add tries again.
+// Look up named points (2-5 letters): every table first, then the map layers
+// for 5-letter fixes the tables lack, current layer first. The same name in two
+// tables far apart (DOVER, CEDAR: one US, one Middle East) keeps both positions,
+// and the caller picks the copy nearest its neighbors. A failed layer request
+// leaves the remaining idents uncached so the next add tries again.
 async function lookupFixes(idents) {
-  let need = [...new Set(idents)].filter(id => /^[A-Z]{5}$/.test(id) && !fixCache.has(id));
+  let need = [...new Set(idents)].filter(id => /^[A-Z]{2,5}$/.test(id) && !fixCache.has(id));
   if (!need.length) return;
-  const table = await loadFixTable();
-  if (table) {
-    need = need.filter(id => {
+  const tables = (await Promise.all(FIX_TABLE_URLS.map(loadFixTable))).filter(Boolean);
+  need = need.filter(id => {
+    const pts = [];
+    for (const table of tables) {
       const v = table[id];
-      if (!Array.isArray(v)) return true;
-      const pts = [];
-      for (let i = 0; i + 1 < v.length; i += 2) pts.push({ lat: v[i], lng: v[i + 1] });
-      fixCache.set(id, pts);
-      return false;
-    });
-  }
+      if (!Array.isArray(v)) continue;
+      for (let i = 0; i + 1 < v.length; i += 2) {
+        if (!pts.some(p => Math.abs(p.lat - v[i]) < 0.02 && Math.abs(p.lng - v[i + 1]) < 0.02)) {
+          pts.push({ lat: v[i], lng: v[i + 1] });
+        }
+      }
+    }
+    if (!pts.length) return true;
+    fixCache.set(id, pts);
+    return false;
+  });
+  need.filter(id => id.length < 5).forEach(id => fixCache.set(id, []));
+  need = need.filter(id => id.length === 5);
   for (const layer of FIX_LAYERS) {
     if (!need.length) return;
     const found = await queryFixLayer(layer, need);
@@ -996,6 +1020,58 @@ async function resolveTrackRoute(route) {
   return placeSteps(routeSteps(route, null));
 }
 
+// Reroute NOTAMs give flight-plan routes as strings of points (fixes, navaids,
+// airports, lat/longs) joined by DCT or an airway, one per line or after a
+// destination label: "- LOTAN DCT TAGLA DCT MUTAG Z417 UMESA L718 KABAN",
+// "ORER: LOTAN DCT TAGLA DCT MUTAG DCT RER". A run of tokens is a route when
+// it has two or more points and every step between points is DCT or an airway;
+// two points side by side ("VIA LOTAN") or any other word ends the run. The
+// label is the "XXXX:" before the route, else its first and last points. An
+// airway leg is drawn straight between the points on either side of it.
+const ROUTE_STOP = new Set([
+  'AND','THE','FOR','VIA','DUE','ALL','ANY','NOT','FIR','UIR','ATC','ATS','IFR','VFR',
+  'GPS','FROM','WITH','THAT','THIS','WILL','PLAN','ACFT','RWY','TWY','SFC','UNL','GND',
+  'AGL','MSL','AMSL','FLT','FPL','OPS','OPR','MIL','ACT','AVBL','HRS','UTC','DEP','ARR',
+  'DEST','ALTN','TFC','EXP','REF','RTE','RTES','ONLY','ALSO','THEN','WHEN','BTN','THRU',
+  'EXC','ABV','BLW','INB','OUTB','SID','STAR','AWY','AWYS','NEW','OLD','USE','PER','MAX',
+  'MIN','ALT','SEC','DAY','DLY','MON','TUE','WED','THU','FRI','SAT','SUN','JAN','FEB',
+  'MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC','NIL','TIL','INFO','AREA',
+  'SEE','CTN','ADZ','ACC','APP','TWR','CTR','TMA','CTA','ATZ','FIS','AIS','AIP','NDB',
+  'VOR','DME','ILS','RNAV','RNP','FREQ','MHZ','KHZ','CLSD','OPEN','DAILY','NOTAM'
+]);
+function parseRouteStrings(text) {
+  const t = joinSplitLatLngs(text.toUpperCase()).match(/[A-Z0-9]+(?:\.\d+)?|[^\sA-Z0-9]/g) || [];
+  const isLink = w => w === 'DCT' || isAirway(w);
+  const isPoint = w => !isLink(w) && (isLatLng(w) || (/^[A-Z]{3,5}$/.test(w) && !ROUTE_STOP.has(w) && !NON_WAYPOINT_5LETTER.has(w)));
+  const routes = [];
+  let seg = [];
+  const close = () => {
+    const flags = seg.map(x => isPoint(x.w));
+    const first = flags.indexOf(true), last = flags.lastIndexOf(true);
+    if (first > -1 && flags.filter(Boolean).length >= 2) {
+      const tokens = seg.slice(first, last + 1);
+      const points = tokens.filter(x => isPoint(x.w)).map(x => x.w);
+      const at = tokens[0].i;
+      const label = t[at - 1] === ':' && /^[A-Z]{3,5}$/.test(t[at - 2] || '')
+        ? t[at - 2] : points[0] + '-' + points[points.length - 1];
+      routes.push({ label, tokens: tokens.map(x => x.w) });
+    }
+    seg = [];
+  };
+  t.forEach((w, i) => {
+    if (!isPoint(w) && !isLink(w)) { close(); return; }
+    const prev = seg[seg.length - 1];
+    if (prev && isPoint(w) === isPoint(prev.w)) close();   // two points, or two links, touching
+    seg.push({ w, i });
+  });
+  close();
+  return routes;
+}
+
+async function resolveRouteString(tokens) {
+  return placeSteps(routeSteps(tokens, null));
+}
+
 // Geometry segment of an E-field: the text after WITHIN / BOUNDED BY / DEFINED
 // AS, up to the next period or the POINT OF ORIGIN closer
 function eFieldGeomSegment(text) {
@@ -1051,6 +1127,14 @@ function parseQLine(text) {
   const radiusNM = parseInt(m[5], 10);
   if (lat === null || lng === null || !Number.isFinite(radiusNM)) return null;
   return { lat, lng, radiusNM, raw: m[1] + m[2] + m[3] + m[4] + m[5] };
+}
+
+// The Q) line's summary center ("/4010N02407W293") reads like any other lat/long,
+// so geometry is parsed from the text with the Q) line removed. Otherwise that
+// center becomes an extra polygon corner and the shape spikes into its middle.
+// parseQLine() still reads the center when the body has no coordinates.
+function stripQLine(text) {
+  return text.replace(/\bQ\)[\s\S]*?(?=\bA\))/, ' ');
 }
 
 // Complex airspace activation list — UK "DANGER AREAS ARE ACTIVATED" style.
@@ -1222,8 +1306,9 @@ function parseTime(t) {
   }
   if (!startTs || !endTs) return null;
 
-  // Check for DLY (daily) recurrence window like "DLY 1830-1930"
-  const dlyMatch = t.match(/DLY\s+(\d{4})-(\d{4})/i);
+  // Check for a daily recurrence window like "DLY 1830-1930", or the ICAO
+  // D) field's "DAILY 0500-1100"
+  const dlyMatch = t.match(/\b(?:DLY|DAILY)\s+(\d{4})-(\d{4})/i);
   let dailyWindows = null;
   if (dlyMatch) {
     const dlyStart = dlyMatch[1]; // e.g. "1830"
@@ -1386,7 +1471,7 @@ function plotEntry(entry) {
       entry.layers.push(mk);
       addFixHover(entry, p, norm[i].raw, color);
     });
-    labelLL = ll[Math.floor(ll.length / 2)];
+    labelLL = entry.labelAtEnd ? ll[ll.length - 1] : ll[Math.floor(ll.length / 2)];
     entry.type = 'track';
 
   } else if (entry.radiusNM && entry.coords.length >= 1) {
@@ -1917,6 +2002,8 @@ async function ingestNotams(notams) {
       const time = parseTime(flat);
       const id = parseId(flat);
       const qInfo = parseQLine(flat);
+      const geomText = stripQLine(flat);
+      const trackRoute = parseTrackRoute(flat);
 
       // Named fixes the E) field uses (see findTextFixes), looked up in one go
       const fixNames = findTextFixes(eFieldText(flat));
@@ -1924,7 +2011,7 @@ async function ingestNotams(notams) {
       await lookupFixes(fixNames.filter(n => !KNOWN_WAYPOINTS[n]));
 
       // Multi-area NOTAMs define each polygon separately (AREA D / AREA E / ...)
-      const areas = splitIntoAreas(flat);
+      const areas = splitIntoAreas(geomText);
       if (areas.length >= 2) {
         const areaEntries = [];
         const used = new Set();
@@ -1969,7 +2056,7 @@ async function ingestNotams(notams) {
       const baseDate = time && time.startTs;
       const activations = parseComplexActivations(flat, baseDate);
       if (activations) {
-        let centerCoords = parseCoords(flat);
+        let centerCoords = parseCoords(geomText);
         if (!centerCoords.length && qInfo) {
           centerCoords = [{ lat: qInfo.lat, lng: qInfo.lng, raw: qInfo.raw }];
         }
@@ -2004,7 +2091,45 @@ async function ingestNotams(notams) {
         }
       }
 
-      let coords = parseCoords(flat);
+      // Reroute NOTAMs: each flight-plan route string in the E) field becomes a
+      // line of its own ("ORBB A0471/26 ORER", "ORBB A0471/26 LOTAN-KABAN"); the
+      // Q) line's whole-FIR circle is not drawn for them. Other named fixes in
+      // the text ride on the first route as dots. A NOTAM that also has
+      // coordinates of its own keeps its shape entry below.
+      const routeUsed = new Set();
+      const routeStrings = trackRoute ? [] : parseRouteStrings(eFieldText(flat));
+      if (routeStrings.length) {
+        const resolved = [];
+        for (const rs of routeStrings) {
+          const res = await resolveRouteString(rs.tokens);
+          if (res.vertices.length >= 2) resolved.push({ rs, res });
+        }
+        if (resolved.length) {
+          const routeEntries = [];
+          for (const { rs, res } of resolved) {
+            res.vertices.forEach(v => routeUsed.add(v.raw));
+            const routeId = `${id} ${rs.label}`;
+            if (existingIds.has(routeId)) { skipped++; continue; }
+            existingIds.add(routeId);
+            const uid = Date.now() + '_' + Math.random().toString(36).slice(2,8) + '_' + rs.label.replace(/[^A-Z0-9]/g, '');
+            routeEntries.push({
+              id: routeId, uid, color: '#FFFFFF', coords: res.vertices, radiusNM: null, alt, time,
+              isTrack: true, labelAtEnd: true, suaFeature: null, text: flat, layers: [],
+              unresolvedWaypoints: res.unresolved, fixPoints: []
+            });
+          }
+          if (routeEntries.length) {
+            const extra = await textFixPoints(fixNames, routeUsed, routeEntries.flatMap(e => e.coords));
+            routeEntries[0].fixPoints = extra.points;
+            routeEntries[0].unresolvedWaypoints = [...new Set(routeEntries[0].unresolvedWaypoints.concat(extra.unresolved))];
+          }
+          fixNames.forEach(n => routeUsed.add(n));
+          parsed.push(...routeEntries);
+          if (!parseCoords(geomText).length) continue;
+        }
+      }
+
+      let coords = parseCoords(geomText);
       let suaFeature = null;
       let unresolvedWaypoints = [];
 
@@ -2021,7 +2146,6 @@ async function ingestNotams(notams) {
 
       // Organized-track NOTAMs: walk the route in flight order and look up the
       // named fixes. parseCoords alone only sees the lat/long tokens.
-      const trackRoute = parseTrackRoute(flat);
       if (trackRoute) {
         const res = await resolveTrackRoute(trackRoute);
         if (res.vertices.length >= 2) coords = res.vertices;
@@ -2039,6 +2163,12 @@ async function ingestNotams(notams) {
         }
       }
 
+      // No coordinates in the body (aerodrome NOTAMs, most activations): use the
+      // Q) line's center, as the page did before stripQLine()
+      if (!coords.length && qInfo) {
+        coords = [{ lat: qInfo.lat, lng: qInfo.lng, raw: qInfo.raw }];
+      }
+
       // ICAO Q-line radius fallback: standard NOTAMs encode the affected area
       // as a circle in the Q-line trailer (e.g. ".../5914N02556E013" → 13 NM).
       // If no explicit "NM RADIUS" was given and we have a single center, use it.
@@ -2048,6 +2178,7 @@ async function ingestNotams(notams) {
 
       // Named fixes in the text that aren't part of the shape get their own dots
       const usedFixes = new Set(coords.filter(c => c.isWaypoint).map(c => c.raw));
+      routeUsed.forEach(n => usedFixes.add(n));
       const fixRefs = coords.concat(qInfo && qInfo.radiusNM < 999 ? [qInfo] : []);
       const extra = await textFixPoints(fixNames, usedFixes, fixRefs);
       unresolvedWaypoints = [...new Set(unresolvedWaypoints.concat(extra.unresolved))];
@@ -2063,7 +2194,9 @@ async function ingestNotams(notams) {
 
       if (existingIds.has(id)) { skipped++; continue; }
       existingIds.add(id);
-      const isTrack = !radiusNM && !suaFeature && coords.length >= 2 && (/\bTDM\s+TRK\b/i.test(flat) || /\bTRK\s+[A-Z]\b/i.test(flat));
+      // Corridors (e.g. "BOXTOP ALERT CORRIDOR ... THT TO 7812N06742W TO ...") are
+      // routes too: drawn as a line, not closed into a polygon
+      const isTrack = !radiusNM && !suaFeature && coords.length >= 2 && (/\bTDM\s+TRK\b/i.test(flat) || /\bTRK\s+[A-Z]\b/i.test(flat) || /\bCORRIDOR\b/i.test(flat));
       const uid = Date.now() + '_' + Math.random().toString(36).slice(2,8);
       parsed.push({ id, uid, color: '#FFFFFF', coords, radiusNM, alt, time, isTrack, suaFeature, text: flat, layers: [], unresolvedWaypoints, fixPoints: extra.points });
     } catch(err) { console.error('Parse error:', err, nt.slice(0,60)); }
@@ -2111,7 +2244,14 @@ function flyTo(uid) {
 // Extract the operation codename from a NOTAM's raw text.
 // Returns something like "KELLY THREE", "SHADO (IBEX)", "MONK 2 (OAK BRAVO)",
 // "SHADO (IBEX / OAK ALPHA)", or null if nothing matches.
+// A multi-area filing keeps its area letter ("EVIE 26-1 AREA A"): its areas are
+// separate NOTAMs under one name (11-30 EVIE 26-1 A-D), the same label four times otherwise.
 function extractCodename(text) {
+  const name = extractCodenameBase(text);
+  const area = name && /\bRESERVATION\s+AREA\s+([A-Z0-9]{1,2})\b/i.exec(text);
+  return area ? `${name} AREA ${area[1].toUpperCase()}` : name;
+}
+function extractCodenameBase(text) {
   if (!text) return null;
   const t = text.toUpperCase();
 
