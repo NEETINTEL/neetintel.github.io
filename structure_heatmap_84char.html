@@ -203,6 +203,31 @@
             font-size: 0.9em;
         }
 
+        .filter-head { display: flex; align-items: center; gap: 10px; }
+
+        .filter-checkbox.e6b-toggle { margin-left: auto; }
+
+        .filter-checkbox.e6b-toggle input[type="checkbox"] {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+            margin: 0;
+        }
+
+        .e6b-toggle label {
+            display: inline-flex;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 12px;
+            background-color: #333;
+            color: #777;
+        }
+
+        .e6b-toggle input:checked + label { background-color: #4a9eff; color: #000; }
+        .e6b-toggle input:focus-visible + label { outline: 1px solid #4a9eff; outline-offset: 2px; }
+        .e6b-toggle .e6b-icon { margin-left: 0; vertical-align: 0; }
+
         .group-label-1 { background-color: #06b050; color: #000; }
         .group-label-2 { background-color: #ed7d32; color: #000; }
         .group-label-3 { background-color: #ffcc00; color: #000; }
@@ -316,6 +341,16 @@
             align-items: center;
             gap: 8px;
         }
+
+        .e6b-icon {
+            display: inline-block;
+            width: 1.25em;
+            height: 1.25em;
+            margin-left: 4px;
+            vertical-align: -0.3em;
+        }
+
+        .e6b-icon svg { width: 100%; height: 100%; display: block; }
 
         .dot {
             font-family: 'Roboto Condensed', sans-serif;
@@ -542,6 +577,7 @@
                     <option value="89">89</option>
                     <option value="92">92</option>
                     <option value="94">94</option>
+                    <option value="96">96</option>
                     <option value="102">102</option>
                     <option value="108">108</option>
                     <option value="111">111</option>
@@ -599,7 +635,7 @@
         </div>
 
         <div class="filter-controls">
-            <strong>Filter by Group:</strong>
+            <div class="filter-head"><strong>Filter by Group:</strong></div>
             <div class="filter-group">
                 <div class="filter-checkbox">
                     <input type="checkbox" id="filter-group-4" checked>
@@ -789,7 +825,7 @@
     </div>
 
     <div id="messages-container">
-        <div class="message-block" data-group="4" data-timestamp="2024-04-23T17:46:00" data-patterns="[{&quot;positions&quot;: [16, 17, 35, 36], &quot;weight&quot;: 0.08224172448730316}, {&quot;positions&quot;: [59, 60, 22, 23], &quot;weight&quot;: 0.08224172448730316}, {&quot;positions&quot;: [32, 33, 74, 73], &quot;weight&quot;: 0.08224172448730316}, {&quot;positions&quot;: [40, 41, 48, 47], &quot;weight&quot;: 0.08224172448730316}, {&quot;positions&quot;: [78, 45, 46, 79], &quot;weight&quot;: 0.08224172448730316}]">
+        <div class="message-block" data-group="4" data-timestamp="2024-04-23T17:46:00" data-e6b="ground" data-patterns="[{&quot;positions&quot;: [16, 17, 35, 36], &quot;weight&quot;: 0.08224172448730316}, {&quot;positions&quot;: [59, 60, 22, 23], &quot;weight&quot;: 0.08224172448730316}, {&quot;positions&quot;: [32, 33, 74, 73], &quot;weight&quot;: 0.08224172448730316}, {&quot;positions&quot;: [40, 41, 48, 47], &quot;weight&quot;: 0.08224172448730316}, {&quot;positions&quot;: [78, 45, 46, 79], &quot;weight&quot;: 0.08224172448730316}]">
             <div class="message-meta"><span class="dot group-4-dot" data-message="BHRXDNXXYWFDCG3XAQILFF2CLU2LL7ZVZADAQOYYUUJY2PEUU6YGO7ALCRG2CW2N424CCDD6ZZAP3ZPEF66A" title="BH (Group 4)">●</span><span>20240423 17:46 FREE HAND</span></div>
             <div class="message-display"><span class="char" data-position="0" data-highlight-sig="">B</span><span class="char" data-position="1" data-highlight-sig="">H</span><span class="char" data-position="2" data-highlight-sig="">R</span><span class="char" data-position="3" data-highlight-sig="">X</span><span class="char" data-position="4" data-highlight-sig="">D</span><span class="char" data-position="5" data-highlight-sig="">N</span><span class="char" data-position="6" data-highlight-sig="">X</span><span class="char" data-position="7" data-highlight-sig="">X</span><span class="char" data-position="8" data-highlight-sig="">Y</span><span class="char" data-position="9" data-highlight-sig="">W</span><span class="char" data-position="10" data-highlight-sig="">F</span><span class="char" data-position="11" data-highlight-sig="">D</span><span class="char" data-position="12" data-highlight-sig="">C</span><span class="char" data-position="13" data-highlight-sig="">G</span><span class="char" data-position="14" data-highlight-sig="">3</span><span class="char" data-position="15" data-highlight-sig="">X</span><span class="char char-exact" data-patterns="1" data-position="16" data-highlight-sig="16,17,35,36" style="background-color:rgba(74,158,255,0.15);color:#e0e0e0;" title="exact">A</span><span class="char char-exact" data-patterns="1" data-position="17" data-highlight-sig="16,17,35,36" style="background-color:rgba(74,158,255,0.15);color:#e0e0e0;" title="exact">Q</span><span class="char" data-position="18" data-highlight-sig="">I</span><span class="char" data-position="19" data-highlight-sig="">L</span><span class="char" data-position="20" data-highlight-sig="">F</span><span class="char" data-position="21" data-highlight-sig="">F</span><span class="char char-exact" data-patterns="2" data-position="22" data-highlight-sig="22,23,59,60" style="background-color:rgba(74,158,255,0.15);color:#e0e0e0;" title="exact">2</span><span class="char char-exact" data-patterns="2" data-position="23" data-highlight-sig="22,23,59,60" style="background-color:rgba(74,158,255,0.15);color:#e0e0e0;" title="exact">C</span><span class="char" data-position="24" data-highlight-sig="">L</span><span class="char" data-position="25" data-highlight-sig="">U</span><span class="char" data-position="26" data-highlight-sig="">2</span><span class="char" data-position="27" data-highlight-sig="">L</span><span class="char" data-position="28" data-highlight-sig="">L</span><span class="char" data-position="29" data-highlight-sig="">7</span><span class="char" data-position="30" data-highlight-sig="">Z</span><span class="char" data-position="31" data-highlight-sig="">V</span><span class="char char-exact" data-patterns="3" data-position="32" data-highlight-sig="32,33,73,74" style="background-color:rgba(74,158,255,0.15);color:#e0e0e0;" title="exact">Z</span><span class="char char-exact" data-patterns="3" data-position="33" data-highlight-sig="32,33,73,74" style="background-color:rgba(74,158,255,0.15);color:#e0e0e0;" title="exact">A</span><span class="char" data-position="34" data-highlight-sig="">D</span><span class="char char-exact" data-patterns="1" data-position="35" data-highlight-sig="16,17,35,36" style="background-color:rgba(74,158,255,0.15);color:#e0e0e0;" title="exact">A</span><span class="char char-exact" data-patterns="1" data-position="36" data-highlight-sig="16,17,35,36" style="background-color:rgba(74,158,255,0.15);color:#e0e0e0;" title="exact">Q</span><span class="char" data-position="37" data-highlight-sig="">O</span><span class="char" data-position="38" data-highlight-sig="">Y</span><span class="char" data-position="39" data-highlight-sig="">Y</span><span class="char char-exact" data-patterns="4" data-position="40" data-highlight-sig="40,41,47,48" style="background-color:rgba(74,158,255,0.15);color:#e0e0e0;" title="exact">U</span><span class="char char-exact" data-patterns="4" data-position="41" data-highlight-sig="40,41,47,48" style="background-color:rgba(74,158,255,0.15);color:#e0e0e0;" title="exact">U</span><span class="char" data-position="42" data-highlight-sig="">J</span><span class="char" data-position="43" data-highlight-sig="">Y</span><span class="char" data-position="44" data-highlight-sig="">2</span><span class="char char-exact" data-patterns="5" data-position="45" data-highlight-sig="45,46,78,79" style="background-color:rgba(74,158,255,0.15);color:#e0e0e0;" title="exact">P</span><span class="char char-exact" data-patterns="5" data-position="46" data-highlight-sig="45,46,78,79" style="background-color:rgba(74,158,255,0.15);color:#e0e0e0;" title="exact">E</span><span class="char char-exact" data-patterns="4" data-position="47" data-highlight-sig="40,41,47,48" style="background-color:rgba(74,158,255,0.15);color:#e0e0e0;" title="exact">U</span><span class="char char-exact" data-patterns="4" data-position="48" data-highlight-sig="40,41,47,48" style="background-color:rgba(74,158,255,0.15);color:#e0e0e0;" title="exact">U</span><span class="char" data-position="49" data-highlight-sig="">6</span><span class="char" data-position="50" data-highlight-sig="">Y</span><span class="char" data-position="51" data-highlight-sig="">G</span><span class="char" data-position="52" data-highlight-sig="">O</span><span class="char" data-position="53" data-highlight-sig="">7</span><span class="char" data-position="54" data-highlight-sig="">A</span><span class="char" data-position="55" data-highlight-sig="">L</span><span class="char" data-position="56" data-highlight-sig="">C</span><span class="char" data-position="57" data-highlight-sig="">R</span><span class="char" data-position="58" data-highlight-sig="">G</span><span class="char char-exact" data-patterns="2" data-position="59" data-highlight-sig="22,23,59,60" style="background-color:rgba(74,158,255,0.15);color:#e0e0e0;" title="exact">2</span><span class="char char-exact" data-patterns="2" data-position="60" data-highlight-sig="22,23,59,60" style="background-color:rgba(74,158,255,0.15);color:#e0e0e0;" title="exact">C</span><span class="char" data-position="61" data-highlight-sig="">W</span><span class="char" data-position="62" data-highlight-sig="">2</span><span class="char" data-position="63" data-highlight-sig="">N</span><span class="char" data-position="64" data-highlight-sig="">4</span><span class="char" data-position="65" data-highlight-sig="">2</span><span class="char" data-position="66" data-highlight-sig="">4</span><span class="char" data-position="67" data-highlight-sig="">C</span><span class="char" data-position="68" data-highlight-sig="">C</span><span class="char" data-position="69" data-highlight-sig="">D</span><span class="char" data-position="70" data-highlight-sig="">D</span><span class="char" data-position="71" data-highlight-sig="">6</span><span class="char" data-position="72" data-highlight-sig="">Z</span><span class="char char-exact" data-patterns="3" data-position="73" data-highlight-sig="32,33,73,74" style="background-color:rgba(74,158,255,0.15);color:#e0e0e0;" title="exact">Z</span><span class="char char-exact" data-patterns="3" data-position="74" data-highlight-sig="32,33,73,74" style="background-color:rgba(74,158,255,0.15);color:#e0e0e0;" title="exact">A</span><span class="char" data-position="75" data-highlight-sig="">P</span><span class="char" data-position="76" data-highlight-sig="">3</span><span class="char" data-position="77" data-highlight-sig="">Z</span><span class="char char-exact" data-patterns="5" data-position="78" data-highlight-sig="45,46,78,79" style="background-color:rgba(74,158,255,0.15);color:#e0e0e0;" title="exact">P</span><span class="char char-exact" data-patterns="5" data-position="79" data-highlight-sig="45,46,78,79" style="background-color:rgba(74,158,255,0.15);color:#e0e0e0;" title="exact">E</span><span class="char" data-position="80" data-highlight-sig="">F</span><span class="char" data-position="81" data-highlight-sig="">6</span><span class="char" data-position="82" data-highlight-sig="">6</span><span class="char" data-position="83" data-highlight-sig="">A</span></div>
             <div class="message-timeline"><div class="timeline-segment"></div><div class="timeline-segment"></div><div class="timeline-segment"></div><div class="timeline-segment"></div><div class="timeline-segment"></div><div class="timeline-segment"></div><div class="timeline-segment"></div><div class="timeline-segment"></div><div class="timeline-segment"></div><div class="timeline-segment"></div><div class="timeline-segment"></div><div class="timeline-segment"></div><div class="timeline-segment"></div><div class="timeline-segment"></div><div class="timeline-segment"></div><div class="timeline-segment"></div><div class="timeline-segment timeline-exact"></div><div class="timeline-segment timeline-exact"></div><div class="timeline-segment"></div><div class="timeline-segment"></div><div class="timeline-segment"></div><div class="timeline-segment"></div><div class="timeline-segment timeline-exact"></div><div class="timeline-segment timeline-exact"></div><div class="timeline-segment"></div><div class="timeline-segment"></div><div class="timeline-segment"></div><div class="timeline-segment"></div><div class="timeline-segment"></div><div class="timeline-segment"></div><div class="timeline-segment"></div><div class="timeline-segment"></div><div class="timeline-segment timeline-exact"></div><div class="timeline-segment timeline-exact"></div><div class="timeline-segment"></div><div class="timeline-segment timeline-exact"></div><div class="timeline-segment timeline-exact"></div><div class="timeline-segment"></div><div class="timeline-segment"></div><div class="timeline-segment"></div><div class="timeline-segment timeline-exact"></div><div class="timeline-segment timeline-exact"></div><div class="timeline-segment"></div><div class="timeline-segment"></div><div class="timeline-segment"></div><div class="timeline-segment timeline-exact"></div><div class="timeline-segment timeline-exact"></div><div class="timeline-segment timeline-exact"></div><div class="timeline-segment timeline-exact"></div><div class="timeline-segment"></div><div class="timeline-segment"></div><div class="timeline-segment"></div><div class="timeline-segment"></div><div class="timeline-segment"></div><div class="timeline-segment"></div><div class="timeline-segment"></div><div class="timeline-segment"></div><div class="timeline-segment"></div><div class="timeline-segment"></div><div class="timeline-segment timeline-exact"></div><div class="timeline-segment timeline-exact"></div><div class="timeline-segment"></div><div class="timeline-segment"></div><div class="timeline-segment"></div><div class="timeline-segment"></div><div class="timeline-segment"></div><div class="timeline-segment"></div><div class="timeline-segment"></div><div class="timeline-segment"></div><div class="timeline-segment"></div><div class="timeline-segment"></div><div class="timeline-segment"></div><div class="timeline-segment"></div><div class="timeline-segment timeline-exact"></div><div class="timeline-segment timeline-exact"></div><div class="timeline-segment"></div><div class="timeline-segment"></div><div class="timeline-segment"></div><div class="timeline-segment timeline-exact"></div><div class="timeline-segment timeline-exact"></div><div class="timeline-segment"></div><div class="timeline-segment"></div><div class="timeline-segment"></div><div class="timeline-segment"></div></div>
@@ -872,14 +908,24 @@
             if (e.key === 'ArrowLeft') {
                 const prevLink = navCenter.previousElementSibling;
                 if (prevLink && prevLink.tagName === 'A') {
-                    window.location.href = prevLink.href;
+                    window.location.href = withUrlParams(prevLink.href);
                 }
             } else if (e.key === 'ArrowRight') {
                 const nextLink = navCenter.nextElementSibling;
                 if (nextLink && nextLink.tagName === 'A') {
-                    window.location.href = nextLink.href;
+                    window.location.href = withUrlParams(nextLink.href);
                 }
             }
+        });
+
+        // ← / → (keys, swipe, and the buttons) keep this page's URL params
+        function withUrlParams(href) {
+            return href.split(/[?#]/)[0] + window.location.search;
+        }
+        document.querySelectorAll('.nav-box > a.nav-link').forEach(a => {
+            const carry = () => { a.href = withUrlParams(a.href); };
+            a.addEventListener('click', carry);
+            a.addEventListener('auxclick', carry);
         });
 
         // Pattern Lens: click a colored letter to spotlight ONE
@@ -1179,9 +1225,14 @@
             const messageBlocks = document.querySelectorAll('.message-block');
             const visibleMessages = [];
 
+            // Plane toggle: when on, only messages an E-6B aired
+            const e6bOnly = document.getElementById('filter-e6b-only');
+            const e6bShown = block => !(e6bOnly && e6bOnly.checked)
+                || block.getAttribute('data-e6b') !== 'ground';
+
             messageBlocks.forEach(block => {
                 const group = block.getAttribute('data-group');
-                if (checkedGroups.has(group)) {
+                if (checkedGroups.has(group) && e6bShown(block)) {
                     block.classList.remove('hidden');
                     visibleMessages.push(block);
                 } else {
@@ -1201,6 +1252,20 @@
                         heading.classList.add('hidden');
                     }
                 }
+            });
+
+            // A heading whose messages the E-6B filter hid entirely goes too. An
+            // epoch heading (2A/2B) owns the rows up to the next heading; a base
+            // heading owns everything up to the next base heading.
+            document.querySelectorAll('.group-heading:not(.hidden)').forEach(heading => {
+                const epoch = heading.classList.contains('epoch-heading');
+                let n = heading.nextElementSibling;
+                while (n && !(n.classList.contains('group-heading')
+                              && (epoch || !n.classList.contains('epoch-heading')))) {
+                    if (n.classList.contains('message-block') && !n.classList.contains('hidden')) return;
+                    n = n.nextElementSibling;
+                }
+                heading.classList.add('hidden');
             });
 
             // Update message count stat card
@@ -1302,16 +1367,33 @@
                     u.searchParams.set('g', on.filter(k => !kidBases.has(k))
                         .map(k => k.toLowerCase()).join(','));
                 }
+                // ?e6b = the plane toggle is on
+                // (left alone on pages without the toggle, so ← / → keep it)
+                const e6bOnly = document.getElementById('filter-e6b-only');
+                if (e6bOnly && e6bOnly.checked) u.searchParams.set('e6b', '');
+                else if (e6bOnly) u.searchParams.delete('e6b');
                 // searchParams percent-encodes the commas; put them back —
                 // these URLs get hand-edited, and ?g=2a,2b beats ?g=2a%2C2b
-                history.replaceState(null, '', u.toString().replace(/%2C/g, ','));
+                history.replaceState(null, '', u.toString().replace(/%2C/g, ',')
+                    .replace(/([?&]e6b)=(?=&|#|$)/, '$1'));
             } catch (_) {}
         };
         document.addEventListener('change', e => {
             // delegated, so it runs after any direct listeners (the epoch
             // parent/kid sync on next-gen pages) have settled the final state
-            if (e.target && (e.target.id || '').startsWith('filter-group-')) window.hmSyncUrl();
+            if (e.target && /^filter-(group|e6b)-/.test(e.target.id || '')) window.hmSyncUrl();
         });
+        (function() {
+            const box = document.getElementById('filter-e6b-only');
+            // let go of focus after a click, or ← / → stay blocked on the toggle
+            if (box) box.addEventListener('change', () => box.blur());
+            if (!box || !new URLSearchParams(window.location.search).has('e6b')) return;
+            box.checked = true;
+            updateHeatmapAndVisibility();
+            // the ?g= reader below normalizes the URL itself; syncing here
+            // first would drop a ?g= it has not read yet
+            if (!new URLSearchParams(window.location.search).get('g')) window.hmSyncUrl();
+        })();
         (function() {
             const params = new URLSearchParams(window.location.search);
             const raw = params.get('g');
@@ -1325,8 +1407,10 @@
             const tokens = raw.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
             const noneReq = tokens.length === 1 && tokens[0] === 'none';
             const requested = new Set();
+            let partial = false;   // some token has no exact box on this page
             tokens.forEach(t => {
                 if (lcToKey.has(t)) { requested.add(lcToKey.get(t)); return; }
+                if (t !== 'none') partial = true;
                 const tb = t.replace(/[a-z]+$/, '');       // kid key on a page
                 if (lcToKey.has(tb)) requested.add(lcToKey.get(tb));  // without the split
             });
@@ -1350,7 +1434,11 @@
                 if (parent) parent[0].checked = true;
             });
             updateHeatmapAndVisibility();
-            window.hmSyncUrl();   // normalize hand-typed forms (?g=2A -> ?g=2a)
+            // Normalize hand-typed forms (?g=2A -> ?g=2a) only when this page
+            // has every group the param names and still hides some. Otherwise
+            // keep it as typed, so ← / → carry the whole request on to the
+            // lengths where it applies (?g=3 on a Group 3-only page means all).
+            if (noneReq || (!partial && boxes.some(([cb]) => !cb.checked))) window.hmSyncUrl();
         })();
 
         // Sorting functionality
@@ -1466,7 +1554,7 @@
             if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
                 e.preventDefault();
                 var st = { y: window.scrollY, f: {} };
-                document.querySelectorAll('input[type="checkbox"][id^="filter-group-"]')
+                document.querySelectorAll('input[type="checkbox"][id^="filter-group-"], input[type="checkbox"][id^="filter-e6b-"]')
                     .forEach(function(c) { st.f[c.id] = c.checked; });
                 // Epoch sub-state (e.g. -2A/-2B) that this page has no box for
                 // rides through unchanged — unless its base box was toggled here,
@@ -1486,7 +1574,7 @@
             try { sessionStorage.removeItem('hmFlipState'); } catch (_) {}
             try {
                 var st = JSON.parse(raw), f = st.f || {}, touched = false;
-                document.querySelectorAll('input[type="checkbox"][id^="filter-group-"]')
+                document.querySelectorAll('input[type="checkbox"][id^="filter-group-"], input[type="checkbox"][id^="filter-e6b-"]')
                     .forEach(function(c) {
                         // A box with no saved value (epoch kid arriving from the
                         // production page) inherits its base group's state — the
