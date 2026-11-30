@@ -367,7 +367,7 @@ function toggleHelp(show) {                              // the key list, as the
   const h = document.getElementById('help'); show = show === undefined ? h.hidden : show;
   if (show) {
     const K = [['Enter ↓', 'open the chosen prefix', '選んだ接頭辞を開く'], ['← →', 'previous / next prefix', '前 / 次の接頭辞'], ['↑ ↓', 'previous / next message', '前 / 次のメッセージ'],
-               ['C', 'colors on / off', '色分け 入 / 切'], ['S', 'circuit page', '回路図のページ'], ['Esc', 'close', '閉じる'], ['J', '日本語 / English', '日本語 / English'], ['A', 'light / dark', 'ライト / ダーク']];
+               ['C', 'colors on / off', '色分け 入 / 切'], ['S', 'circuit page', '回路図のページ'], ['Esc', 'close', '閉じる'], ['J N E', '日本語 / English', '日本語 / English'], ['A D', 'light / dark', 'ライト / ダーク']];
     const list = J => K.map(([k, en, j]) => `<b>${k}</b><span>${J ? j : en}</span>`).join('');
     h.innerHTML = `<div class="hh">${lab('キー操作', 'Keys')}<button type="button" class="tc x" data-x ${tt('close (Esc)', '閉じる（Esc）')}>${IC.x}</button></div>` +
       (ja() ? `<div class="hk jp" lang="ja">${list(true)}</div>` : `<div class="hk en">${list(false)}</div>`);
@@ -859,45 +859,6 @@ if (PIN !== null) { const g = document.querySelector(`#rails .sc [data-k="${PIN}
     if (!s) { d.setAttribute('data-theme', e.matches ? 'light' : 'dark'); paint(); document.dispatchEvent(new Event('themechange')); }
   });
   if (ja()) setLang(true); else { body.classList.remove('show-jp'); paint(); }
-})();
-</script>
-<script>
-// ← / → and a horizontal swipe flip EN/JP by pressing the language button, as on the other EN/JP pages.
-// A key a page uses itself (it called preventDefault, or focus is inside .viewer / [data-own-arrows]) is left alone.
-(function () {
-  var flip = function () { var b = document.querySelector('.fab .lang-btn'); if (b) b.click(); };
-  var SKIP = 'input, select, textarea, button, label, .viewer, [data-own-arrows], .leaflet-container';
-  function inHorizontalScroller(el) {
-    for (; el && el !== document.body; el = el.parentElement) {
-      var ox = getComputedStyle(el).overflowX;
-      if ((ox === 'auto' || ox === 'scroll') && el.scrollWidth > el.clientWidth + 1) return true;
-    }
-    return false;
-  }
-  document.addEventListener('keydown', function (e) {
-    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
-    var t = e.target;
-    if (t && (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
-    if (t && t.closest && t.closest('.viewer, [data-own-arrows]')) return;
-    e.preventDefault();
-    flip();
-  });
-  var MIN_PX = 45, MAX_MS = 800, origin = null;
-  document.addEventListener('touchstart', function (e) {
-    var t = e.target;
-    if (e.touches.length !== 1 || (t.closest && t.closest(SKIP)) || inHorizontalScroller(t)) { origin = null; return; }
-    var p = e.touches[0];
-    origin = {x: p.clientX, y: p.clientY, at: Date.now()};
-  }, {passive: true});
-  document.addEventListener('touchend', function (e) {
-    var o = origin; origin = null;
-    if (!o || e.changedTouches.length !== 1 || Date.now() - o.at > MAX_MS) return;
-    var p = e.changedTouches[0], dx = p.clientX - o.x, dy = p.clientY - o.y;
-    if (Math.abs(dx) < MIN_PX || Math.abs(dx) < Math.abs(dy) * 1.5) return;
-    flip();
-  }, {passive: true});
-  document.addEventListener('touchcancel', function () { origin = null; }, {passive: true});
 })();
 </script>
 </body>

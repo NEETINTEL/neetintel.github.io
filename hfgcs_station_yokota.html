@@ -920,45 +920,6 @@ html .fab button:hover,html .totop:hover{color:var(--fab-focus)}
   if (ja()) setLang(true); else { body.classList.remove('show-jp'); paint(); }
 })();
 </script>
-<script>
-// ← / → and a horizontal swipe flip EN/JP by pressing the language button, as on the other EN/JP pages.
-// A key a page uses itself (it called preventDefault, or focus is inside .viewer / [data-own-arrows]) is left alone.
-(function () {
-  var flip = function () { var b = document.querySelector('.fab .lang-btn'); if (b) b.click(); };
-  var SKIP = 'input, select, textarea, button, label, .viewer, [data-own-arrows], .leaflet-container';
-  function inHorizontalScroller(el) {
-    for (; el && el !== document.body; el = el.parentElement) {
-      var ox = getComputedStyle(el).overflowX;
-      if ((ox === 'auto' || ox === 'scroll') && el.scrollWidth > el.clientWidth + 1) return true;
-    }
-    return false;
-  }
-  document.addEventListener('keydown', function (e) {
-    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
-    var t = e.target;
-    if (t && (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
-    if (t && t.closest && t.closest('.viewer, [data-own-arrows]')) return;
-    e.preventDefault();
-    flip();
-  });
-  var MIN_PX = 45, MAX_MS = 800, origin = null;
-  document.addEventListener('touchstart', function (e) {
-    var t = e.target;
-    if (e.touches.length !== 1 || (t.closest && t.closest(SKIP)) || inHorizontalScroller(t)) { origin = null; return; }
-    var p = e.touches[0];
-    origin = {x: p.clientX, y: p.clientY, at: Date.now()};
-  }, {passive: true});
-  document.addEventListener('touchend', function (e) {
-    var o = origin; origin = null;
-    if (!o || e.changedTouches.length !== 1 || Date.now() - o.at > MAX_MS) return;
-    var p = e.changedTouches[0], dx = p.clientX - o.x, dy = p.clientY - o.y;
-    if (Math.abs(dx) < MIN_PX || Math.abs(dx) < Math.abs(dy) * 1.5) return;
-    flip();
-  }, {passive: true});
-  document.addEventListener('touchcancel', function () { origin = null; }, {passive: true});
-})();
-</script>
 <!-- /hfgcs controls -->
 </body>
 </html>

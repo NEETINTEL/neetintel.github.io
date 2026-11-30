@@ -962,6 +962,92 @@
         }
 
     </style>
+<!-- calendar day mode -->
+<script>(function(){var t=null;try{t=localStorage.getItem('hfgcs-theme');}catch(e){}
+document.documentElement.setAttribute('data-theme',t||(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'));})();</script>
+<style>
+.theme-btn { display: inline-grid; align-items: center; justify-items: center; padding: 3px 9px; background: #141414;
+  border: 1px solid #333; color: #dcdcdc; cursor: pointer; font: 600 1em 'IBM Plex Mono', monospace; }
+.theme-btn:hover { background: #1e1e1e; border-color: #dcdcdc; }
+.theme-btn > span { grid-area: 1 / 1; line-height: 1; }
+.theme-btn .tb-moon, html[data-theme="light"] .theme-btn .tb-sun { visibility: hidden; }
+html[data-theme="light"] .theme-btn .tb-moon { visibility: visible; }
+html[data-theme="light"] { color-scheme: light; }
+html[data-theme="light"] body { background-color: #f3f5f7; color: #17202a; }
+html[data-theme="light"] .sidebar { background-color: #f3f5f7; border-right-color: #2a333d; }
+html[data-theme="light"] .sidebar h2 { color: #17202a; border-bottom-color: #2a333d; }
+html[data-theme="light"] .sidebar-top { border-bottom-color: #d6dce2; }
+html[data-theme="light"] .sidebar-top a { color: #17202a; }
+html[data-theme="light"] .control-section h3 { color: #5f6b77; }
+html[data-theme="light"] .year-tab { background: #ffffff; color: #4b5765; border-color: #d6dce2; border-bottom-color: #2a333d; }
+html[data-theme="light"] .year-tab:hover { background: #e9edf1; color: #17202a; }
+html[data-theme="light"] .year-tab.active { background: #17202a; color: #ffffff; border-color: #17202a; }
+html[data-theme="light"] .length-grid { background-color: #f9fafb; border-color: #d6dce2; }
+html[data-theme="light"] .checkbox-item { background-color: #ffffff; border-color: #d6dce2; }
+html[data-theme="light"] .checkbox-item:hover { background-color: #eef1f4; border-color: #2a333d; }
+html[data-theme="light"] .group-indicator { border-color: #5f6b77; }
+html[data-theme="light"] .month { background-color: #ffffff; border-color: #d6dce2; }
+html[data-theme="light"] .month-name { color: #17202a; border-bottom-color: #e1e6eb; }
+html[data-theme="light"] .day-header { color: #5f6b77; }
+html[data-theme="light"] .week-num, html[data-theme="light"] .wk-header { color: #8a95a0; }
+html[data-theme="light"] .day { background: #e9edf1; border-color: #d6dce2; }
+html[data-theme="light"] .day:hover { background: #dfe4ea; border-color: #2a333d; }
+html[data-theme="light"] .day.void, html[data-theme="light"] .day.void:hover { background: transparent; }
+html[data-theme="light"] .day-number { color: #2a333d; }
+html[data-theme="light"] .day.partial { background-color: transparent; border-color: #c5cdd5; }
+html[data-theme="light"] .day.partial .day-number { color: #8a95a0; }
+html[data-theme="light"] .day.unmonitored { background-color: transparent; border-color: transparent; }
+html[data-theme="light"] .day.unmonitored .day-number { color: #c3cad1; }
+html[data-theme="light"] body.show-sky .day.skymaster { background-color: rgba(200,40,40,0.30); border-color: #c62828; }
+html[data-theme="light"] body.show-sky .day.skymaster.empty { background-color: rgba(200,40,40,0.22); }
+html[data-theme="light"] body.show-sky .day.skymaster:hover { background-color: rgba(200,40,40,0.40); border-color: #8e1212; }
+html[data-theme="light"] body.show-fake .day.fakemaster { background-color: rgba(230,120,20,0.34); border-color: #cf6405; }
+html[data-theme="light"] body.show-fake .day.fakemaster.empty { background-color: rgba(230,120,20,0.24); }
+html[data-theme="light"] body.show-fake .day.fakemaster:hover { background-color: rgba(230,120,20,0.46); border-color: #9a4a02; }
+html[data-theme="light"] .day.hidden { background-color: transparent; border-color: #e3e8ec; }
+html[data-theme="light"] .day.hidden .day-number { color: #9aa3ad; }
+html[data-theme="light"] .day.hidden .group-bars { opacity: 0.22; }
+html[data-theme="light"] .day.has-video:hover { filter: drop-shadow(0 0 5px rgba(23,32,42,0.35)); }
+html[data-theme="light"] .day.multi-length { border-color: #0e8f9b; background: rgba(14,143,155,0.16); }
+html[data-theme="light"] .day.multi-length:hover { border-color: #0a6f78; }
+html[data-theme="light"] .tooltip { background-color: #ffffff; border-color: #2a333d; box-shadow: 0 6px 22px rgba(23,32,42,0.16); }
+html[data-theme="light"] .tooltip h4, html[data-theme="light"] .vid-src { color: #17202a; }
+html[data-theme="light"] .tooltip-section { border-bottom-color: #e1e6eb; }
+html[data-theme="light"] .tooltip-section:last-child, html[data-theme="light"] .tooltip-section.vid-section { border-bottom: none; }
+html[data-theme="light"] .vid-title { color: #4b5765; }
+html[data-theme="light"] .vid-thumb { background: #eef1f4; border-color: #d6dce2; }
+html[data-theme="light"] .group-meta dt, html[data-theme="light"] .group-meta .qty { color: #6b7683; }
+html[data-theme="light"] .group-meta dd { color: #2a333d; }
+html[data-theme="light"] .quick-btn { background-color: #ffffff; color: #5f6b77; border-color: #c5cdd5; }
+html[data-theme="light"] .quick-btn:hover { background-color: #eef1f4; color: #17202a; border-color: #2a333d; }
+html[data-theme="light"] .mode-btn { color: #4b5765; }
+html[data-theme="light"] .mode-btn.all-mode { background-color: #e5edfa; color: #2d4d7a; border-color: #9fb4d6; }
+html[data-theme="light"] .mode-btn.all-mode:hover { background-color: #d8e4f7; color: #1f3a60; border-color: #6a82b0; }
+html[data-theme="light"] .legend-item { color: #4b5765; }
+html[data-theme="light"] .legend-item.toggle:hover, html[data-theme="light"] .legend-item.toggle.active::after { color: #17202a; }
+html[data-theme="light"] .legend-item.toggle::after { color: #9aa3ad; }
+html[data-theme="light"] .legend-swatch { border-color: #c5cdd5; }
+html[data-theme="light"] .sw-normal { background: #e9edf1; border-color: #d6dce2; }
+html[data-theme="light"] .sw-unconf { background: transparent; border-color: #b4bec8; }
+html[data-theme="light"] .sw-empty { background: transparent; border-color: #e3e8ec; }
+html[data-theme="light"] .sw-sky { background: rgba(200,40,40,0.28); border-color: #d93232; }
+html[data-theme="light"] .sw-fake { background: rgba(230,120,20,0.30); border-color: #d96c0a; }
+html[data-theme="light"] .sw-viol { background: rgba(255,77,77,0.30); border-color: #d93232; }
+html[data-theme="light"] .gen-footer { color: #8a95a0; }
+html[data-theme="light"] .lang-btn, html[data-theme="light"] .theme-btn { background: #ffffff; border-color: #c5cdd5; color: #17202a; }
+html[data-theme="light"] .lang-btn:hover, html[data-theme="light"] .theme-btn:hover { background: #eef1f4; border-color: #2a333d; }
+/* the group colors, deepened where the night shade is too pale on white (inline styles, so by their value) */
+html[data-theme="light"] .group-bar[style*="#ffff00"], html[data-theme="light"] .group-indicator[style*="#ffff00"] { background: #d9b200 !important; }
+html[data-theme="light"] .group-bar[style*="#ffa500"], html[data-theme="light"] .group-indicator[style*="#ffa500"] { background: #ee8e00 !important; }
+html[data-theme="light"] .group-bar[style*="#2ecc71"], html[data-theme="light"] .group-indicator[style*="#2ecc71"] { background: #1fae5b !important; }
+html[data-theme="light"] .tooltip span[style*="#ffff00"] { color: #b39200 !important; }
+html[data-theme="light"] .tooltip span[style*="#ffa500"] { color: #d57f00 !important; }
+html[data-theme="light"] .tooltip span[style*="#2ecc71"] { color: #178a48 !important; }
+html[data-theme="light"] .tooltip-section[style*="#ff6060"], html[data-theme="light"] .tooltip-section[style*="#ff4d4d"] { color: #c62828 !important; }
+html[data-theme="light"] .tooltip-section[style*="#ff8c1a"] { color: #b85a05 !important; }
+html[data-theme="light"] .tooltip div[style*="#888"], html[data-theme="light"] .tooltip div[style*="#777"], html[data-theme="light"] .tooltip div[style*="#666"] { color: #6b7683 !important; }
+@media (max-width: 768px) { html[data-theme="light"] .sidebar { border-bottom-color: #2a333d; } }
+</style>
 </head>
 <body>
     <div class="container">
@@ -970,6 +1056,7 @@
                 <a href="index.html"><span class="en">← index</span><span class="jp">← 戻る</span></a>
                 <div style="display:flex;gap:4px;">
                     <button class="lang-btn" onclick="setLang(document.body.classList.contains('show-jp') ? 'en' : 'jp')"><span class="lb-to-jp">日本語</span><span class="lb-to-en">EN</span></button>
+                    <button type="button" class="theme-btn" aria-label="Light or dark mode"><span class="tb-sun">☀</span><span class="tb-moon">☾</span></button>
                 </div>
             </div>
             <h2><span class="en">FILTERS</span><span class="jp">絞り込み</span></h2>
@@ -14142,5 +14229,32 @@
         <div class="gen-footer"><span class="en">Generated 261127. Dataset is not comprehensive except for select periods.</span><span class="jp">生成日 261127。データセットは一部の期間を除き網羅的ではありません。</span></div>
         </div>  <!-- main-content -->
     </div>  <!-- container -->
+<script>
+// day / night, as on the other pages: the button or A / D; the choice is shared (hfgcs-theme)
+(function () {
+  var d = document.documentElement, b = document.querySelector('.theme-btn');
+  function paint() {
+    var light = d.getAttribute('data-theme') === 'light', j = document.body.classList.contains('show-jp');
+    b.title = j ? (light ? 'ダークモード' : 'ライトモード') : (light ? 'Dark mode' : 'Light mode');
+  }
+  b.addEventListener('click', function () {
+    var n = d.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    d.setAttribute('data-theme', n); try { localStorage.setItem('hfgcs-theme', n); } catch (e) {} paint();
+  });
+  b.addEventListener('mouseenter', paint);
+  document.addEventListener('keydown', function (e) {
+    if (e.defaultPrevented || e.repeat || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
+    var t = e.target;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+    var k = (e.key || '').toLowerCase();
+    if (k === 'a' || k === 'd') { e.preventDefault(); b.click(); }
+  });
+  if (window.matchMedia) matchMedia('(prefers-color-scheme: light)').addEventListener('change', function (e) {
+    var s = null; try { s = localStorage.getItem('hfgcs-theme'); } catch (x) {}
+    if (!s) { d.setAttribute('data-theme', e.matches ? 'light' : 'dark'); paint(); }
+  });
+  paint();
+})();
+</script>
 </body>
 </html>

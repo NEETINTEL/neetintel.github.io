@@ -816,8 +816,8 @@ function paintBarRight() {
   // Mincho kanji alone; each set keeps its own even gaps, and a language flip moves nothing around them
   const set = J => {
     const nm = (k, en, j) => J ? lab(en, j, true) : `<span class="kl"><b class="kk">${k}</b><span class="kt">${en}</span></span>`;
-    return `<button type="button" class="tc on vt ${VIEW}" data-view ${tt('circuit / calendar (D)', '回路図 / 暦法（D）')}>` +   // one toggle, the drawing on
-        `<span class="rp"><span class="vw-a">${nm('D', 'Circuit', '回路図')}</span><span class="vw-b">${nm('D', 'Calendar', '暦法')}</span></span></button>` +
+    return `<button type="button" class="tc on vt ${VIEW}" data-view ${tt('circuit / calendar (V)', '回路図 / 暦法（V）')}>` +   // one toggle, the drawing on
+        `<span class="rp"><span class="vw-a">${nm('V', 'Circuit', '回路図')}</span><span class="vw-b">${nm('V', 'Calendar', '暦法')}</span></span></button>` +
       `<button type="button" class="tc on vt ${ALIGN ? 'al' : 'cd'}" data-layout ${tt('panel: wired / aligned (H)', '盤：配線 / 整列（H）')}>` +   // the panel's layout, the same way
         `<span class="rp"><span class="vw-a">${nm('H', 'Wired', '配線')}</span><span class="vw-b">${nm('H', 'Aligned', '整列')}</span></span></button>` +
       `<button type="button" class="tc sw${COLOURS ? ' on' : ''}" data-colours aria-pressed="${COLOURS}" ${tt('colors (C)', '色分け（C）')}>${nm('C', 'Colors', '色分け')}</button>` +   // pink while on
@@ -880,8 +880,8 @@ function toggleHelp(show) {
                ['← →', 'previous / next prefix', '前 / 次の接頭辞'],
                ['↑ ↓', 'previous / next message', '前 / 次のメッセージ'],
                ['↑ ↓', 'with a panel message picked: cycle its side', '盤のメッセージを選んだ時：その側を順に送る'],
-               ['D', 'circuit / calendar', '回路図 / 暦法'], ['H', 'panel: wired / aligned', '盤：配線 / 整列'], ['C', 'colors on / off', '色分け 入 / 切'], ['P', 'replay the prefix', '接頭辞を再生'], ['S', 'ring page', '円環のページ'], ['Esc', 'close', '閉じる'],
-               ['J', '日本語 / English', '日本語 / English'], ['A', 'light / dark', 'ライト / ダーク']];
+               ['V', 'circuit / calendar', '回路図 / 暦法'], ['H', 'panel: wired / aligned', '盤：配線 / 整列'], ['C', 'colors on / off', '色分け 入 / 切'], ['P', 'replay the prefix', '接頭辞を再生'], ['S', 'ring page', '円環のページ'], ['Esc', 'close', '閉じる'],
+               ['J N E', '日本語 / English', '日本語 / English'], ['A D', 'light / dark', 'ライト / ダーク']];
     h.innerHTML = `<div class="hh">${lab('Keys', 'キー操作')}<button type="button" class="tc x" data-x ${tt('close (Esc)', '閉じる（Esc）')}>${IC.x}</button></div>` +
       biB(() => K.map(([k, en, j]) => `<b>${k}</b><span>${tr(en, j)}</span>`).join(''), 'hk') +
       `<div class="hb">${biB(() => tr(`Built ${BUILT} from SHORTWAVES.`, `${BUILT}にSHORTWAVESから作成。`))}</div>`;   // a div: a <p> can't hold the stacked pair
@@ -1766,7 +1766,7 @@ document.addEventListener('keydown', e => {
   else if (k === 'Enter' && !onB() && !(t && t.closest && t.closest('button, a'))) { e.preventDefault(); arrow('down'); }   // the timeline's choice, opened
   else if (k === 'c' || k === 'C') { e.preventDefault(); if (onB()) flipColours(); }   // colors on / off (the bar's switch)
   else if (k === 'h' || k === 'H') { e.preventDefault(); if (onB()) flipLayout(); }     // the panel: cards / lined up (the bar's toggle)
-  else if (k === 'd' || k === 'D') { e.preventDefault(); if (onB()) setView(nextView()); }   // circuit / calendar, the prefix screen only; here d is not the theme key (a is)
+  else if (k === 'v' || k === 'V') { e.preventDefault(); if (onB()) setView(nextView()); }   // circuit / calendar, the prefix screen only (V since 261129: D is the day / night key, as everywhere)
   else if (k === 'p' || k === 'P') { e.preventDefault(); replay(); }
   else if (k === 's' || k === 'S') { e.preventDefault(); location.href = 'g4_ring.html' + (onB() ? location.search : PICKED ? '#' + CUR.pr.toLowerCase() : ''); }   // the same prefix (and message) on the ring page; S there comes back
   else if (k === '?' || k === '/' || k === '\\') { e.preventDefault(); toggleHelp(); }   // the key list: ?, / or \
@@ -1881,45 +1881,6 @@ document.addEventListener('langchange', () => {
     if (!s) { d.setAttribute('data-theme', e.matches ? 'light' : 'dark'); paint(); document.dispatchEvent(new Event('themechange')); }
   });
   if (ja()) setLang(true); else { body.classList.remove('show-jp'); paint(); }
-})();
-</script>
-<script>
-// ← / → and a horizontal swipe flip EN/JP by pressing the language button, as on the other EN/JP pages.
-// A key a page uses itself (it called preventDefault, or focus is inside .viewer / [data-own-arrows]) is left alone.
-(function () {
-  var flip = function () { var b = document.querySelector('.fab .lang-btn'); if (b) b.click(); };
-  var SKIP = 'input, select, textarea, button, label, .viewer, [data-own-arrows], .leaflet-container';
-  function inHorizontalScroller(el) {
-    for (; el && el !== document.body; el = el.parentElement) {
-      var ox = getComputedStyle(el).overflowX;
-      if ((ox === 'auto' || ox === 'scroll') && el.scrollWidth > el.clientWidth + 1) return true;
-    }
-    return false;
-  }
-  document.addEventListener('keydown', function (e) {
-    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
-    var t = e.target;
-    if (t && (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
-    if (t && t.closest && t.closest('.viewer, [data-own-arrows]')) return;
-    e.preventDefault();
-    flip();
-  });
-  var MIN_PX = 45, MAX_MS = 800, origin = null;
-  document.addEventListener('touchstart', function (e) {
-    var t = e.target;
-    if (e.touches.length !== 1 || (t.closest && t.closest(SKIP)) || inHorizontalScroller(t)) { origin = null; return; }
-    var p = e.touches[0];
-    origin = {x: p.clientX, y: p.clientY, at: Date.now()};
-  }, {passive: true});
-  document.addEventListener('touchend', function (e) {
-    var o = origin; origin = null;
-    if (!o || e.changedTouches.length !== 1 || Date.now() - o.at > MAX_MS) return;
-    var p = e.changedTouches[0], dx = p.clientX - o.x, dy = p.clientY - o.y;
-    if (Math.abs(dx) < MIN_PX || Math.abs(dx) < Math.abs(dy) * 1.5) return;
-    flip();
-  }, {passive: true});
-  document.addEventListener('touchcancel', function () { origin = null; }, {passive: true});
 })();
 </script>
 </body>
