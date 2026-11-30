@@ -691,18 +691,19 @@ addEventListener('resize', fitAtlas);
 const markAtlas = () => document.querySelectorAll('#atlas [data-id]').forEach(b => b.classList.toggle('on', b.dataset.id === CUR.id));
 function flip(toB) { document.body.classList.toggle('on-b', toB); fitAtlas(); if (!toB) { PIN = null; hl(null); } setUrl(); window.scrollTo(0, 0); }
 document.getElementById('atlas').addEventListener('click', e => { const b = e.target.closest('.at-ring'); if (b) { pick(b.dataset.id); flip(true); } });
-// Colors, as the circuit's panel hands them out (user 261128: "Circuit's scheme"): only round a held message. It stays G4 pink, the messages
-// directly linked to it take cyan, yellow, blue, green, orange by nearness in time (the circuit's rankOf), every other message goes gray.
+// Colors go round one message, in the circuit's five colors. It stays G4 pink, the messages that carry one of its lines take cyan,
+// yellow, blue, green, orange by nearness in time, every other message goes gray. By shared lines, not the circuit's wires
+// (user 261130: a message with no wire left the whole prefix gray).
 let RANK = {}, RKEY = '';
 let FOC = null;                                          // the message the colors are about: held, else under the pointer
 function setRank() {
   const key = CUR.id + '|' + FOC + '|' + COLS; if (key === RKEY) return false; RKEY = key; RANK = {};
-  if (COLS && FOC !== null && CUR.msgs[+FOC]) { const F = CUR.msgs[+FOC].k, at = {}, rel = []; CUR.msgs.forEach((m, n) => { at[m.k] = n; });
-    DATA.lay.lk.forEach(([i, j]) => { if (j === F) rel.push(i); else if (i === F) rel.push(j); });
-    [...new Set(rel)].sort((a, b) => Math.abs(a - F) - Math.abs(b - F) || a - b).forEach((k, r) => { if (at[k] !== undefined) RANK[at[k]] = 1 + r % 5; }); }
+  if (COLS && FOC !== null && CUR.msgs[+FOC]) { const F = +FOC, mine = new Set(CUR.msgs[F].rg.map(c => c[0]));
+    CUR.msgs.map((m, n) => n).filter(n => n !== F && CUR.msgs[n].rg.some(c => mine.has(c[0])))
+      .sort((a, b) => Math.abs(a - F) - Math.abs(b - F) || a - b).forEach((n, r) => { RANK[n] = 1 + r % 5; }); }
   return true;
 }
-const slotOf = n => !COLS || FOC === null || +n === +FOC ? 0 : RANK[n] || -1;      // 0 = G4 pink; -1 = not linked to the message in focus
+const slotOf = n => !COLS || FOC === null || +n === +FOC ? 0 : RANK[n] || -1;      // 0 = G4 pink; -1 = shares no line with the message in focus
 const mcOf = n => { const s = slotOf(n); return s < 0 ? 'var(--mut)' : `var(--sh${s})`; }, mtOf = n => { const s = slotOf(n); return s < 0 ? 'var(--bg)' : `var(--sht${s})`; };
 function inView() {                                     // the first message whose column is in view in the rails
   const sc = document.querySelector('#rails .sc'); if (!sc) return null;
