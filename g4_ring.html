@@ -412,7 +412,7 @@ function drawRails() {
       end = cs[cs.length - 1][0];
       const T = m.rw.find(r => r[0] === 'T');
       if (T && !o.float) col.tr = { last: end, t: m.s.slice(T[1], T[2]) };
-      const all = cs.map(c => c[0]); col.wraps = CUR.full && all.includes(N - 1) && all.includes(0) && new Set(all).size < N;
+      const all = cs.map(c => c[0]); col.wraps = CUR.full && ((all.includes(N - 1) && all.includes(0) && new Set(all).size < N) || (!!col.tr && end === N - 1));   // also when only the trailer goes on at the top (user 261129)
     }
     cols.push(col);
   });
@@ -694,22 +694,31 @@ document.getElementById('atlas').addEventListener('click', e => { const b = e.ta
 // Colors, as the circuit's panel hands them out (user 261128: "Circuit's scheme"): only round a held message. It stays G4 pink, the messages
 // directly linked to it take cyan, yellow, blue, green, orange by nearness in time (the circuit's rankOf), every other message goes gray.
 let RANK = {}, RKEY = '';
+let FOC = null;                                          // the message the colors are about: held, else under the pointer
 function setRank() {
-  const key = CUR.id + '|' + PIN + '|' + COLS; if (key === RKEY) return false; RKEY = key; RANK = {};
-  if (COLS && PIN !== null && CUR.msgs[+PIN]) { const F = CUR.msgs[+PIN].k, at = {}, rel = []; CUR.msgs.forEach((m, n) => { at[m.k] = n; });
+  const key = CUR.id + '|' + FOC + '|' + COLS; if (key === RKEY) return false; RKEY = key; RANK = {};
+  if (COLS && FOC !== null && CUR.msgs[+FOC]) { const F = CUR.msgs[+FOC].k, at = {}, rel = []; CUR.msgs.forEach((m, n) => { at[m.k] = n; });
     DATA.lay.lk.forEach(([i, j]) => { if (j === F) rel.push(i); else if (i === F) rel.push(j); });
     [...new Set(rel)].sort((a, b) => Math.abs(a - F) - Math.abs(b - F) || a - b).forEach((k, r) => { if (at[k] !== undefined) RANK[at[k]] = 1 + r % 5; }); }
   return true;
 }
-const slotOf = n => !COLS || PIN === null || +n === +PIN ? 0 : RANK[n] || -1;      // 0 = G4 pink; -1 = not linked to the held message
+const slotOf = n => !COLS || FOC === null || +n === +FOC ? 0 : RANK[n] || -1;      // 0 = G4 pink; -1 = not linked to the message in focus
 const mcOf = n => { const s = slotOf(n); return s < 0 ? 'var(--mut)' : `var(--sh${s})`; }, mtOf = n => { const s = slotOf(n); return s < 0 ? 'var(--bg)' : `var(--sht${s})`; };
+function inView() {                                     // the first message whose column is in view in the rails
+  const sc = document.querySelector('#rails .sc'); if (!sc) return null;
+  const g = [...sc.querySelectorAll('svg > g[data-k]')].find(e => { const b = e.getBBox(); return b.width && b.x + b.width > sc.scrollLeft + 20; });
+  return g ? g.dataset.k : null;
+}
 function hl(k) {
+  // colors are never off-looking while on (user 261129: "pressing C shows no change until you point at something ... dont do that"): the held
+  // message, else the one under the pointer, else the first one in view is the one they are about
+  FOC = PIN !== null ? PIN : k !== null ? k : COLS ? inView() : null;
   if (setRank()) { drawRails(); drawRing(); }
   const on = k !== null ? k : PIN;
-  document.querySelectorAll('#rails [data-k], #ring [data-k]').forEach(e => { e.classList.toggle('faint', on !== null && e.dataset.k !== on && !(COLS && k === null && RANK[e.dataset.k])); e.classList.toggle('pin', PIN !== null && e.dataset.k === PIN); });
+  document.querySelectorAll('#rails [data-k], #ring [data-k]').forEach(e => { e.classList.toggle('faint', on !== null && e.dataset.k !== on && !(COLS && e.dataset.k === FOC) && !(COLS && RANK[e.dataset.k])); e.classList.toggle('pin', PIN !== null && e.dataset.k === PIN); });
   document.querySelector('.stage').classList.toggle('cols', COLS);
-  const m = on !== null ? CUR.msgs[+on] : null, cn = document.querySelector('#ring .rg-n'), cl = document.querySelector('#ring .rg-nl');
-  if (cn) { cn.textContent = m ? m.L : ''; cn.style.fill = m && COLS ? mcOf(on) : ''; }
+  const at = on !== null ? on : COLS ? FOC : null, m = at !== null ? CUR.msgs[+at] : null, cn = document.querySelector('#ring .rg-n'), cl = document.querySelector('#ring .rg-nl');
+  if (cn) { cn.textContent = m ? m.L : ''; cn.style.fill = m && COLS ? mcOf(at) : ''; }
   if (cl) cl.textContent = m ? `${m.d} ${dow(m.w)} ${m.t}` : '';
 }
 const msgAt = e => { const t = e.target.closest && e.target.closest('#rails [data-k], #ring [data-k]'); return t ? t.dataset.k : null; };
