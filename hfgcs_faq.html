@@ -236,7 +236,21 @@ if(l==='ja'){d.classList.add('show-jp');}})();</script><!-- /hfgcs controls -->
         }
         .cf-col { flex: 1; height: 100%; display: flex; align-items: flex-end; }
         .cf-bar { width: 100%; background: rgba(74,158,255,0.85); transition: background 0.15s; }
-        .cf-bar:hover { background: rgba(74,158,255,1); }
+        .cf-col:hover .cf-bar:not(.cf-zero) { background: rgba(74,158,255,1); }
+        .cf-tip {
+            position: absolute;
+            transform: translateX(-50%);
+            padding: 3px 7px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.7rem;
+            white-space: nowrap;
+            color: #e8e8ec;
+            background: #161619;
+            border: 1px solid #3a3a40;
+            pointer-events: none;
+            display: none;
+            z-index: 2;
+        }
         .cf-bar.cf-zero { height: 3px; background: #44444c; }
         .charfreq-labels { width: 100%; display: flex; gap: 3px; margin-top: 6px; }
         .cf-lbl {
@@ -252,6 +266,7 @@ if(l==='ja'){d.classList.add('show-jp');}})();</script><!-- /hfgcs controls -->
         [data-theme="light"] .cf-uniform { border-top-color: #999; }
         [data-theme="light"] .cf-uniform::after { color: #999; }
         [data-theme="light"] .cf-bar.cf-zero { background: #ccc; }
+        [data-theme="light"] .cf-tip { color: #222; background: #fff; border-color: #bbb; }
         [data-theme="light"] .cf-lbl { color: #777; }
         [data-theme="light"] .cf-lbl.cf-zero { color: #bbb; }
 
@@ -1880,6 +1895,41 @@ html .fab button,html .totop{font-family:'Noto Sans JP',sans-serif}
             }
         })();
     </script>
+<script>
+// character-frequency bars: the share shows at once, anywhere in the column, and on a tap
+(function () {
+  var chart = document.querySelector('.charfreq');
+  if (!chart) return;
+  var tip = document.createElement('div'), cur = null;
+  tip.className = 'cf-tip';
+  chart.appendChild(tip);
+  function hide() {
+    if (!cur) return;
+    var bar = cur.firstElementChild;
+    if (!bar.hasAttribute('title')) bar.setAttribute('title', bar._t);
+    cur = null; tip.style.display = 'none';
+  }
+  function show(col) {
+    if (cur === col) return;
+    hide();
+    var bar = col.firstElementChild;
+    if (bar.hasAttribute('title')) { bar._t = bar.getAttribute('title'); bar.removeAttribute('title'); }
+    cur = col;
+    tip.textContent = bar._t;
+    tip.style.display = 'block';
+    var half = tip.offsetWidth / 2, x = col.offsetLeft + col.offsetWidth / 2;
+    tip.style.left = Math.max(half, Math.min(chart.clientWidth - half, x)) + 'px';
+    tip.style.bottom = (bar.offsetHeight + 6) + 'px';
+  }
+  Array.prototype.forEach.call(chart.querySelectorAll('.cf-col'), function (col) {
+    col.addEventListener('pointerenter', function () { show(col); });
+    col.addEventListener('pointerdown', function () { show(col); });
+    col.addEventListener('pointerleave', function (e) { if (e.pointerType !== 'touch') hide(); });
+  });
+  document.addEventListener('pointerdown', function (e) { if (!e.target.closest || !e.target.closest('.cf-col')) hide(); });
+  document.addEventListener('langchange', hide);
+})();
+</script>
 <script>
 // hover titles follow the language: the grid's "MON 14:00 CT — 12 messages", the bars' "8 — absent"
 (function () {
