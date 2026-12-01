@@ -1617,12 +1617,14 @@
         document.addEventListener('change', e => {
             // delegated, so it runs after any direct listeners (the epoch
             // parent/kid sync on next-gen pages) have settled the final state
-            if (e.target && /^filter-(group|e6b)-/.test(e.target.id || '')) window.hmSyncUrl();
+            if (e.target && /^filter-(group|e6b)-/.test(e.target.id || '')) {
+                window.hmSyncUrl();
+                // let go of focus after a click, or ← / → stay blocked on the box
+                e.target.blur();
+            }
         });
         (function() {
             const box = document.getElementById('filter-e6b-only');
-            // let go of focus after a click, or ← / → stay blocked on the toggle
-            if (box) box.addEventListener('change', () => box.blur());
             if (!box || !new URLSearchParams(window.location.search).has('e6b')) return;
             box.checked = true;
             updateHeatmapAndVisibility();
