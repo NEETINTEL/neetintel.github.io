@@ -71,9 +71,12 @@ button.chip b{color:var(--series)}
 .zoomctl button:disabled{opacity:.4;cursor:default;background:none}
 #map{cursor:grab;user-select:none;-webkit-user-select:none}
 #map.drag{cursor:grabbing}
-#map .landp,#map .lakep,#map .borderp,#map .resp,#map .trk,#map .loopc{vector-effect:non-scaling-stroke}
+#map .landp,#map .lakep,#map .borderp,#map .resp,#map .pathl,#map .trk,#map .loopc{vector-effect:non-scaling-stroke}
 #map .trk.ghost{stroke:var(--ink-2);stroke-width:1;opacity:.35}
-#map .resp.off{opacity:.2}
+#map .resp.off,#map .pathl.off{opacity:.2}
+#map .pathl{fill:none;stroke:var(--res);stroke-width:1.6;stroke-dasharray:1 4;stroke-linecap:round}
+#map .patha{fill:var(--res);stroke:var(--surface);stroke-width:1.5px;paint-order:stroke fill}
+#map .pathm{fill:var(--res);font:500 11px var(--mono);letter-spacing:.3px;paint-order:stroke;stroke:var(--surface);stroke-width:3px}
 #map .nowp{stroke:var(--surface);stroke-width:1.5}
 #map .plane path{stroke:var(--surface);stroke-width:3px;paint-order:stroke fill;vector-effect:non-scaling-stroke;stroke-linejoin:round}
 #map .plane.b0{fill:var(--b0)} #map .plane.b1{fill:var(--b1)} #map .plane.b2{fill:var(--b2)}
@@ -101,6 +104,7 @@ button.chip b{color:var(--series)}
   border:1px solid var(--res);background:repeating-linear-gradient(135deg,var(--res) 0 1px,transparent 1px 4px)}
 .legendline .ringk{display:inline-block;width:14px;height:14px;vertical-align:middle;margin-right:6px;
   border:1.3px dashed var(--ring);border-radius:50%}
+.legendline .pathk{display:inline-block;width:18px;vertical-align:middle;margin-right:6px;border-top:2px dotted var(--res)}
 #tip{position:fixed;pointer-events:none;display:none;background:var(--tip);
   border:1px solid var(--tip-line);border-radius:8px;padding:8px 10px;
   font:12px/1.6 var(--sans);color:var(--ink);box-shadow:0 4px 14px rgba(0,0,0,.45);z-index:5}
@@ -314,12 +318,39 @@ html .fab button:hover,html .totop:hover{color:var(--ink)}
     var shapes = r.shapes || (r.shape ? [r.shape] : []);
     return shapes.filter(function (sh) { return sh && sh.length > 2; }).map(function (sh) { return sh.map(function (p) { return [p[1], p[0]]; }); });
   }
+  // a filing's lettered areas ("EVIE 26-1 AREA A", "… AREA B", two or more, named by hand in the day's data) joined in letter
+  // order: the flight path they imply, great circles between the areas' centres, dotted (as on the stream)
+  function areaOf(r) { var m = /^(.*\S)\s+AREA\s+([A-Z])$/.exec(r.name || ''); return m && {base: m[1], letter: m[2]}; }
+  function resTag(r) { var a = areaOf(r); return a ? a.base.split(' ')[0] + ' ' + a.letter : r.name || r.id; }
+  function gcLeg(a, b) {   // a, b: [lon, lat]; points along the great circle, longitudes kept continuous; and its miles
+    var R = Math.PI / 180, v = function (p) { return [Math.cos(p[1] * R) * Math.cos(p[0] * R), Math.cos(p[1] * R) * Math.sin(p[0] * R), Math.sin(p[1] * R)]; };
+    var A = v(a), B = v(b), d = Math.acos(Math.max(-1, Math.min(1, A[0] * B[0] + A[1] * B[1] + A[2] * B[2]))), pts = [], prev = a[0], N = 64;
+    for (var i = 0; i <= N; i++) {
+      var f = i / N, ka = d > 1e-9 ? Math.sin((1 - f) * d) / Math.sin(d) : 1 - f, kb = d > 1e-9 ? Math.sin(f * d) / Math.sin(d) : f;
+      var x = ka * A[0] + kb * B[0], y = ka * A[1] + kb * B[1], z = ka * A[2] + kb * B[2];
+      var lon = Math.atan2(y, x) / R; lon += 360 * Math.round((prev - lon) / 360); prev = lon;
+      pts.push([lon, Math.atan2(z, Math.hypot(x, y)) / R]);
+    }
+    return {pts: pts, miles: d * 3958.8};
+  }
+  function pathLegsOf(list) {
+    var groups = {}, legs = [];
+    list.forEach(function (r) { var a = areaOf(r); if (a && r.centre) (groups[a.base] = groups[a.base] || []).push({r: r, letter: a.letter}); });
+    Object.keys(groups).forEach(function (k) {
+      var g = groups[k].sort(function (x, y) { return x.letter < y.letter ? -1 : x.letter > y.letter ? 1 : 0; });
+      for (var i = 1; i < g.length; i++) {
+        var gc = gcLeg([g[i - 1].r.centre[1], g[i - 1].r.centre[0]], [g[i].r.centre[1], g[i].r.centre[0]]);
+        legs.push({a: g[i - 1].r, b: g[i].r, pts: gc.pts, miles: gc.miles, el: null});
+      }
+    });
+    return legs;
+  }
 
   // ---------------------------------------------------------------- the map
   // g-geo (land, reservations, tracks, loop rings) is drawn once in the map's own pixels and moved by zoom and drag as one;
   // g-lab (labels, dots, aircraft) is redrawn on top in screen pixels so it keeps its size. tNow: null = the whole day, else
   // seconds from the day's start (the time slider)
-  var Z = {k: 1, x: 0, y: 0}, ZMAX = 16, tNow = null, narrow = false, T0 = 0, resEls = [], allPts = [], picked = null;
+  var Z = {k: 1, x: 0, y: 0}, ZMAX = 16, tNow = null, narrow = false, T0 = 0, resEls = [], pathLegs = [], allPts = [], picked = null;
   function scr(p) { return [Z.x + Z.k * p[0], Z.y + Z.k * p[1]]; }
   function drawMap() {
     W = Math.max(300, Math.round(svg.getBoundingClientRect().width) || 1000); H = Math.round(W * (W < 600 ? 0.85 : 0.6));
@@ -327,6 +358,8 @@ html .fab button:hover,html .totop:hover{color:var(--ink)}
     var lons = [], lats = [];
     cur.planes.forEach(function (p) { p.track.forEach(function (q) { lons.push(q[1]); lats.push(q[0]); }); });
     cur.reservations.forEach(function (r) { resRings(r).forEach(function (ring) { ring.forEach(function (q) { lons.push(q[0]); lats.push(q[1]); }); }); });
+    pathLegs = pathLegsOf(cur.reservations);
+    pathLegs.forEach(function (L) { L.pts.forEach(function (q) { lons.push(q[0]); lats.push(q[1]); }); });
     fit(lons, lats);
     ['g-land', 'g-res'].forEach(function (id) { $(id).textContent = ''; });
     // the world's land (110 m) everywhere but North America's box, where the detailed coast is drawn instead
@@ -353,6 +386,8 @@ html .fab button:hover,html .totop:hover{color:var(--ink)}
       var rings = resRings(r); if (!rings.length) return null;
       return el('path', {'class': 'resp', d: rings.map(function (ring) { return pathOf(ring, true); }).join('')}, $('g-res'));
     });
+    pathLegs.forEach(function (L) { L.el = el('path', {'class': 'pathl', d: pathOf(L.pts, false)}, $('g-res')); });
+    $('pathk').hidden = !pathLegs.length;
     allPts = [];
     cur.planes.forEach(function (p) { p.track.forEach(function (q) { var xy = px(q[1], q[0]); allPts.push({x: xy[0], y: xy[1], p: p, t: q[3]}); }); });
     Z = {k: 1, x: 0, y: 0}; applyZoom();
@@ -425,6 +460,7 @@ html .fab button:hover,html .totop:hover{color:var(--ink)}
       });
     });
     cur.reservations.forEach(function (r, i) { if (resEls[i]) resEls[i].classList.toggle('off', tNow != null && !inForce(r, T0 + tNow)); });
+    pathLegs.forEach(function (L) { L.off = tNow != null && !(inForce(L.a, T0 + tNow) && inForce(L.b, T0 + tNow)); L.el.classList.toggle('off', L.off); });
     drawLabels();
   }
   // labels where they don't cover another: reservations, loops, their bases, then the aircraft (each tries its spots in turn)
@@ -436,7 +472,17 @@ html .fab button:hover,html .totop:hover{color:var(--ink)}
     cur.reservations.forEach(function (r, i) {
       if (!resEls[i] || (tNow != null && !inForce(r, T0 + tNow))) return;
       var rings = resRings(r), c = scr(r.centre ? px(r.centre[1], r.centre[0]) : px(rings[0][0][0], rings[0][0][1]));
-      if (inside(c, 0)) resL.push({cls: 'resl', en: r.id, w: 7, fixed: true, at: [[c[0], c[1] + 4, 'middle']]});
+      if (inside(c, 0)) resL.push({cls: 'resl', en: resTag(r), w: 7, fixed: true, at: [[c[0], c[1] + 4, 'middle']]});
+    });
+    var pathL = [], arrows = [];
+    pathLegs.forEach(function (L) {
+      if (L.off) return;
+      var k = L.pts.length >> 1, m = scr(px(L.pts[k][0], L.pts[k][1])), a = scr(px(L.pts[k - 1][0], L.pts[k - 1][1])), b = scr(px(L.pts[k + 1][0], L.pts[k + 1][1]));
+      if (!inside(m, 0)) return;
+      var an = Math.atan2(b[1] - a[1], b[0] - a[0]), c = Math.cos(an), s = Math.sin(an);
+      arrows.push({m: m, d: 'M' + (m[0] + 6 * c).toFixed(1) + ' ' + (m[1] + 6 * s).toFixed(1) + 'L' + (m[0] - 4 * c - 4 * s).toFixed(1) + ' ' + (m[1] - 4 * s + 4 * c).toFixed(1) +
+        'L' + (m[0] - 4 * c + 4 * s).toFixed(1) + ' ' + (m[1] - 4 * s - 4 * c).toFixed(1) + 'Z'});
+      if (L.miles >= 900) pathL.push({cls: 'pathm', en: num(Math.round(L.miles / 10) * 10) + ' mi', w: 6.8, from: m, at: [[m[0], m[1] - 10, 'middle'], [m[0], m[1] + 19, 'middle']]});
     });
     cur.planes.forEach(function (p) {
       var name = (p.kind === 'E-4B' ? 'E-4B ' : '') + (p.callsign || p.hex), e, sz = SZ, mine = false;
@@ -473,7 +519,8 @@ html .fab button:hover,html .totop:hover{color:var(--ink)}
     });
     // every icon's box is taken before any label goes down
     var taken = icons.map(function (c) { var r = c.sz * 1.05 + (c.mine ? 6 : 1); return [c.e[0] - r, c.e[1] - r, c.e[0] + r, c.e[1] + r]; });
-    pickTag.concat(resL, loopLabels, baseLabels, tags).forEach(function (L) {
+    arrows.forEach(function (A) { el('path', {'class': 'patha', d: A.d}, glab); taken.push([A.m[0] - 7, A.m[1] - 7, A.m[0] + 7, A.m[1] + 7]); });
+    pickTag.concat(resL, loopLabels, baseLabels, tags, pathL).forEach(function (L) {
       var w = Math.max(L.en.length * L.w, L.jp ? L.jp.length * 11.5 : 0) + 6, pick = null, f = L.at[0];
       if (!L.fixed) {
         [16, -16, 32, -32, 48, -48, 64, -64].forEach(function (dy) { L.at.push([f[0], f[1] + dy, f[2]]); });
@@ -632,8 +679,8 @@ html .fab button:hover,html .totop:hover{color:var(--ink)}
     $(id).hidden = !list.length; $('n' + id.slice(1)).hidden = !!list.length;
   }
   function render() {
-    var nE6 = 0, nE4 = 0, loops = [];
-    cur.planes.forEach(function (p) { if (p.kind === 'E-4B') nE4++; else nE6++; p.loops.forEach(function (l) { loops.push({p: p, l: l}); }); });
+    var nE4 = 0, loops = [];
+    cur.planes.forEach(function (p) { if (p.kind === 'E-4B') nE4++; p.loops.forEach(function (l) { loops.push({p: p, l: l}); }); });
     loops.sort(function (a, b) { return a.l.from - b.l.from; });
     var nEam = cur.eams.filter(function (e) { return e.message; }).length;
     // the most E-6Bs airborne at once: each flight from its first fix to its last, swept in time order (a landing before a
@@ -643,7 +690,7 @@ html .fab button:hover,html .totop:hover{color:var(--ink)}
     ev.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
     ev.forEach(function (e) { n += e[1]; if (n > most) { most = n; mFrom = e[0]; mTo = null; } else if (mTo === null && mFrom !== null && n < most) mTo = e[0]; });
     $('chips').innerHTML = [
-      [bi('E-6Bs', 'E-6B'), nE6], [bi('E-4Bs', 'E-4B'), nE4],
+      [bi('E-4Bs', 'E-4B'), nE4],
       [bi('MOST E-6Bs AT ONCE', 'E-6B最大同時'), most ? most + ' · ' + hm(mFrom) + '–' + (mTo ? hm(mTo) : '') : 0, most ? 'peak' : ''],
       [bi('LOOPS', '旋回'), loops.length], [bi('RESERVATIONS', '空域予約'), cur.reservations.length], [bi('EAMs', 'EAM'), nEam],
       [bi('UPDATED', '更新'), hm(cur.made) + ' UTC']
@@ -677,7 +724,7 @@ html .fab button:hover,html .totop:hover{color:var(--ink)}
         '<td>' + l.miles + ' mi</td><td>' + Math.max(1, Math.round(l.laps)) + '</td><td class="l">' + (b ? esc(b.name) + ' <span class="dim">' + esc(b.id) + ' · ' + b.miles + ' mi</span>' : '<span class="dim">—</span>') + '</td></tr>';
     });
     rows('t-res', cur.reservations, function (r) {
-      return '<tr><td class="mono">' + esc(r.id) + '</td><td class="l">' + esc(r.fir || '') + '</td><td class="mono">' + esc(r.alt_block || '') + '</td>' +
+      return '<tr><td class="mono">' + esc(r.id) + (r.name ? ' <span class="dim">' + esc(r.name) + '</span>' : '') + '</td><td class="l">' + esc(r.fir || '') + '</td><td class="mono">' + esc(r.alt_block || '') + '</td>' +
         '<td>' + (r.start_epoch ? hm(r.segments && r.segments.length ? r.segments[0][0] : r.start_epoch) : '') + '</td><td>' +
         (r.end_epoch ? hm(r.segments && r.segments.length ? r.segments[r.segments.length - 1][1] : r.end_epoch) : '') + '</td></tr>';
     });
@@ -686,7 +733,8 @@ html .fab button:hover,html .totop:hover{color:var(--ink)}
   function legend() {
     var h = '<span class="lt">' + bi('TRACK ALTITUDE (FT)', '航跡の高度（ft）') + '</span>';
     for (var i = 0; i < 6; i++) h += '<span><span class="sw" style="background:var(--b' + i + ')"></span>' + bi(BAND_EN[i], BAND_JP[i]) + '</span>';
-    h += '<span><span class="hatchk"></span>' + bi('RESERVATION', '空域予約') + '</span><span><span class="ringk"></span>' + bi('LOOP', '旋回') + '</span>';
+    h += '<span><span class="hatchk"></span>' + bi('RESERVATION', '空域予約') + '</span><span><span class="ringk"></span>' + bi('LOOP', '旋回') + '</span>' +
+      '<span id="pathk" hidden><span class="pathk"></span>' + bi('PROJECTED FLIGHT PATH', '予想飛行経路') + '</span>';
     $('legend').innerHTML = h;
   }
 
@@ -816,44 +864,5 @@ html .fab button:hover,html .totop:hover{color:var(--ink)}
     if (!s) { d.setAttribute('data-theme', e.matches ? 'light' : 'dark'); paint(); document.dispatchEvent(new Event('themechange')); }
   });
   if (ja()) setLang(true); else { body.classList.remove('show-jp'); paint(); }
-})();
-</script>
-<script>
-// \u2190 / \u2192 and a horizontal swipe flip EN/JP by pressing the language button, as on the other EN/JP pages.
-// A key a page uses itself (it called preventDefault, or focus is inside .viewer / [data-own-arrows]) is left alone.
-(function () {
-  var flip = function () { var b = document.querySelector('.fab .lang-btn'); if (b) b.click(); };
-  var SKIP = 'input, select, textarea, button, label, .viewer, [data-own-arrows], .leaflet-container';
-  function inHorizontalScroller(el) {
-    for (; el && el !== document.body; el = el.parentElement) {
-      var ox = getComputedStyle(el).overflowX;
-      if ((ox === 'auto' || ox === 'scroll') && el.scrollWidth > el.clientWidth + 1) return true;
-    }
-    return false;
-  }
-  document.addEventListener('keydown', function (e) {
-    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
-    var t = e.target;
-    if (t && (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
-    if (t && t.closest && t.closest('.viewer, [data-own-arrows]')) return;
-    e.preventDefault();
-    flip();
-  });
-  var MIN_PX = 45, MAX_MS = 800, origin = null;
-  document.addEventListener('touchstart', function (e) {
-    var t = e.target;
-    if (e.touches.length !== 1 || (t.closest && t.closest(SKIP)) || inHorizontalScroller(t)) { origin = null; return; }
-    var p = e.touches[0];
-    origin = {x: p.clientX, y: p.clientY, at: Date.now()};
-  }, {passive: true});
-  document.addEventListener('touchend', function (e) {
-    var o = origin; origin = null;
-    if (!o || e.changedTouches.length !== 1 || Date.now() - o.at > MAX_MS) return;
-    var p = e.changedTouches[0], dx = p.clientX - o.x, dy = p.clientY - o.y;
-    if (Math.abs(dx) < MIN_PX || Math.abs(dx) < Math.abs(dy) * 1.5) return;
-    flip();
-  }, {passive: true});
-  document.addEventListener('touchcancel', function () { origin = null; }, {passive: true});
 })();
 </script><!-- /hfgcs controls -->
