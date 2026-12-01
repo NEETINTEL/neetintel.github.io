@@ -97,10 +97,10 @@ p.sub{font-size:12px}
 /* the controls: one segmented bar (a single outline, a divider between the buttons), coloured by the --fab-* tokens a
    page sets from its own palette */
 .fab{position:fixed;top:.9rem;right:.9rem;z-index:900;display:flex;align-items:stretch;gap:0;padding:0;background:var(--fab-bg);border:1px solid var(--fab-line);border-radius:var(--fab-radius);overflow:hidden;box-shadow:var(--fab-shadow)}
-.fab button,.totop{font-family:"IBM Plex Sans Condensed","IBM Plex Sans JP","Roboto Condensed",system-ui,sans-serif;font-size:12.5px;line-height:17.5px;color:var(--fab-ink);background:none;border:0;border-radius:0;padding:5px 13px;margin:0;cursor:pointer;float:none;transition:none}
+.fab button,.totop,.tobottom{font-family:"IBM Plex Sans Condensed","IBM Plex Sans JP","Roboto Condensed",system-ui,sans-serif;font-size:12.5px;line-height:17.5px;color:var(--fab-ink);background:none;border:0;border-radius:0;padding:5px 13px;margin:0;cursor:pointer;float:none;transition:none}
 .fab button+button{border-left:1px solid var(--fab-line)}
-.fab button:hover,.totop:hover{background:var(--fab-hover)}
-.fab button:focus-visible,.totop:focus-visible{outline:2px solid var(--fab-focus);outline-offset:-2px}
+.fab button:hover,.totop:hover,.tobottom:hover{background:var(--fab-hover)}
+.fab button:focus-visible,.totop:focus-visible,.tobottom:focus-visible{outline:2px solid var(--fab-focus);outline-offset:-2px}
 .fab .lang-btn,.fab .theme-btn{display:inline-grid;justify-items:center;align-items:center}
 .fab .lang-btn>span,.fab .theme-btn>span{grid-area:1/1}
 .fab .lang-btn .lb-en,.show-jp .fab .lang-btn .lb-ja{visibility:hidden}
@@ -109,9 +109,10 @@ p.sub{font-size:12px}
 .fab .theme-btn>span{font-size:1.1em;line-height:1}
 .fab .theme-btn .tb-moon,[data-theme="light"] .fab .theme-btn .tb-sun{visibility:hidden}
 [data-theme="light"] .fab .theme-btn .tb-moon{visibility:visible}
-.totop{position:fixed;right:.9rem;bottom:1.1rem;z-index:900;background:var(--fab-bg);border:1px solid var(--fab-line);border-radius:var(--fab-radius);box-shadow:var(--fab-shadow);opacity:0;pointer-events:none;transform:translateY(6px);transition:opacity .2s,transform .2s}
-.totop.on{opacity:1;pointer-events:auto;transform:none}
-@media (prefers-reduced-motion:reduce){.totop{transition:none}}
+.scroll-nav{position:fixed;right:.9rem;bottom:calc(1.1rem + 24px);z-index:900;display:flex;gap:6px;pointer-events:none}
+.totop,.tobottom{background:var(--fab-bg);border:1px solid var(--fab-line);border-radius:var(--fab-radius);box-shadow:var(--fab-shadow);opacity:0;pointer-events:none;transform:translateY(6px);transition:opacity .2s,transform .2s}
+.totop.on,.tobottom.on{opacity:1;pointer-events:auto;transform:none}
+@media (prefers-reduced-motion:reduce){.totop,.tobottom{transition:none}}
 /* /hfgcs controls */
 /* floating controls drawn as this page's own segmented control (.seg / .sort-btn); tooltip as the page's own panel */
 html:root{--fab-bg:rgba(1,6,11,.92);--fab-line:var(--div);--fab-ink:var(--fg);--fab-dim:var(--muted);--fab-focus:var(--accent);--fab-shadow:none}
@@ -122,16 +123,16 @@ html .fab button+button{border-left:1px solid var(--div)}
 html .fab button:hover{background:#2b3340;color:#f0f6fc;border-color:var(--div)}
 html[data-theme="light"] .fab button:hover{background:#dfe4ea;color:#17202a}
 html .fab .theme-btn{font-size:13px;padding:5px 11px}
-html .totop{font-family:inherit;font-size:12.5px;line-height:17.5px;padding:5px 13px;border:1px solid var(--div);border-radius:6px;color:var(--fg);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
-html .totop:hover{background:#2b3340;color:#f0f6fc}
-html[data-theme="light"] .totop:hover{background:#dfe4ea;color:#17202a}
+html .totop,html .tobottom{font-family:inherit;font-size:12.5px;line-height:17.5px;padding:5px 13px;border:1px solid var(--div);border-radius:6px;color:var(--fg);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+html .totop:hover,html .tobottom:hover{background:#2b3340;color:#f0f6fc}
+html[data-theme="light"] .totop:hover,html[data-theme="light"] .tobottom:hover{background:#dfe4ea;color:#17202a}
 html #tip{background:var(--panel);border:1px solid var(--div);border-radius:8px;color:var(--fg);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 4px 14px rgba(0,0,0,.5)}
 html[data-theme="light"] #tip{box-shadow:0 4px 14px rgba(20,30,40,.18)}
 
 </style></head><body>
 <!-- hfgcs controls -->
 <div class="fab" lang="en" role="group" aria-label="Language and theme"><button type="button" class="lang-btn"><span class="lb-ja" lang="ja">日本語</span><span class="lb-en">EN</span></button><button type="button" class="theme-btn"><span class="tb-sun">☀</span><span class="tb-moon">☾</span></button></div>
-<button type="button" class="totop" lang="en" aria-label="Back to top">↑</button>
+<div class="scroll-nav"><button type="button" class="totop" lang="en" aria-label="Back to top">↑</button><button type="button" class="tobottom" lang="en" aria-label="Jump to bottom">↓</button></div>
 <!-- /hfgcs controls -->
 <div class="nav-bar">
   <a href="index.html"><span class="bi-i"><span class="en">&larr; Index</span><span class="jp" lang="ja">&larr; 戻る</span></span></a>
@@ -317,10 +318,10 @@ layout();
 </script>
 <!-- hfgcs controls -->
 <script>
-// floating controls: language (EN / 日本語), light / dark, back to top. Choices are kept across the HFGCS pages.
+// floating controls: language (EN / 日本語), light / dark, and jumps to the top or bottom. Choices are kept across the HFGCS pages.
 (function () {
   var d = document.documentElement, body = document.body;
-  var lb = document.querySelector('.fab .lang-btn'), tb = document.querySelector('.fab .theme-btn'), up = document.querySelector('.totop');
+  var lb = document.querySelector('.fab .lang-btn'), tb = document.querySelector('.fab .theme-btn'), up = document.querySelector('.totop'), down = document.querySelector('.tobottom');
   var T = {en: d.getAttribute('data-title-en'), ja: d.getAttribute('data-title-ja')};
   function ja() { return d.classList.contains('show-jp'); }
   function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -330,6 +331,9 @@ layout();
     tb.title = j ? (light ? 'ダークモード' : 'ライトモード') : (light ? 'Dark mode' : 'Light mode');
     up.title = j ? 'ページの先頭へ' : 'Back to top';
     up.setAttribute('aria-label', up.title);
+    down.title = j ? 'ページの末尾へ' : 'Jump to bottom';
+    down.setAttribute('aria-label', down.title);
+    up.lang = down.lang = j ? 'ja' : 'en';
     if (T.en && T.ja) document.title = j ? T.ja : T.en;
   }
   function setLang(j) {
@@ -355,7 +359,7 @@ layout();
     var y0 = 90, main = document.querySelector('.wrap, .content, main') || body;
     var x = Math.max(4, Math.min(window.innerWidth - 4, main.getBoundingClientRect().left + 40));
     var el = document.elementFromPoint(x, y0);
-    if (!el || el.closest('.fab, .totop')) return null;
+    if (!el || el.closest('.fab, .scroll-nav')) return null;
     var cur = ja() ? 'jp' : 'en', oth = ja() ? 'en' : 'jp';
     var w = el.closest('.' + cur);
     while (w && getComputedStyle(w).display.indexOf('inline') === 0) w = w.parentElement && w.parentElement.closest('.' + cur);
@@ -395,7 +399,12 @@ layout();
     d.setAttribute('data-theme', n); save('hfgcs-theme', n); paint();
     document.dispatchEvent(new Event('themechange'));
   });
-  up.addEventListener('click', function () { window.scrollTo({top: 0, behavior: 'smooth'}); });
+  function jump(top) {
+    var reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({top: top, behavior: reduced ? 'auto' : 'smooth'});
+  }
+  up.addEventListener('click', function () { jump(0); });
+  down.addEventListener('click', function () { jump(Math.max(d.scrollHeight, body.scrollHeight)); });
   // j, n or e flips the language and a or d the light / dark theme, as the two buttons do. Left alone: keys typed into
   // a field, held keys, keys with Cmd / Ctrl / Alt, and keys the page has already used (a gallery's type-to-search,
   // or the A of the index's Konami code).
@@ -407,8 +416,15 @@ layout();
     if (k === 'j' || k === 'n' || k === 'e') { e.preventDefault(); lb.click(); }
     else if (k === 'a' || k === 'd') { e.preventDefault(); tb.click(); }
   });
-  function sc() { up.classList.toggle('on', window.scrollY > 400); }
-  window.addEventListener('scroll', sc, {passive: true}); sc();
+  function sc() {
+    var more = Math.max(d.scrollHeight, body.scrollHeight) - window.innerHeight - window.scrollY > 8;
+    var above = window.scrollY > 400;
+    up.classList.toggle('on', above); down.classList.toggle('on', more);
+    up.tabIndex = above ? 0 : -1; down.tabIndex = more ? 0 : -1;
+    up.setAttribute('aria-hidden', String(!above)); down.setAttribute('aria-hidden', String(!more));
+  }
+  window.addEventListener('scroll', sc, {passive: true});
+  window.addEventListener('resize', sc); sc();
   if (window.matchMedia) matchMedia('(prefers-color-scheme: light)').addEventListener('change', function (e) {
     var s = null; try { s = localStorage.getItem('hfgcs-theme'); } catch (x) {}
     if (!s) { d.setAttribute('data-theme', e.matches ? 'light' : 'dark'); paint(); document.dispatchEvent(new Event('themechange')); }
