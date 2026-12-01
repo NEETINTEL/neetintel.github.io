@@ -267,6 +267,7 @@ if(l==='ja'){d.classList.add('show-jp');}})();</script><!-- /hfgcs controls -->
         [data-theme="light"] .cf-uniform::after { color: #999; }
         [data-theme="light"] .cf-bar.cf-zero { background: #ccc; }
         [data-theme="light"] .cf-tip { color: #222; background: #fff; border-color: #bbb; }
+        .cf-tip.hc-tip { position: fixed; }
         [data-theme="light"] .cf-lbl { color: #777; }
         [data-theme="light"] .cf-lbl.cf-zero { color: #bbb; }
 
@@ -1928,6 +1929,40 @@ html .fab button,html .totop{font-family:'Noto Sans JP',sans-serif}
   });
   document.addEventListener('pointerdown', function (e) { if (!e.target.closest || !e.target.closest('.cf-col')) hide(); });
   document.addEventListener('langchange', hide);
+})();
+</script>
+<script>
+// broadcast grid: a cell's count shows at once, and on a tap
+(function () {
+  var grid = document.querySelector('.heatmap');
+  if (!grid) return;
+  var tip = document.createElement('div'), cur = null;
+  tip.className = 'cf-tip hc-tip';
+  document.body.appendChild(tip);
+  function hide() {
+    if (!cur) return;
+    if (!cur.hasAttribute('title')) cur.setAttribute('title', cur._t);
+    cur = null; tip.style.display = 'none';
+  }
+  function show(cell) {
+    if (cur === cell) return;
+    hide();
+    if (cell.hasAttribute('title')) { cell._t = cell.getAttribute('title'); cell.removeAttribute('title'); }
+    cur = cell;
+    tip.textContent = cell._t;
+    tip.style.display = 'block';
+    var r = cell.getBoundingClientRect(), half = tip.offsetWidth / 2, w = document.documentElement.clientWidth;
+    tip.style.left = Math.max(half + 4, Math.min(w - half - 4, r.left + r.width / 2)) + 'px';
+    tip.style.top = (r.top - tip.offsetHeight - 6) + 'px';
+  }
+  Array.prototype.forEach.call(grid.querySelectorAll('td.hc'), function (cell) {
+    cell.addEventListener('pointerenter', function () { show(cell); });
+    cell.addEventListener('pointerdown', function () { show(cell); });
+    cell.addEventListener('pointerleave', function (e) { if (e.pointerType !== 'touch') hide(); });
+  });
+  document.addEventListener('pointerdown', function (e) { if (!e.target.closest || !e.target.closest('td.hc')) hide(); });
+  document.addEventListener('langchange', hide);
+  window.addEventListener('scroll', hide, true);
 })();
 </script>
 <script>
