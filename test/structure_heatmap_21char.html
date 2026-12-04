@@ -502,6 +502,8 @@
             }
         }
             .sort-controls { flex: 0 1 auto; }
+        .info-box { flex: 1 1 100%; order: 5; display: flex; flex-wrap: wrap; gap: 2px 28px; }
+        @media (min-width: 769px) { .info-box { padding: 7px 14px; font-size: 0.9em; } }
     </style>
 </head>
 <body>
@@ -628,16 +630,17 @@
     <h1>Structural Heatmap for 21 Character EAMs</h1>
     <div class="stats-section">
         <div class="info-box">
-            <strong>Significance:</strong> &alpha; = 0.05, dataset-wide Bonferroni per pattern class<br>
-            <strong>Patterns:</strong>
+            <span class="legend-line"><strong>Significance:</strong> &alpha; = 0.05, dataset-wide Bonferroni per pattern class</span>
+            <span class="legend-line"><strong>Patterns:</strong>
             <span style="color: #d17061; font-weight: bold;" title="runs of 4+ identical chars (XXXX)">runs</span> &middot;
             <span style="color: #e8915e; font-weight: bold;" title="partial runs (XXX, XX)">partials</span> &middot;
             <span style="color: #deba73; font-weight: bold;" title="echo markers (X??X)">echoes</span> &nbsp;|&nbsp;
             <span style="color: #37be7f; font-weight: bold;" title="verbatim repeats paint solid; inexact repeats leave holes at the mismatched positions">repeats</span> &nbsp;|&nbsp;
             <span style="color: #7aabf0; font-weight: bold;" title="same position matches across many messages">cross-message</span> &middot;
-            <span style="color: #d4b9f4; font-weight: bold;" title="click a chip to see member messages">sub-formats</span> &nbsp;|&nbsp;
+            <span style="color: #d4b9f4; font-weight: bold;" title="click a chip to see member messages">sub-formats</span> &middot;
+            <span style="color: #beecf5; font-weight: bold;" title="shared only by a few messages of one group aired close together: the same letter at the same position, or the same repeat at the same positions; click a chip to see the set">sets</span> &nbsp;|&nbsp;
             <span style="color: #b98fd6; font-weight: bold;" title="accent hues separate interleaved same-family pairs sharing one segment; the accent changes the shade only, not the pattern class">accents</span> &middot;
-            <span style="color: #b98fd6; font-weight: bold;" title="minority alternative form living in the complement of a certified structure (e.g. ??XX where X??X is standard)">alt-forms</span>
+            <span style="color: #b98fd6; font-weight: bold;" title="minority alternative form living in the complement of a certified structure (e.g. ??XX where X??X is standard)">alt-forms</span></span>
         </div>
         <div class="sort-controls">
             <strong>Display Mode:</strong>
