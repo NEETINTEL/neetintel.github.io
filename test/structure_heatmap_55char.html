@@ -129,10 +129,17 @@
             flex-wrap: wrap;
         }
 
+        /* The legend box is one full-width line after the controls, so a longer
+           pattern list lengthens the line instead of stacking in a narrow column. */
         .info-box {
-            flex: 1;
+            flex: 1 1 100%;
+            order: 5;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2px 28px;
             background-color: #1a1a1a;
-            padding: 10px 14px;
+            padding: 7px 14px;
+            font-size: 0.9em;
             border-radius: 5px;
             border-left: 4px solid #4a9eff;
         }
@@ -502,8 +509,6 @@
             }
         }
             .sort-controls { flex: 0 1 auto; }
-        .info-box { flex: 1 1 100%; order: 5; display: flex; flex-wrap: wrap; gap: 2px 28px; }
-        @media (min-width: 769px) { .info-box { padding: 7px 14px; font-size: 0.9em; } }
             .group-label-2A { background-color: #ed7d32; color: #000; }
         .group-2A-dot { color: #ed7d32; }
         .group-heading-2A { border-left-color: #ed7d32; color: #ed7d32; }
