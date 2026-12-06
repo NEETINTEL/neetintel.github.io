@@ -1,0 +1,753 @@
+<!doctype html>
+<html lang="en" data-title-en="274 Message Reuse Circuit" data-title-ja="274メッセージの再利用回路図">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>274 Message Reuse Circuit</title>
+<script>(function(){var d=document.documentElement,t=null,l=null;try{t=localStorage.getItem('hfgcs-theme');l=localStorage.getItem('hfgcs-lang');}catch(e){}
+d.setAttribute('data-theme',t||(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'));
+if(l==='ja'){d.classList.add('show-jp');}})();</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@400;600&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Sans+JP:wght@400;600&display=swap">
+<style>
+:root{--bg:#01060b;--panel:#161b22;--line:#222a35;--ink:#e6edf3;--txt:#c9d1d9;--dim:#8b949e;--mut:#6e7681;--hd:#ffffff;
+  --gold:#e3b341;--ongold:#1a1300;--blue:#4a9eff;--onblue:#f3f6fa;--chip:#161b22;--chip-hot:#2a3440;--seg:#30363d;--card:#0d1117;
+  --track:#4b5663;--tpl:#3b4550;--mline:#0e141a;--selband:rgba(255,255,255,.06);--barbg:rgba(1,6,11,.94);--tipbg:#0d1117;--grid:#161b22;
+  --dockbg:#090e14;--shadow:0 4px 18px rgba(0,0,0,.45);color-scheme:dark}
+:root[data-theme="light"]{--bg:#f3f5f7;--panel:#ffffff;--line:#d6dce2;--ink:#17202a;--txt:#333;--dim:#4b5765;--mut:#7d8894;--hd:#000000;
+  --gold:#d9a118;--ongold:#17202a;--blue:#2b78d6;--onblue:#ffffff;--chip:#e6eaee;--chip-hot:#c9d2db;--seg:#c3ccd4;--card:#ffffff;
+  --track:#8a96a3;--tpl:#b2bcc6;--mline:#e6eaee;--selband:rgba(20,30,40,.065);--barbg:rgba(243,245,247,.94);--tipbg:#ffffff;--grid:#e3e8ed;
+  --dockbg:#ffffff;--shadow:0 4px 18px rgba(20,30,40,.13);color-scheme:light}
+*{box-sizing:border-box}
+html:root{--fab-radius:0}
+html{scroll-behavior:smooth;overflow-anchor:none}
+body{background:var(--bg);color:var(--ink);margin:0;font-family:"IBM Plex Sans","IBM Plex Sans JP",system-ui,sans-serif;font-size:14px;line-height:1.5}
+.wrap{max-width:1500px;margin:0 auto;padding:20px 28px 40px}
+a{color:var(--ink)}
+.mono{font-family:"IBM Plex Mono",monospace}
+html:root{--fab-bg:rgba(1,6,11,.92);--fab-line:#30363d;--fab-ink:var(--ink);--fab-dim:var(--dim);--fab-hover:var(--panel);--fab-focus:var(--gold)}
+html:root[data-theme="light"]{--fab-bg:rgba(243,245,247,.94);--fab-line:#c5cdd5;--fab-ink:var(--ink);--fab-dim:var(--dim);--fab-hover:#dfe4ea;--fab-focus:var(--gold)}
+/* screen A */
+.sec-h{display:flex;align-items:center;gap:16px;height:44px;padding-right:120px}
+.sh{font-family:"IBM Plex Sans Condensed","IBM Plex Sans JP",sans-serif;font-weight:600;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--hd);margin:0}
+.sh .bi-i{justify-items:start}
+.sec-h .sub{font-family:"IBM Plex Sans Condensed","IBM Plex Sans JP",sans-serif;font-size:12px;color:var(--dim);letter-spacing:.04em}
+.sec-h nav a{color:var(--dim);text-decoration:none;border-bottom:1px solid var(--line);font-family:"IBM Plex Sans Condensed","IBM Plex Sans JP",sans-serif;font-size:12.5px;margin-right:12px}
+.sec-h nav a:hover{color:var(--ink)}
+.atlas-wrap{overflow-x:auto;overflow-y:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:8px 0 2px}
+svg.atlas{display:block}
+.at-m{stroke:var(--mline)} .at-bl{stroke:var(--line)}
+.at-mo{font-family:"IBM Plex Sans Condensed","IBM Plex Sans JP",sans-serif;font-size:10px;fill:var(--mut);letter-spacing:.06em}
+.at-yr{font-family:"IBM Plex Mono",monospace;font-size:11.5px;font-weight:600;fill:var(--dim)}
+.at-band{fill:transparent} .at-band.on{fill:var(--selband)}
+.at-c{fill:var(--track)} .at-c.rx{fill:var(--gold)}
+.at-tr{fill:none;stroke:var(--track);stroke-width:1;opacity:.8} .at-tr.own{stroke:var(--gold)} .at-tr.tpl{stroke:var(--tpl)}
+.at-ep{font-family:"IBM Plex Mono",monospace;font-size:10.5px;font-weight:600;fill:var(--dim)} .at-ep.on{fill:var(--hd)}
+.at-n{fill:var(--gold);font-size:10px;font-weight:600}
+.at-hit{fill:transparent;cursor:pointer}
+.foot{font-family:"IBM Plex Mono","IBM Plex Sans JP",monospace;font-size:10.5px;color:var(--mut);margin:8px 0 0}
+/* screen B */
+body:not(.on-b) #ws,body.on-b #scrA{display:none}
+.ws-bar{position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 150px 6px 0;margin:0 0 14px;
+  background:var(--barbg);border-bottom:1px solid var(--line);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.ws-bar .pr{font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:20px;line-height:1;color:var(--hd);letter-spacing:.02em;text-transform:none;padding:0 16px}
+.ws-bar .dates{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:0;text-transform:none;color:var(--dim)}
+.tc{font-family:"IBM Plex Sans Condensed","IBM Plex Sans JP",sans-serif;font-size:11.5px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--dim);background:none;border:0;border-radius:0;margin:0;padding:0 8px;height:30px;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;cursor:pointer}
+span.tc{cursor:default}
+button.tc:hover:not(:disabled){color:var(--hd)}
+.tc.on{color:var(--hd);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:6px}
+.tc:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+.tc .mono{font-family:"IBM Plex Mono",monospace;font-size:12px;font-weight:600;letter-spacing:.04em;color:var(--ink)}
+.tc .bi-i{justify-items:center;align-items:center}
+.tc.q .qc{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;border:1px solid currentColor;border-radius:50%;font-family:"IBM Plex Sans",sans-serif;font-size:11px;font-weight:600;line-height:1}
+.tc.x{font-size:17px;letter-spacing:0}
+.rp{display:inline-grid} .rp>span{grid-area:1/1;display:inline-flex;align-items:center;gap:6px}
+.tc:not(.on) .rp-b,.tc.on .rp-a{visibility:hidden}
+.vt.circ .vw-b,.vt.cal .vw-a{visibility:hidden}
+.bar-r{margin-left:auto;display:inline-flex;align-items:center;gap:4px}
+.scrub{flex-basis:100%;display:flex;gap:2px;align-items:flex-end;height:12px;margin:3px 0 -2px}
+.scrub i{flex:1 1 0;height:4px;background:var(--track);cursor:pointer;opacity:.75}
+.scrub i.g{background:var(--gold)} .scrub i:hover{height:8px;opacity:1} .scrub i.on{height:11px;opacity:1}
+@media (min-width:901px){.tc{height:44px;padding:0 10px} .ws-bar{padding:0 150px 0 0}}
+.ws-body{display:grid;grid-template-columns:minmax(0,1fr);gap:0 24px;align-items:start;overflow-x:clip}
+.ws.panel-on .ws-body{grid-template-columns:minmax(0,1fr) 460px}
+.ws-main{min-width:0}
+.view{position:relative;margin:0 0 30px} .view[hidden]{display:none}
+.fit{overflow-x:auto;overflow-y:hidden;padding-bottom:4px}
+.fit svg{display:block;max-width:100%;height:auto;margin:0 auto}
+@keyframes inR{from{opacity:0;transform:translateX(42px)}to{opacity:1;transform:none}}
+@keyframes inL{from{opacity:0;transform:translateX(-42px)}to{opacity:1;transform:none}}
+@keyframes inF{from{opacity:0}to{opacity:1}}
+@keyframes scrUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+@keyframes scrDown{from{opacity:0;transform:translateY(-28px)}to{opacity:1;transform:none}}
+.anim-r{animation:inR .3s ease}.anim-l{animation:inL .3s ease}.anim-f{animation:inF .25s ease}
+.scr.in-up{animation:scrUp .3s ease}.scr.in-down{animation:scrDown .3s ease}
+@media (prefers-reduced-motion:reduce){.anim-r,.anim-l,.anim-f,.scr.in-up,.scr.in-down{animation:none}}
+/* circuit */
+.chip{cursor:pointer}
+.chip rect.seg{fill:var(--chip);stroke:var(--seg);stroke-width:1}
+.chip rect.seg.hot{fill:var(--chip-hot)}
+.chip rect.seg.own{fill:var(--gold);stroke:var(--gold)}
+.chip rect.seg.rp{fill:var(--blue);stroke:var(--blue)}
+.chip:hover rect.seg{filter:brightness(1.25)}
+.chip text.gt{font-family:"IBM Plex Mono",monospace;font-size:10px;fill:var(--txt);pointer-events:none}
+.chip text.gt.own{fill:var(--ongold);font-weight:600} .chip text.gt.rp{fill:var(--onblue)}
+.bus{cursor:pointer}
+.trace{fill:none;stroke:var(--track);stroke-width:1.5;stroke-linejoin:miter}
+.bus.tpl .trace{stroke:var(--tpl)} .bus.own .trace{stroke:var(--gold);stroke-width:2.2}
+.halo{fill:none;stroke:var(--bg);stroke-width:4.4;stroke-linejoin:miter}
+.pad{fill:var(--track)} .bus.tpl .pad{fill:var(--tpl)} .bus.own .pad{fill:var(--gold)}
+.bus.sel .trace{stroke:var(--hd);stroke-width:2.6} .bus.sel .pad{fill:var(--hd)}
+.bus.flash .trace{stroke-width:3.4}
+.lbl{font-family:"IBM Plex Mono",monospace;font-size:10.5px;fill:var(--dim)}
+.lbl.dow{fill:var(--mut);font-size:9.5px} .lbl.who{fill:var(--hd)} .lbl.gap{fill:var(--mut);font-size:9.5px}
+.bl{font-family:"IBM Plex Mono",monospace;font-size:9px;fill:var(--dim)} .bus.own .bl{fill:var(--gold)}
+#ws .ns{opacity:.18}
+/* calendar */
+.card{cursor:pointer}
+.card rect.cbg{fill:var(--card);stroke:var(--line)}
+.card:hover rect.cbg{stroke:var(--dim)}
+.card.sel rect.cbg{stroke:var(--gold);stroke-width:1.6}
+.card text.ch{font-family:"IBM Plex Mono",monospace;font-size:9.5px;fill:var(--dim)}
+.card text.cg{font-family:"IBM Plex Mono",monospace;font-size:9.5px;fill:var(--txt)}
+.card text.cg.own{fill:var(--gold);font-weight:600} .card text.cg.hot{fill:var(--ink)} .card text.cg.rp{fill:var(--blue)}
+.wk{font-family:"IBM Plex Mono",monospace;font-size:10px;fill:var(--dim)} .wk.e{fill:var(--mut)}
+.dh{font-family:"IBM Plex Sans Condensed","IBM Plex Sans JP",sans-serif;font-size:10.5px;fill:var(--dim);font-weight:700;letter-spacing:.06em}
+/* the panel */
+.side{position:sticky;top:calc(var(--barh,60px) + 4px);max-height:calc(100vh - var(--barh,60px) - 16px);overflow:auto;background:var(--dockbg);border:1px solid var(--line);padding:12px 14px 14px}
+.side[hidden]{display:none}
+.ph{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-family:"IBM Plex Sans Condensed","IBM Plex Sans JP",sans-serif;font-size:13px}
+.ph b{font-family:"IBM Plex Mono",monospace;font-size:14px;color:var(--hd)} .ph b.gold{color:var(--gold)}
+.ph .sp{flex:1}
+.pr-row{display:flex;align-items:flex-start;margin:3px 0;white-space:nowrap;overflow-x:auto}
+.pl{flex:0 0 150px;font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--dim);padding-top:2px;cursor:pointer}
+.pl:hover{color:var(--ink)}
+.g{display:inline-block;width:30px;height:20px;line-height:18px;text-align:center;font-family:"IBM Plex Mono",monospace;font-size:12px;font-style:normal;border:1px solid var(--seg);background:var(--chip);color:var(--txt);margin:0 3px 2px 0;flex:0 0 auto;box-sizing:border-box;position:relative;cursor:pointer}
+.g.m{background:var(--chip-hot);border-color:var(--chip-hot);color:var(--ink)}
+.g.own{background:var(--gold);border-color:var(--gold);color:var(--ongold)}
+.g.rp{background:var(--blue);border-color:var(--blue);color:var(--onblue)}
+.g.sel{outline:2px solid var(--hd);outline-offset:-1px}
+.g i{position:absolute;right:-1px;top:-7px;font-size:8.5px;line-height:10px;padding:0 2px;background:var(--dockbg);color:var(--dim);font-style:normal;border:1px solid var(--line)}
+.pf{margin-top:10px;font-size:12px;color:var(--dim)} .pf a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line);cursor:pointer}
+.legend{display:flex;gap:18px;flex-wrap:wrap;color:var(--dim);font-size:12px;margin:8px 0 0;font-family:"IBM Plex Sans Condensed","IBM Plex Sans JP",sans-serif}
+.sw{display:inline-block;width:12px;height:12px;vertical-align:-2px;margin-right:6px;border:1px solid var(--seg);box-sizing:border-box}
+.sw.ln{height:0;border:0;border-top:2px solid var(--track);vertical-align:middle} .sw.ln.tpl{border-top-color:var(--tpl)} .sw.ln.own{border-top-color:var(--gold)}
+/* tooltip + help */
+.tip{position:fixed;z-index:950;max-width:520px;background:var(--tipbg);color:var(--ink);border:1px solid var(--line);padding:8px 10px;font-size:12px;line-height:1.5;pointer-events:none;display:none;box-shadow:var(--shadow)}
+.tip .th{font-family:"IBM Plex Mono",monospace;color:var(--dim);margin-bottom:4px} .tip .th b{color:var(--hd)} .tip .th b.gold{color:var(--gold)}
+.tip .g{height:18px;line-height:16px;font-size:11px;width:28px;cursor:default}
+.help{position:fixed;top:3.4rem;right:.9rem;z-index:950;width:min(420px,calc(100vw - 32px));background:var(--bg);border:1px solid var(--dim);box-shadow:var(--shadow);padding:0 14px 10px}
+.help[hidden]{display:none}
+.help .hh{display:flex;justify-content:space-between;align-items:center;height:48px;margin:0 -14px 12px;padding:0 8px 0 14px;border-bottom:1px solid var(--line)}
+.help .hk{display:grid;grid-template-columns:max-content 1fr;gap:8px 14px;align-items:center;font-size:12.5px}
+.help .hk b{justify-self:end;font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:13px;color:var(--hd)}
+@media (max-width:900px){.ws.panel-on .ws-body{grid-template-columns:minmax(0,1fr)} .side{position:fixed;left:0;right:0;bottom:0;top:auto;max-height:50vh;z-index:40} .sec-h{flex-wrap:wrap;height:auto;padding:52px 0 10px;gap:8px 16px}}
+
+:root{--fab-bg:rgba(1,6,11,.92);--fab-line:#30363d;--fab-ink:#c9d1d9;--fab-dim:#8b949e;--fab-hover:#21262d;--fab-focus:#4a9eff;--fab-shadow:none;--fab-radius:6px}
+:root[data-theme="light"]{--fab-bg:rgba(243,245,247,.94);--fab-line:#c5cdd5;--fab-ink:#17202a;--fab-dim:#4b5765;--fab-hover:#dfe4ea;--fab-focus:#2b78d6;--fab-shadow:none}
+/* zero specificity: a page's own .en/.jp rules always win over these defaults. Members of a stacked pair are never
+   hidden with display (that would change the pair's size); they keep their own display and only swap visibility. */
+:where(.jp:not(.bi > .jp, .bi-i > .jp)){display:none}
+:where(.show-jp) :where(.jp:not(.bi > .jp, .bi-i > .jp)){display:revert}
+:where(.show-jp) :where(.en:not(.bi > .en, .bi-i > .en)){display:none}
+/* Stacked pairs: an English element and its Japanese twin share one grid cell and only their visibility changes, so a
+   language switch never changes any size and nothing on the page moves. .bi for blocks, .bi-i for inline labels.
+   A block pair may shrink with its container; an inline pair keeps the width of its wider twin, as the label did. */
+.bi{display:grid}
+.bi-i{display:inline-grid}
+.bi>*,.bi-i>*{grid-area:1/1}
+.bi>*{min-width:0}
+.bi>.jp,.bi-i>.jp,.show-jp .bi>.en,.show-jp .bi-i>.en{visibility:hidden}
+.show-jp .bi>.jp,.show-jp .bi-i>.jp{visibility:visible}
+/* the controls: one segmented bar (a single outline, a divider between the buttons), coloured by the --fab-* tokens a
+   page sets from its own palette */
+.fab{position:fixed;top:.9rem;right:.9rem;z-index:900;display:flex;align-items:stretch;gap:0;padding:0;background:var(--fab-bg);border:1px solid var(--fab-line);border-radius:var(--fab-radius);overflow:hidden;box-shadow:var(--fab-shadow)}
+.fab button,.totop{font-family:"IBM Plex Sans Condensed","IBM Plex Sans JP","Roboto Condensed",system-ui,sans-serif;font-size:12.5px;line-height:17.5px;color:var(--fab-ink);background:none;border:0;border-radius:0;padding:5px 13px;margin:0;cursor:pointer;float:none;transition:none}
+.fab button+button{border-left:1px solid var(--fab-line)}
+.fab button:hover,.totop:hover{background:var(--fab-hover)}
+.fab button:focus-visible,.totop:focus-visible{outline:2px solid var(--fab-focus);outline-offset:-2px}
+.fab .lang-btn,.fab .theme-btn{display:inline-grid;justify-items:center;align-items:center}
+.fab .lang-btn>span,.fab .theme-btn>span{grid-area:1/1}
+.fab .lang-btn .lb-en,.show-jp .fab .lang-btn .lb-ja{visibility:hidden}
+.show-jp .fab .lang-btn .lb-en{visibility:visible}
+.fab .theme-btn{padding:5px 11px}
+.fab .theme-btn>span{font-size:1.1em;line-height:1}
+.fab .theme-btn .tb-moon,[data-theme="light"] .fab .theme-btn .tb-sun{visibility:hidden}
+[data-theme="light"] .fab .theme-btn .tb-moon{visibility:visible}
+.totop{position:fixed;right:.9rem;bottom:1.1rem;z-index:900;background:var(--fab-bg);border:1px solid var(--fab-line);border-radius:var(--fab-radius);box-shadow:var(--fab-shadow);opacity:0;pointer-events:none;transform:translateY(6px);transition:opacity .2s,transform .2s}
+.totop.on{opacity:1;pointer-events:auto;transform:none}
+@media (prefers-reduced-motion:reduce){.totop{transition:none}}
+
+</style>
+</head>
+<body>
+<div class="fab" lang="en" role="group" aria-label="Language and theme"><button type="button" class="lang-btn"><span class="lb-ja" lang="ja">日本語</span><span class="lb-en">EN</span></button><button type="button" class="theme-btn"><span class="tb-sun">☀</span><span class="tb-moon">☾</span></button></div>
+<button type="button" class="totop" lang="en" aria-label="Back to top">↑</button>
+<div class="wrap">
+<div id="scrA" class="scr">
+  <div class="sec-h"><h1 class="sh"><span class="bi-i"><span class="en">274 messages · 2024–2026</span><span class="jp" lang="ja">274メッセージ · 2024–2026</span></span></h1>
+    <span class="sub"><span class="bi-i"><span class="en">a bar per message, gold when it carries a group an earlier message of its episode had · a trace per shared group · click an episode or press ↓</span><span class="jp" lang="ja">1本が1件、同じ出来事の前のメッセージにあった組を持つものは金色 · 共有する組ごとに1本の線 · 出来事をクリックするか↓</span></span></span>
+    <nav><a href="274_messages.html"><span class="bi-i"><span class="en">274 Messages</span><span class="jp" lang="ja">274メッセージ</span></span></a><a href="g4_circuit.html"><span class="bi-i"><span class="en">G4 circuit</span><span class="jp" lang="ja">G4回路図</span></span></a><a href="index.html"><span class="bi-i"><span class="en">Index</span><span class="jp" lang="ja">目次</span></span></a></nav></div>
+  <div class="atlas-wrap"><div id="atlas"></div></div>
+  <div class="foot"><span class="bi-i"><span class="en">163 messages · 10 episodes · 183 buses, 16 of them a sender's own group · 240410 – 261029. A bus is a group that is carried by two or more messages of one episode, with a tap into each of them. Generated on 261206.</span><span class="jp" lang="ja">163件 · 出来事10 · バス183本（うち送信側固有の組16） · 240410 – 261029 · バスは、同じ出来事の2件以上が持つ組で、各メッセージへ分岐します。261206作成。</span></span></div>
+</div>
+<div id="ws" class="ws scr">
+  <div class="ws-bar" id="wsbar"></div>
+  <div class="ws-body">
+    <div class="ws-main">
+      <div class="view" id="v-circ"><div class="fit" id="circ"></div></div>
+      <div class="view" id="v-cal" hidden><div class="fit" id="cal"></div></div>
+      <div class="legend"><span class="bi-i"><span class="en"><i class="sw ln"></i>a group two or more messages carry: one bus, a tap into each</span><span class="jp" lang="ja"><i class="sw ln"></i>2件以上が持つ組は1本のバス、各メッセージへ1本ずつ分岐</span></span>
+        <span class="bi-i"><span class="en"><i class="sw ln tpl"></i>carried by at least half of the messages</span><span class="jp" lang="ja"><i class="sw ln tpl"></i>半数以上のメッセージが持つ組</span></span>
+        <span class="bi-i"><span class="en"><i class="sw ln own"></i>the sender's own group</span><span class="jp" lang="ja"><i class="sw ln own"></i>送信側固有の組</span></span>
+        <span class="bi-i"><span class="en"><i class="sw" style="background:var(--blue);border-color:var(--blue)"></i>repeated inside the message</span><span class="jp" lang="ja"><i class="sw" style="background:var(--blue);border-color:var(--blue)"></i>メッセージ内で繰り返し</span></span>
+        <span class="bi-i"><span class="en">Hover over a row or a bus, click a bus to see every message on it, or click a chip to see its groups.</span><span class="jp" lang="ja">行かバスにマウスを乗せる · バスをクリックで全メッセージ、チップで組の一覧</span></span></div>
+    </div>
+    <aside class="side" id="side" hidden></aside>
+  </div>
+</div>
+</div>
+<div class="tip" id="tip"></div>
+<div class="help" id="help" hidden></div>
+<script>
+const DATA = {"msgs":[{"k":0,"d":"240410","w":"WED","t":"14:13","s":"GAS MASK","via":null,"kind":"LONG","g":["BTI","LDA","WJX","BPA","FXN","RST","CUQ","TMU","RDX","ULQ"],"n":10,"own":null,"ep":"240410","rx":false,"rp":[],"sh":[[1,5],[2,5],[4,1],[9,1],[11,1],[12,1]],"all":{"BPA":3,"TMU":1,"RDX":1,"ULQ":1,"CUQ":5,"LDA":3,"WJX":3,"FXN":3,"BTI":3,"RST":1}},{"k":1,"d":"240411","w":"THU","t":"03:23","s":"MONA LISA","via":null,"kind":"LONG","g":["BTI","LDA","WJX","BPA","FXN","DIJ","CFD","KGK"],"n":8,"own":null,"ep":"240410","rx":true,"rp":[],"sh":[[2,7],[0,5],[159,1],[161,1]],"all":{"BPA":3,"KGK":3,"DIJ":2,"LDA":3,"WJX":3,"FXN":3,"BTI":3,"CFD":2}},{"k":2,"d":"240411","w":"THU","t":"13:51","s":"MESS KIT","via":null,"kind":"LONG","g":["BTI","LDA","WJX","BPA","FXN","DIJ","CFD","AOI","FFA"],"n":9,"own":null,"ep":"240410","rx":true,"rp":[],"sh":[[1,7],[0,5]],"all":{"BPA":3,"DIJ":2,"AOI":1,"FFA":1,"LDA":3,"WJX":3,"FXN":3,"BTI":3,"CFD":2}},{"k":3,"d":"240412","w":"FRI","t":"15:32","s":"SKYKING","via":null,"kind":"LONG","g":["HKQ","JCO","FOY","LBZ","PUG","EVQ","EWM","UGV","RSU","BAD"],"n":10,"own":null,"ep":"240410","rx":false,"rp":[],"sh":[],"all":{"HKQ":1,"BAD":1,"LBZ":1,"EWM":1,"UGV":1,"RSU":1,"PUG":1,"FOY":1,"JCO":1,"EVQ":1}},{"k":4,"d":"240412","w":"FRI","t":"15:38","s":"PINSA 05","via":null,"kind":"LONG","g":["ANH","LQP","FQF","CMT","CUQ","NFW","CDD","MPA","EMB","NFO","PNQ","EMB","BHW"],"n":13,"own":null,"ep":"240410","rx":true,"rp":[8,11],"sh":[[11,7],[12,7],[5,6],[9,6],[10,5],[13,5],[14,5],[15,4],[7,3],[8,3],[17,3],[6,2]],"all":{"NFW":9,"MPA":1,"PNQ":6,"BHW":1,"CUQ":5,"CDD":10,"CMT":4,"EMB":1,"LQP":13,"ANH":12,"FQF":14,"NFO":1}},{"k":5,"d":"240412","w":"FRI","t":"15:46","s":"PINSA 08","via":null,"kind":"LONG","g":["ANH","LQP","FQF","GQM","NFW","CDD","WRM","GZK","PNQ","BDZ"],"n":10,"own":"PNQ","ep":"240410","rx":true,"rp":[],"sh":[[14,8],[13,7],[4,6],[10,6],[11,6],[12,6],[15,6],[9,5],[17,5],[7,4],[8,4],[6,3]],"all":{"NFW":9,"PNQ":6,"CDD":10,"GZK":15,"WRM":2,"GQM":5,"BDZ":2,"LQP":13,"ANH":12,"FQF":14}},{"k":6,"d":"240412","w":"FRI","t":"15:48","s":"PINSA 12","via":null,"kind":"LONG","g":["ANH","LDH","UKI","GQM","KTU","MLP","BHU","PDL","PNQ","RRI","DNN","PDL","RRI"],"n":13,"own":null,"ep":"240410","rx":true,"rp":[7,9,11,12],"sh":[[21,5],[15,4],[5,3],[4,2],[13,2],[14,2],[7,1],[8,1],[9,1],[10,1],[11,1],[12,1]],"all":{"PNQ":6,"KTU":2,"UKI":2,"LDH":1,"DNN":2,"BHU":2,"GQM":5,"RRI":1,"ANH":12,"PDL":2,"MLP":2}},{"k":7,"d":"240412","w":"FRI","t":"15:54","s":"PINSA 04","via":null,"kind":"LONG","g":["ANH","NPM","IOR","NFW","CDD","XMA","GZK","BKY","GNZ"],"n":9,"own":"BKY","ep":"240410","rx":true,"rp":[],"sh":[[8,8],[12,5],[5,4],[10,4],[11,4],[13,4],[14,4],[9,3],[4,3],[16,3],[15,2],[6,1]],"all":{"NFW":9,"XMA":2,"IOR":2,"BKY":3,"GZK":15,"GNZ":3,"NPM":2,"ANH":12,"CDD":10}},{"k":8,"d":"240412","w":"FRI","t":"15:57","s":"PINSA 04","via":null,"kind":"LONG","g":["ANH","NPM","IOR","NFW","CDD","NKL","GZK","BKY","GNZ"],"n":9,"own":"BKY","ep":"240410","rx":true,"rp":[],"sh":[[7,8],[10,4],[5,4],[11,4],[12,4],[13,4],[14,4],[9,3],[4,3],[16,3],[15,2],[6,1]],"all":{"NFW":9,"IOR":2,"BKY":3,"GZK":15,"GNZ":3,"NPM":2,"ANH":12,"NKL":3,"CDD":10}},{"k":9,"d":"240412","w":"FRI","t":"16:01","s":"PINSA 15","via":null,"kind":"LONG","g":["ANH","LQP","FQF","CMT","CUQ","CFW","CDD","BIY","GZK","SRC","YOC"],"n":11,"own":"SRC","ep":"240410","rx":true,"rp":[],"sh":[[10,7],[11,7],[12,7],[4,6],[5,5],[13,5],[14,5],[15,4],[20,4],[8,3],[7,3],[17,3]],"all":{"CUQ":5,"CDD":10,"GZK":15,"YOC":3,"SRC":2,"CFW":1,"CMT":4,"LQP":13,"ANH":12,"FQF":14,"BIY":1}},{"k":10,"d":"240412","w":"FRI","t":"16:14","s":"PINSA 15","via":null,"kind":"LONG","g":["ANH","LQP","FQF","GQF","NFW","CDD","DXB","GZK","SRC","YOC"],"n":10,"own":"SRC","ep":"240410","rx":true,"rp":[],"sh":[[9,7],[11,6],[12,6],[13,6],[14,6],[5,6],[4,5],[8,4],[7,4],[15,4],[20,4],[17,3]],"all":{"NFW":9,"DXB":1,"CDD":10,"GZK":15,"YOC":3,"ANH":12,"GQF":1,"LQP":13,"FQF":14,"SRC":2}},{"k":11,"d":"240412","w":"FRI","t":"16:20","s":"PINSA 11","via":null,"kind":"LONG","g":["ANH","LQP","FQF","CMT","CUQ","NFW","CDD","PGA","GZK","YQA","TDJ"],"n":11,"own":"YQA","ep":"240410","rx":true,"rp":[],"sh":[[12,8],[9,7],[14,7],[4,7],[10,6],[13,6],[5,6],[8,4],[7,4],[15,4],[18,4],[17,3]],"all":{"NFW":9,"TDJ":1,"CUQ":5,"CDD":10,"GZK":15,"CMT":4,"LQP":13,"ANH":12,"FQF":14,"YQA":3,"PGA":1}},{"k":12,"d":"240412","w":"FRI","t":"16:23","s":"PINSA 13","via":null,"kind":"LONG","g":["ANH","LQP","FQF","CMT","CUQ","NFW","CDD","XMA","GZK","MUI","TAJ"],"n":11,"own":"MUI","ep":"240410","rx":true,"rp":[],"sh":[[11,8],[13,8],[14,7],[9,7],[4,7],[10,6],[5,6],[15,5],[7,5],[19,5],[8,4],[18,4]],"all":{"NFW":9,"XMA":2,"CUQ":5,"CDD":10,"GZK":15,"MUI":3,"CMT":4,"LQP":13,"ANH":12,"FQF":14,"TAJ":7}},{"k":13,"d":"240412","w":"FRI","t":"16:23","s":"PINSA 13","via":null,"kind":"LONG","g":["ANH","LQP","FQF","GQM","NFW","CDD","XSO","GZK","MUI","TAJ"],"n":10,"own":"MUI","ep":"240410","rx":true,"rp":[],"sh":[[12,8],[14,8],[5,7],[11,6],[15,6],[10,6],[9,5],[19,5],[4,5],[8,4],[18,4],[7,4]],"all":{"NFW":9,"CDD":10,"GZK":15,"MUI":3,"GQM":5,"LQP":13,"ANH":12,"FQF":14,"XSO":1,"TAJ":7}},{"k":14,"d":"240412","w":"FRI","t":"16:26","s":"PINSA 11","via":null,"kind":"LONG","g":["ANH","LQP","FQF","GQM","NFW","CDD","WRM","GZK","YQA","TAJ"],"n":10,"own":"YQA","ep":"240410","rx":true,"rp":[],"sh":[[13,8],[5,8],[12,7],[11,7],[15,6],[10,6],[18,5],[9,5],[4,5],[19,4],[8,4],[7,4]],"all":{"NFW":9,"CDD":10,"GZK":15,"WRM":2,"GQM":5,"LQP":13,"ANH":12,"FQF":14,"YQA":3,"TAJ":7}},{"k":15,"d":"240412","w":"FRI","t":"16:28","s":"PINSA 02","via":null,"kind":"LONG","g":["ANH","LQP","FQF","GQM","KTU","GZK","PNQ","RCP","TAJ"],"n":9,"own":"PNQ","ep":"240410","rx":true,"rp":[],"sh":[[14,6],[13,6],[5,6],[12,5],[17,4],[18,4],[11,4],[19,4],[10,4],[9,4],[6,4],[4,4]],"all":{"PNQ":6,"KTU":2,"GZK":15,"GQM":5,"RCP":1,"LQP":13,"ANH":12,"FQF":14,"TAJ":7}},{"k":16,"d":"240412","w":"FRI","t":"17:13","s":"PINSA 04","via":null,"kind":"LONG","g":["BFO","BCL","UKI","GZK","BKY","GNZ"],"n":6,"own":"BKY","ep":"240410","rx":true,"rp":[],"sh":[[8,3],[7,3],[17,2],[18,2],[19,2],[20,2],[15,1],[14,1],[13,1],[12,1],[21,1],[11,1]],"all":{"BFO":6,"BKY":3,"UKI":2,"GNZ":3,"BCL":1,"GZK":15}},{"k":17,"d":"240412","w":"FRI","t":"17:33","s":"PINSA 08","via":null,"kind":"LONG","g":["BFO","LQP","FQF","GZK","PNQ","BDZ"],"n":6,"own":"PNQ","ep":"240410","rx":true,"rp":[],"sh":[[5,5],[18,4],[15,4],[19,4],[20,4],[14,3],[21,3],[13,3],[12,3],[11,3],[10,3],[9,3]],"all":{"PNQ":6,"BFO":6,"BDZ":2,"LQP":13,"GZK":15,"FQF":14}},{"k":18,"d":"240412","w":"FRI","t":"17:37","s":"PINSA 11","via":null,"kind":"LONG","g":["BFO","LQP","FQF","GZK","YQA","TAJ"],"n":6,"own":"YQA","ep":"240410","rx":true,"rp":[],"sh":[[19,5],[14,5],[17,4],[20,4],[15,4],[13,4],[12,4],[11,4],[10,3],[9,3],[5,3],[16,2]],"all":{"BFO":6,"GZK":15,"YQA":3,"LQP":13,"FQF":14,"TAJ":7}},{"k":19,"d":"240412","w":"FRI","t":"17:40","s":"PINSA 13","via":null,"kind":"LONG","g":["BFO","LQP","FQF","GZK","MUI","MLR","TAJ"],"n":7,"own":"MUI","ep":"240410","rx":true,"rp":[],"sh":[[18,5],[13,5],[12,5],[20,4],[17,4],[15,4],[14,4],[11,3],[10,3],[9,3],[5,3],[21,2]],"all":{"MLR":1,"BFO":6,"MUI":3,"LQP":13,"GZK":15,"FQF":14,"TAJ":7}},{"k":20,"d":"240412","w":"FRI","t":"18:25","s":"KANTO 15","via":null,"kind":"LONG","g":["BFO","LQP","FQF","GZK","URV","YOC"],"n":6,"own":"URV","ep":"240410","rx":true,"rp":[],"sh":[[19,4],[18,4],[17,4],[10,4],[9,4],[15,3],[14,3],[13,3],[12,3],[11,3],[5,3],[21,2]],"all":{"BFO":6,"GZK":15,"YOC":3,"LQP":13,"URV":1,"FQF":14}},{"k":21,"d":"240412","w":"FRI","t":"18:48","s":"PINSA 12","via":null,"kind":"LONG","g":["BFO","CRN","FQF","PDL","MLP","BHU","PDL","PNQ","PDL","DNN"],"n":10,"own":null,"ep":"240410","rx":true,"rp":[3,6,8],"sh":[[6,5],[17,3],[20,2],[19,2],[18,2],[15,2],[5,2],[4,2],[16,1],[14,1],[13,1],[12,1]],"all":{"PDL":2,"PNQ":6,"BFO":6,"DNN":2,"BHU":2,"FQF":14,"CRN":1,"MLP":2}},{"k":22,"d":"240418","w":"THU","t":"04:07","s":"CULINARY","via":null,"kind":"LONG","g":["PIL","UQY","BIK","WPD","XKD","TAJ"],"n":6,"own":null,"ep":"240410","rx":true,"rp":[],"sh":[[19,1],[18,1],[15,1],[14,1],[13,1],[12,1]],"all":{"XKD":1,"UQY":1,"PIL":1,"BIK":1,"WPD":1,"TAJ":7}},{"k":23,"d":"241024","w":"THU","t":"15:44","s":"[JAKE11?]","via":null,"kind":"LONG","g":["JCV","KJW","KYS","BKM","CCI","OAK","IT_","KRP","WEW","KFT","WEW","NAU"],"n":12,"own":null,"ep":"241024","rx":false,"rp":[8,10],"sh":[[25,8],[24,5],[27,3],[28,3],[26,2],[34,1],[37,1],[38,1]],"all":{"CCI":2,"KRP":3,"KYS":2,"WEW":2,"BKM":3,"OAK":2,"KJW":2,"NAU":7,"KFT":5,"JCV":6}},{"k":24,"d":"241024","w":"THU","t":"15:58","s":"KINO362","via":null,"kind":"LONG","g":["WBU","MOA","JLZ","JCV","BKM","JID","UTJ","FFT","SDE","EQW","LJY","KFT","KRP","NAU","LJY"],"n":15,"own":null,"ep":"241024","rx":true,"rp":[10,14],"sh":[[25,5],[23,5],[27,5],[28,4],[26,3],[34,1],[37,1],[38,1]],"all":{"WBU":5,"MOA":3,"JLZ":1,"JID":1,"SDE":1,"KRP":3,"BKM":3,"FFT":1,"EQW":1,"LJY":1,"UTJ":1,"NAU":7,"KFT":5,"JCV":6}},{"k":25,"d":"241024","w":"THU","t":"16:36","s":"ADOG363","via":null,"kind":"LONG","g":["WBU","MOA","LJX","JCV","KJW","KYS","BKM","CCI","OAK","LKZ","KRP","LPR","WEW","WLF"],"n":14,"own":null,"ep":"241024","rx":true,"rp":[],"sh":[[23,8],[24,5],[27,3],[26,2],[28,2]],"all":{"WBU":5,"MOA":3,"CCI":2,"KRP":3,"WEW":2,"KYS":2,"BKM":3,"LPR":1,"OAK":2,"LKZ":1,"LJX":1,"KJW":2,"WLF":1,"JCV":6}},{"k":26,"d":"241024","w":"THU","t":"22:45","s":"FLUR170","via":null,"kind":"LONG","g":["WBU","VVE","PGZ","JCV","MWM","MTJ","UVW","KJF","YFX","KFT","KUY","KFT","VDS","KUY","FYX"],"n":15,"own":null,"ep":"241024","rx":true,"rp":[9,10,11,13],"sh":[[28,6],[27,5],[24,3],[25,2],[23,2]],"all":{"WBU":5,"KJF":1,"YFX":1,"VDS":2,"MWM":1,"UVW":1,"VVE":2,"KUY":2,"FYX":1,"MTJ":1,"PGZ":3,"KFT":5,"JCV":6}},{"k":27,"d":"241024","w":"THU","t":"23:35","s":"FLUR104","via":null,"kind":"LONG","g":["WBU","MOA","PGZ","JCV","SHG","KFT","VDS","NAU","KXV","NRN"],"n":10,"own":null,"ep":"241024","rx":true,"rp":[],"sh":[[28,8],[26,5],[24,5],[25,3],[23,3],[34,1],[37,1],[38,1]],"all":{"WBU":5,"SHG":2,"MOA":3,"KXV":2,"VDS":2,"NRN":2,"NAU":7,"PGZ":3,"KFT":5,"JCV":6}},{"k":28,"d":"241024","w":"THU","t":"23:45","s":"FLUR170","via":null,"kind":"LONG","g":["WBU","VVE","PGZ","JCV","SHG","KFT","KUY","NAU","KXV","NRN"],"n":10,"own":null,"ep":"241024","rx":true,"rp":[],"sh":[[27,8],[26,6],[24,4],[23,3],[25,2],[34,1],[37,1],[38,1]],"all":{"WBU":5,"SHG":2,"KXV":2,"VVE":2,"KUY":2,"NRN":2,"NAU":7,"PGZ":3,"KFT":5,"JCV":6}},{"k":29,"d":"241119","w":"TUE","t":"18:47","s":"DOOM12","via":null,"kind":"NEREP","g":["PIC","CWX","KLM","TDN","CLN","WOK"],"n":6,"own":null,"ep":"241119","rx":false,"rp":[],"sh":[[32,5],[30,4],[31,4],[35,4],[33,3],[36,3],[37,3],[34,2],[38,2],[39,2]],"all":{"CWX":4,"CLN":5,"KLM":1,"TDN":8,"WOK":11,"PIC":9}},{"k":30,"d":"241119","w":"TUE","t":"18:53","s":"DOOM12","via":null,"kind":"NEREP","g":["PIC","JJT","TJW","FWP","NIB","TDN","CLN","WOK"],"n":8,"own":null,"ep":"241119","rx":true,"rp":[],"sh":[[31,7],[36,6],[33,5],[29,4],[32,4],[38,4],[35,3],[34,2],[37,2],[39,2]],"all":{"NIB":3,"CLN":5,"TJW":1,"JJT":5,"TDN":8,"WOK":11,"PIC":9,"FWP":5}},{"k":31,"d":"241119","w":"TUE","t":"20:16","s":"MAINSAIL","via":null,"kind":"NEREP","g":["PIC","JJT","TUW","FWP","NIB","TDN","CLN","WOK"],"n":8,"own":null,"ep":"241119","rx":true,"rp":[],"sh":[[30,7],[36,6],[33,5],[32,4],[29,4],[38,4],[35,3],[34,2],[37,2],[39,2]],"all":{"TUW":1,"NIB":3,"CLN":5,"JJT":5,"TDN":8,"WOK":11,"PIC":9,"FWP":5}},{"k":32,"d":"241120","w":"WED","t":"18:24","s":"DOOM72","via":null,"kind":"NEREP","g":["PIC","OAQ","AHZ","CWX","XTM","HFZ","HKZ","TDN","CLN","WOK"],"n":10,"own":null,"ep":"241119","rx":true,"rp":[],"sh":[[35,7],[33,5],[29,5],[36,5],[31,4],[30,4],[34,4],[37,4],[39,4],[38,3]],"all":{"CWX":4,"HFZ":2,"CLN":5,"OAQ":6,"XTM":1,"TDN":8,"WOK":11,"AHZ":8,"PIC":9,"HKZ":1}},{"k":33,"d":"241120","w":"WED","t":"19:04","s":"DOOM72","via":null,"kind":"NEREP","g":["PIC","OAQ","AHZ","JJT","TXK","FWP","JXL","CLN","WOK"],"n":9,"own":null,"ep":"241119","rx":true,"rp":[],"sh":[[36,6],[38,6],[32,5],[31,5],[30,5],[35,4],[34,3],[29,3],[37,3],[39,3]],"all":{"JXL":2,"CLN":5,"OAQ":6,"JJT":5,"WOK":11,"AHZ":8,"PIC":9,"FWP":5,"TXK":1}},{"k":34,"d":"241120","w":"WED","t":"19:54","s":"DOOM FLIGHT","via":null,"kind":"NEREP","g":["OYV","OAQ","AHZ","TDN","C_N","NAU","WOK"],"n":7,"own":null,"ep":"241119","rx":true,"rp":[],"sh":[[39,5],[35,4],[32,4],[36,4],[33,3],[37,3],[38,3],[31,2],[30,2],[29,2],[28,1],[27,1]],"all":{"OAQ":6,"OYV":2,"TDN":8,"WOK":11,"AHZ":8,"NAU":7}},{"k":35,"d":"241121","w":"THU","t":"18:17","s":"DOOM11","via":null,"kind":"NEREP","g":["PIC","OAQ","AHZ","CWX","WED","HFZ","KVZ","TDN","NDI","WOK"],"n":10,"own":null,"ep":"241119","rx":true,"rp":[],"sh":[[36,7],[32,7],[37,5],[39,5],[34,4],[33,4],[38,4],[29,4],[31,3],[30,3]],"all":{"CWX":4,"NDI":3,"WED":4,"HFZ":2,"OAQ":6,"TDN":8,"WOK":11,"AHZ":8,"PIC":9,"KVZ":1}},{"k":36,"d":"241121","w":"THU","t":"18:30","s":"DOOM11","via":null,"kind":"NEREP","g":["PIC","OAQ","AHZ","JJT","WED","FWP","NIB","TDN","NDI","WOK"],"n":10,"own":null,"ep":"241119","rx":true,"rp":[],"sh":[[35,7],[38,6],[33,6],[31,6],[30,6],[39,5],[32,5],[37,4],[34,4],[29,3]],"all":{"NDI":3,"NIB":3,"WED":4,"OAQ":6,"JJT":5,"TDN":8,"WOK":11,"AHZ":8,"PIC":9,"FWP":5}},{"k":37,"d":"241121","w":"THU","t":"18:37","s":"DOOM12","via":null,"kind":"NEREP","g":["PIC","AOO","AHZ","CWX","MFT","WED","GIC","PCO","MCF","VPU","NAU","MFT","KPP","MFT","RFL","TIU","TGY","BBR","UPO","KZM","WOK"],"n":21,"own":null,"ep":"241119","rx":true,"rp":[4,11,13],"sh":[[38,15],[35,5],[36,4],[32,4],[34,3],[33,3],[29,3],[39,2],[31,2],[30,2],[28,1],[27,1]],"all":{"PCO":1,"CWX":4,"KZM":2,"RFL":2,"KPP":2,"TGY":2,"AHZ":8,"PIC":9,"UPO":2,"VPU":2,"WED":4,"BBR":2,"MFT":2,"MCF":1,"AOO":2,"WOK":11,"GIC":1,"TIU":2,"NAU":7}},{"k":38,"d":"241121","w":"THU","t":"18:45","s":"DOOM12","via":null,"kind":"NEREP","g":["PIC","AOO","AHZ","JJT","MFT","WED","FWP","JXL","MFT","VPU","NAU","MFT","KPP","MFT","RFL","TIU","TGY","BBR","UPO","KZM","WOK"],"n":21,"own":null,"ep":"241119","rx":true,"rp":[4,8,11,13],"sh":[[37,15],[36,6],[33,6],[35,4],[31,4],[30,4],[34,3],[32,3],[39,2],[29,2],[28,1],[27,1]],"all":{"WED":4,"AOO":2,"JXL":2,"KPP":2,"BBR":2,"JJT":5,"KZM":2,"WOK":11,"RFL":2,"AHZ":8,"PIC":9,"TGY":2,"TIU":2,"UPO":2,"NAU":7,"FWP":5,"MFT":2,"VPU":2}},{"k":39,"d":"241121","w":"THU","t":"19:21","s":"DOOM11","via":null,"kind":"NEREP","g":["OYV","OAQ","AHZ","TDN","NDI","WOK"],"n":6,"own":null,"ep":"241119","rx":true,"rp":[],"sh":[[36,5],[35,5],[34,5],[32,4],[33,3],[38,2],[37,2],[31,2],[30,2],[29,2]],"all":{"NDI":3,"OAQ":6,"OYV":2,"TDN":8,"WOK":11,"AHZ":8}},{"k":40,"d":"250202","w":"SUN","t":"18:12","s":"DANDELION","via":null,"kind":"ROUTINE","g":["RCU","FNE","ABK"],"n":3,"own":null,"ep":"daily","rx":false,"rp":[],"sh":[[46,2],[52,2],[41,1],[42,1],[43,1],[44,1],[48,1],[53,1],[54,1]],"all":{"RCU":3,"FNE":1,"ABK":10}},{"k":41,"d":"250203","w":"MON","t":"20:47","s":"TOM THUMB","via":null,"kind":"ROUTINE","g":["NIF","KOP","ABK"],"n":3,"own":null,"ep":"daily","rx":true,"rp":[],"sh":[[52,2],[40,1],[42,1],[43,1],[44,1],[46,1],[48,1],[53,1],[54,1]],"all":{"NIF":1,"ABK":10,"KOP":2}},{"k":42,"d":"250204","w":"TUE","t":"18:14","s":"BEAR ANT","via":null,"kind":"ROUTINE","g":["IKX","YMA","ABK"],"n":3,"own":null,"ep":"daily","rx":true,"rp":[],"sh":[[41,1],[43,1],[40,1],[44,1],[45,1],[46,1],[48,1],[50,1],[52,1],[53,1],[54,1]],"all":{"YMA":1,"IKX":3,"ABK":10}},{"k":43,"d":"250205","w":"WED","t":"19:03","s":"AROMATIC","via":null,"kind":"ROUTINE","g":["IVO","OTL","ABK"],"n":3,"own":null,"ep":"daily","rx":true,"rp":[],"sh":[[53,2],[54,2],[42,1],[44,1],[41,1],[40,1],[46,1],[48,1],[51,1],[52,1]],"all":{"OTL":2,"IVO":3,"ABK":10}},{"k":44,"d":"250206","w":"THU","t":"15:00","s":"BAREBACK","via":null,"kind":"ROUTINE","g":["WMO","GOA","ABK"],"n":3,"own":null,"ep":"daily","rx":true,"rp":[],"sh":[[43,1],[42,1],[46,1],[41,1],[40,1],[48,1],[49,1],[52,1],[53,1],[54,1]],"all":{"WMO":2,"ABK":10,"GOA":1}},{"k":45,"d":"250206","w":"THU","t":"18:21","s":"MAIL CALL","via":null,"kind":"ROUTINE","g":["IKX","AII","KRU"],"n":3,"own":null,"ep":"daily","rx":true,"rp":[],"sh":[[47,1],[42,1],[50,1]],"all":{"AII":1,"IKX":3,"KRU":2}},{"k":46,"d":"250207","w":"FRI","t":"15:37","s":"RAINFALL","via":null,"kind":"ROUTINE","g":["RCU","KYI","ABK"],"n":3,"own":null,"ep":"daily","rx":true,"rp":[],"sh":[[40,2],[52,2],[44,1],[48,1],[43,1],[42,1],[41,1],[53,1],[54,1]],"all":{"KYI":1,"RCU":3,"ABK":10}},{"k":47,"d":"250207","w":"FRI","t":"15:58","s":"STONE AGE","via":null,"kind":"ROUTINE","g":["VFZ","NHW","KRU"],"n":3,"own":null,"ep":"daily","rx":true,"rp":[],"sh":[[45,1]],"all":{"VFZ":1,"KRU":2,"NHW":1}},{"k":48,"d":"250210","w":"MON","t":"15:18","s":"BIRD TRAP","via":null,"kind":"ROUTINE","g":["SQH","EQV","ABK"],"n":3,"own":null,"ep":"daily","rx":true,"rp":[],"sh":[[46,1],[44,1],[52,1],[43,1],[53,1],[42,1],[54,1],[41,1],[40,1]],"all":{"EQV":1,"SQH":1,"ABK":10}},{"k":49,"d":"250213","w":"THU","t":"14:26","s":"INDUCTOR","via":null,"kind":"ROUTINE","g":["WMO","UXI","TKC"],"n":3,"own":null,"ep":"daily","rx":true,"rp":[],"sh":[[44,1]],"all":{"WMO":2,"UXI":1,"TKC":1}},{"k":50,"d":"250214","w":"FRI","t":"19:34","s":"BEDAZZLE","via":null,"kind":"ROUTINE","g":["IKX","UOQ","LNQ"],"n":3,"own":null,"ep":"daily","rx":true,"rp":[],"sh":[[45,1],[42,1]],"all":{"IKX":3,"UOQ":1,"LNQ":1}},{"k":51,"d":"250223","w":"SUN","t":"00:12","s":"TREE BEAM","via":null,"kind":"ROUTINE","g":["IVO","FXW","ENA"],"n":3,"own":null,"ep":"daily","rx":true,"rp":[],"sh":[[53,1],[43,1]],"all":{"IVO":3,"ENA":1,"FXW":1}},{"k":52,"d":"250223","w":"SUN","t":"16:26","s":"DETERGENT","via":null,"kind":"ROUTINE","g":["RCU","KOP","ABK"],"n":3,"own":null,"ep":"daily","rx":true,"rp":[],"sh":[[46,2],[41,2],[40,2],[53,1],[54,1],[48,1],[44,1],[43,1],[42,1]],"all":{"RCU":3,"KOP":2,"ABK":10}},{"k":53,"d":"250322","w":"SAT","t":"19:21","s":"SQUAD CAR","via":null,"kind":"ROUTINE","g":["IVO","LLJ","ABK"],"n":3,"own":null,"ep":"daily","rx":true,"rp":[],"sh":[[43,2],[52,1],[54,1],[51,1],[48,1],[46,1],[44,1],[42,1],[41,1],[40,1]],"all":{"ABK":10,"IVO":3,"LLJ":1}},{"k":54,"d":"250323","w":"SUN","t":"08:03","s":"AMBROSIA","via":null,"kind":"ROUTINE","g":["NTO","OTL","ABK"],"n":3,"own":null,"ep":"daily","rx":true,"rp":[],"sh":[[43,2],[53,1],[52,1],[48,1],[46,1],[44,1],[42,1],[41,1],[40,1]],"all":{"NTO":1,"ABK":10,"OTL":2}},{"k":55,"d":"250403","w":"THU","t":"02:20","s":"LONE ACE","via":null,"kind":"ROUTINE","g":["KNP","GKM","MCG"],"n":3,"own":null,"ep":"daily","rx":false,"rp":[],"sh":[[66,2],[94,2],[63,1],[71,1],[73,1],[82,1],[88,1],[93,1],[98,1]],"all":{"MCG":7,"KNP":6,"GKM":1}},{"k":56,"d":"250403","w":"THU","t":"19:26","s":"PANHURST","via":null,"kind":"ROUTINE","g":["KZH","JOJ","YRQ"],"n":3,"own":null,"ep":"daily","rx":false,"rp":[],"sh":[[84,2],[59,1],[60,1],[65,1],[67,1],[68,1],[70,1],[71,1],[72,1],[75,1],[76,1],[77,1]],"all":{"YRQ":16,"KZH":3,"JOJ":1}},{"k":57,"d":"250404","w":"FRI","t":"00:18","s":"DOXOLOGY","via":null,"kind":"ROUTINE","g":["DWZ","BWH","CJD"],"n":3,"own":null,"ep":"daily","rx":false,"rp":[],"sh":[[58,1],[62,1],[64,1],[69,1],[80,1],[85,1],[86,1],[92,1],[99,1]],"all":{"CJD":9,"BWH":1,"DWZ":2}},{"k":58,"d":"250405","w":"SAT","t":"00:03","s":"DICE GAME","via":null,"kind":"ROUTINE","g":["RUI","GDC","CJD"],"n":3,"own":null,"ep":"daily","rx":true,"rp":[],"sh":[[57,1],[62,1],[64,1],[69,1],[80,1],[86,1],[92,1],[99,1]],"all":{"CJD":9,"RUI":1,"GDC":1}},{"k":59,"d":"250405","w":"SAT","t":"18:39","s":"PATHOLOGY","via":null,"kind":"ROUTINE","g":["CLQ","DYZ","YRQ"],"n":3,"own":null,"ep":"daily","rx":true,"rp":[],"sh":[[60,2],[84,2],[56,1],[65,1],[67,1],[68,1],[70,1],[71,1],[72,1],[75,1],[76,1],[77,1]],"all":{"YRQ":16,"CLQ":6,"DYZ":1}},{"k":60,"d":"250405","w":"SAT","t":"19:31","s":"SHAMRACK","via":null,"kind":"ROUTINE","g":["CLQ","DHL","YRQ"],"n":3,"own":null,"ep":"daily","rx":true,"rp":[],"sh":[[59,2],[84,2],[56,1],[65,1],[67,1],[68,1],[70,1],[71,1],[72,1],[75,1],[76,1],[77,1]],"all":{"YRQ":16,"CLQ":6,"DHL":1}},{"k":61,"d":"250405","w":"SAT","t":"22:16","s":"FACE CARD","via":null,"kind":"ROUTINE","g":["LUN","TSW","ELN"],"n":3,"own":null,"ep":"daily","rx":false,"rp":[],"sh":[[62,1],[72,1],[95,1],[97,1]],"all":{"TSW":1,"ELN":1,"LUN":5}},{"k":62,"d":"250405","w":"SAT","t":"23:30","s":"XYLOPHONE","via":null,"kind":"ROUTINE","g":["LUN","LGO","CJD"],"n":3,"own":null,"ep":"daily","rx":true,"rp":[],"sh":[[86,2],[61,1],[64,1],[58,1],[57,1],[67,1],[69,1],[72,1],[80,1],[85,1],[92,1],[95,1]],"all":{"CJD":9,"LGO":4,"LUN":5}},{"k":63,"d":"250406","w":"SUN","t":"16:56","s":"AMBROSIA","via":null,"kind":"ROUTINE","g":["JOK","PMC","MCG"],"n":3,"own":null,"ep":"daily","rx":true,"rp":[],"sh":[[88,2],[98,2],[66,1],[68,1],[69,1],[55,1],[75,1],[82,1],[83,1],[94,1],[99,1]],"all":{"MCG":7,"JOK":4,"PMC":5}},{"k":64,"d":"250406","w":"SUN","t":"23:30","s":"AUXILIARY","via":null,"kind":"ROUTINE","g":["ODI","AAW","CJD"],"n":3,"own":null,"ep":"daily","rx":true,"rp":[],"sh":[[62,1],[69,1],[58,1],[57,1],[73,1],[80,1],[86,1],[92,1],[99,1]],"all":{"AAW":1,"ODI":2,"CJD":9}},{"k":65,"d":"250407","w":"MON","t":"15:59","s":"QUOTABLE","via":null,"kind":"ROUTINE","g":["YSO","CNF","YRQ"],"n":3,"own":null,"ep":"daily","rx":true,"rp":[],"sh":[[67,1],[68,1],[70,1],[60,1],[71,1],[59,1],[72,1],[56,1],[75,1],[76,1],[77,1],[78,1]],"all":{"YRQ":16,"YSO":2,"CNF":1}},{"k":66,"d":"250407","w":"MON","t":"17:59","s":"BIRDS EYE","via":null,"kind":"ROUTINE","g":["WIX","KNP","MCG"],"n":3,"own":null,"ep":"daily","rx":true,"rp":[],"sh":[[94,3],[71,2],[55,2],[63,1],[73,1],[75,1],[77,1],[82,1],[86,1],[88,1],[92,1],[93,1]],"all":{"MCG":7,"WIX":7,"KNP":6}},{"k":67,"d":"250407","w":"MON","t":"22:36","s":"BEFRIEND","via":null,"kind":"ROUTINE","g":["YEK","LGO","YRQ"],"n":3,"own":null,"ep":"daily","rx":true,"rp":[],"sh":[[85,2],[68,1],[65,1],[70,1],[71,1],[72,1],[62,1],[60,1],[75,1],[59,1],[76,1],[77,1]],"all":{"YRQ":16,"LGO":4,"YEK":2}},{"k":68,"d":"250408","w":"TUE","t":"19:55","s":"BELT FED","via":null,"kind":"ROUTINE","g":["PMC","PFR","YRQ"],"n":3,"own":null,"ep":"daily","rx":true,"rp":[],"sh":[[75,2],[67,1],[70,1],[65,1],[71,1],[72,1],[63,1],[76,1],[60,1],[77,1],[59,1],[78,1]],"all":{"YRQ":16,"PMC":5,"PFR":1}},{"k":69,"d":"250408","w":"TUE","t":"21:31","s":"LONESOME","via":null,"kind":"ROUTINE","g":["RZT","JOK","CJD"],"n":3,"own":null,"ep":"daily","rx":true,"rp":[],"sh":[[64,1],[63,1],[62,1],[80,1],[58,1],[57,1],[83,1],[86,1],[88,1],[92,1],[99,1]],"all":{"JOK":4,"RZT":1,"CJD":9}},{"k":70,"d":"250409","w":"WED","t":"16:27","s":"HACKBERRY","via":null,"kind":"ROUTINE","g":["TBF","IJO","YRQ"],"n":3,"own":null,"ep":"daily","rx":true,"rp":[],"sh":[[82,2],[71,1],[68,1],[72,1],[67,1],[65,1],[75,1],[76,1],[77,1],[78,1],[79,1],[60,1]],"all":{"YRQ":16,"TBF":2,"IJO":3}},{"k":71,"d":"250409","w":"WED","t":"17:26","s":"ADVISABLE","via":null,"kind":"ROUTINE","g":["WIX","KNP","YRQ"],"n":3,"own":null,"ep":"daily","rx":true,"rp":[],"sh":[[75,2],[66,2],[77,2],[94,2],[70,1],[72,1],[73,1],[68,1],[67,1],[76,1],[65,1],[78,1]],"all":{"YRQ":16,"WIX":7,"KNP":6}},{"k":72,"d":"250409","w":"WED","t":"21:05","s":"BARN ROOF","via":null,"kind":"ROUTINE","g":["LUN","SDV","YRQ"],"n":3,"own":null,"ep":"daily","rx":true,"rp":[],"sh":[[71,1],[70,1],[75,1],[68,1],[76,1],[67,1],[77,1],[78,1],[65,1],[79,1],[62,1],[61,1]],"all":{"YRQ":16,"SDV":1,"LUN":5}},{"k":73,"d":"250409","w":"WED","t":"23:25","s":"BARN ROOF","via":null,"kind":"ROUTINE","g":["ODI","KNP","KKR"],"n":3,"own":null,"ep":"daily","rx":true,"rp":[],"sh":[[71,1],[66,1],[81,1],[64,1],[83,1],[89,1],[55,1],[93,1],[94,1]],"all":{"KKR":4,"ODI":2,"KNP":6}},{"k":74,"d":"250411","w":"FRI","t":"22:22","s":"MOLASSES","via":null,"kind":"ROUTINE","g":["HF","VOX","CHK"],"n":3,"own":null,"ep":"daily","rx":false,"rp":[],"sh":[],"all":{"VOX":1,"CHK":1}},{"k":75,"d":"250413","w":"SUN","t":"18:09","s":"REBELLION","via":null,"kind":"ROUTINE","g":["WIX","PMC","YRQ"],"n":3,"own":null,"ep":"daily","rx":true,"rp":[],"sh":[[77,2],[71,2],[68,2],[76,1],[72,1],[78,1],[79,1],[70,1],[67,1],[84,1],[66,1],[65,1]],"all":{"YRQ":16,"WIX":7,"PMC":5}},{"k":76,"d":"250414","w":"MON","t":"15:29","s":"PARASITE","via":null,"kind":"ROUTINE","g":["NGA","LSG","YRQ"],"n":3,"own":null,"ep":"daily","rx":true,"rp":[],"sh":[[79,2],[75,1],[77,1],[78,1],[72,1],[71,1],[70,1],[68,1],[84,1],[67,1],[85,1],[65,1]],"all":{"YRQ":16,"LSG":1,"NGA":2}},{"k":77,"d":"250414","w":"MON","t":"18:33","s":"SYLLABUS","via":null,"kind":"ROUTINE","g":["WIX","VQY","YRQ"],"n":3,"own":null,"ep":"daily","rx":true,"rp":[],"sh":[[75,2],[71,2],[76,1],[78,1],[79,1],[72,1],[70,1],[84,1],[85,1],[68,1],[86,1],[67,1]],"all":{"VQY":1,"YRQ":16,"WIX":7}},{"k":78,"d":"250416","w":"WED","t":"02:02","s":"PARCHEESI","via":null,"kind":"ROUTINE","g":["LSV","KIX","YRQ"],"n":3,"own":null,"ep":"daily","rx":true,"rp":[],"sh":[[77,1],[79,1],[76,1],[75,1],[72,1],[84,1],[71,1],[85,1],[70,1],[68,1],[67,1],[65,1]],"all":{"YRQ":16,"LSV":1,"KIX":1}},{"k":79,"d":"250416","w":"WED","t":"13:25","s":"IRON LUNG","via":null,"kind":"ROUTINE","g":["NGA","CGU","YRQ"],"n":3,"own":null,"ep":"daily","rx":true,"rp":[],"sh":[[76,2],[78,1],[77,1],[75,1],[84,1],[85,1],[72,1],[71,1],[70,1],[68,1],[67,1],[65,1]],"all":{"YRQ":16,"CGU":1,"NGA":2}},{"k":80,"d":"250421","w":"MON","t":"22:56","s":"FORETELL","via":null,"kind":"ROUTINE","g":["YEK","AZN","CJD"],"n":3,"own":null,"ep":"daily","rx":true,"rp":[],"sh":[[86,1],[69,1],[92,1],[67,1],[64,1],[62,1],[99,1],[58,1],[57,1]],"all":{"CJD":9,"AZN":1,"YEK":2}},{"k":81,"d":"250422","w":"TUE","t":"18:34","s":"BAR RAIL","via":null,"kind":"ROUTINE","g":["CLQ","YSO","KKR"],"n":3,"own":null,"ep":"daily","rx":true,"rp":[],"sh":[[89,2],[83,1],[84,1],[73,1],[93,1],[65,1],[60,1],[59,1]],"all":{"KKR":4,"YSO":2,"CLQ":6}},{"k":82,"d":"250423","w":"WED","t":"16:26","s":"STAR WISH","via":null,"kind":"ROUTINE","g":["TBF","IJO","MCG"],"n":3,"own":null,"ep":"daily","rx":true,"rp":[],"sh":[[70,2],[88,1],[92,1],[94,1],[66,1],[98,1],[63,1],[55,1]],"all":{"MCG":7,"TBF":2,"IJO":3}},{"k":83,"d":"250423","w":"WED","t":"16:58","s":"COMPETENT","via":null,"kind":"ROUTINE","g":["JOK","DIU","KKR"],"n":3,"own":null,"ep":"daily","rx":true,"rp":[],"sh":[[81,1],[88,1],[89,1],[73,1],[69,1],[63,1]],"all":{"KKR":4,"JOK":4,"DIU":1}},{"k":84,"d":"250423","w":"WED","t":"18:44","s":"VAGABOND","via":null,"kind":"ROUTINE","g":["CLQ","KZH","YRQ"],"n":3,"own":null,"ep":"daily","rx":true,"rp":[],"sh":[[60,2],[59,2],[56,2],[85,1],[81,1],[87,1],[79,1],[89,1],[78,1],[77,1],[76,1],[75,1]],"all":{"YRQ":16,"CLQ":6,"KZH":3}},{"k":85,"d":"250423","w":"WED","t":"22:48","s":"DEAD BALL","via":null,"kind":"ROUTINE","g":["DWZ","LGO","YRQ"],"n":3,"own":null,"ep":"daily","rx":true,"rp":[],"sh":[[67,2],[84,1],[86,1],[79,1],[78,1],[77,1],[76,1],[75,1],[72,1],[71,1],[70,1],[68,1]],"all":{"YRQ":16,"LGO":4,"DWZ":2}},{"k":86,"d":"250424","w":"THU","t":"18:06","s":"ABORTIVE","via":null,"kind":"ROUTINE","g":["WIX","LGO","CJD"],"n":3,"own":null,"ep":"daily","rx":true,"rp":[],"sh":[[92,2],[62,2],[85,1],[80,1],[94,1],[77,1],[75,1],[99,1],[71,1],[69,1],[67,1],[66,1]],"all":{"WIX":7,"CJD":9,"LGO":4}},{"k":87,"d":"250425","w":"FRI","t":"18:29","s":"LIVE WIRE","via":null,"kind":"ROUTINE","g":["KZH","WSX","BAW"],"n":3,"own":null,"ep":"daily","rx":true,"rp":[],"sh":[[84,1],[56,1]],"all":{"BAW":1,"KZH":3,"WSX":1}},{"k":88,"d":"250426","w":"SAT","t":"16:48","s":"MOONDUST","via":null,"kind":"ROUTINE","g":["JOK","YZA","MCG"],"n":3,"own":null,"ep":"daily","rx":true,"rp":[],"sh":[[63,2],[83,1],[82,1],[94,1],[98,1],[69,1],[66,1],[55,1]],"all":{"MCG":7,"JOK":4,"YZA":1}},{"k":89,"d":"250427","w":"SUN","t":"14:33","s":"?","via":null,"kind":"ROUTINE","g":["DAZ","CLQ","KKR"],"n":3,"own":null,"ep":"daily","rx":true,"rp":[],"sh":[[81,2],[93,1],[84,1],[83,1],[73,1],[60,1],[59,1]],"all":{"KKR":4,"CLQ":6,"DAZ":1}},{"k":90,"d":"250427","w":"SUN","t":"19:23","s":"ENDOWMENT","via":null,"kind":"LONG","g":["HYG","NKL","VDY","ALX","NUZ","FAV","GWR","WVI","AXZ","IGS","NMY","PWG","RKJ","DTT"],"n":14,"own":null,"ep":"250427","rx":false,"rp":[],"sh":[[91,7],[142,2],[114,1],[118,1],[137,1],[139,1],[143,1],[144,1],[8,1]],"all":{"GWR":1,"HYG":2,"VDY":2,"NMY":1,"FAV":1,"RKJ":1,"AXZ":2,"NUZ":1,"ALX":8,"NKL":3,"DTT":3,"WVI":2,"PWG":1,"IGS":2}},{"k":91,"d":"250427","w":"SUN","t":"20:01","s":"LIBERATE","via":null,"kind":"LONG","g":["HYG","NKL","VDY","JCT","DET","WVI","AXZ","IGS","AKA","ALX","WDY","RED"],"n":12,"own":null,"ep":"250427","rx":true,"rp":[],"sh":[[90,7],[114,1],[118,1],[137,1],[139,1],[142,1],[143,1],[8,1]],"all":{"HYG":2,"VDY":2,"AKA":1,"RED":1,"JCT":1,"AXZ":2,"WDY":1,"NKL":3,"ALX":8,"WVI":2,"DET":1,"IGS":2}},{"k":92,"d":"250427","w":"SUN","t":"20:40","s":"LIBERATE","via":null,"kind":"ROUTINE","g":["WIX","IJO","CJD"],"n":3,"own":null,"ep":"daily","rx":true,"rp":[],"sh":[[86,2],[94,1],[99,1],[82,1],[80,1],[77,1],[75,1],[71,1],[70,1],[69,1],[66,1],[64,1]],"all":{"WIX":7,"CJD":9,"IJO":3}},{"k":93,"d":"250428","w":"MON","t":"18:40","s":"TITANIUM","via":null,"kind":"ROUTINE","g":["CLQ","KNP","BED"],"n":3,"own":null,"ep":"daily","rx":true,"rp":[],"sh":[[94,1],[89,1],[84,1],[81,1],[73,1],[71,1],[66,1],[60,1],[59,1],[55,1]],"all":{"KNP":6,"CLQ":6,"BED":1}},{"k":94,"d":"250429","w":"TUE","t":"00:35","s":"RINGBONE","via":null,"kind":"ROUTINE","g":["KNP","WIX","MCG"],"n":3,"own":null,"ep":"daily","rx":true,"rp":[],"sh":[[66,3],[71,2],[55,2],[93,1],[92,1],[98,1],[88,1],[86,1],[82,1],[77,1],[75,1],[73,1]],"all":{"MCG":7,"KNP":6,"WIX":7}},{"k":95,"d":"250429","w":"TUE","t":"11:54","s":"?","via":null,"kind":"ROUTINE","g":["XI_","LUN","KJD"],"n":3,"own":null,"ep":"daily","rx":true,"rp":[],"sh":[[97,1],[72,1],[62,1],[61,1]],"all":{"KJD":1,"LUN":5}},{"k":96,"d":"250429","w":"TUE","t":"20:10","s":"DELICATE","via":null,"kind":"LONG","g":["MZX","FLY","WDH","MUY","YYJ","ACQ","JPD","MUY","JXF","OES","JSV","JYQ","MUY","CCU","MUY","CCU","MUY","DSK","JRE","DSK","JLL","BCC","MPG","MUY","MUY"],"n":25,"own":null,"ep":"250427","rx":false,"rp":[3,7,12,13,14,15,16,17,19,23,24],"sh":[[97,9]],"all":{"JSV":1,"JRE":2,"MZX":2,"FLY":2,"BCC":2,"WDH":2,"ACQ":1,"JPD":1,"DSK":1,"JYQ":1,"OES":1,"JXF":2,"CCU":2,"MPG":1,"JLL":1,"YYJ":2,"MUY":2}},{"k":97,"d":"250429","w":"TUE","t":"20:32","s":"DELICATE","via":null,"kind":"LONG","g":["MZX","FLY","WDH","MUY","YYJ","LUN","PPE","MUY","JXF","FLY","JRE","BHF","MUY","CCU","MUY","CCU","MUY","UUB","JRE","JQF","JRE","BCC","PWZ","MUY","MUY"],"n":25,"own":null,"ep":"250427","rx":true,"rp":[1,3,7,9,10,12,13,14,15,16,18,20,23,24],"sh":[[96,9],[95,1],[72,1],[62,1],[61,1]],"all":{"JRE":2,"MZX":2,"FLY":2,"BCC":2,"LUN":5,"UUB":1,"PWZ":1,"WDH":2,"PPE":1,"JXF":2,"BHF":1,"CCU":2,"JQF":1,"YYJ":2,"MUY":2}},{"k":98,"d":"250430","w":"WED","t":"19:48","s":"BATH TIME","via":null,"kind":"ROUTINE","g":["PMC","JGB","MCG"],"n":3,"own":null,"ep":"daily","rx":true,"rp":[],"sh":[[63,2],[99,1],[94,1],[88,1],[82,1],[75,1],[68,1],[66,1],[55,1]],"all":{"MCG":7,"JGB":1,"PMC":5}},{"k":99,"d":"250430","w":"WED","t":"20:07","s":"KNOWLEDGE","via":null,"kind":"ROUTINE","g":["PMC","CVO","CJD"],"n":3,"own":null,"ep":"daily","rx":true,"rp":[],"sh":[[98,1],[92,1],[86,1],[80,1],[75,1],[69,1],[68,1],[64,1],[63,1],[62,1],[58,1],[57,1]],"all":{"CJD":9,"PMC":5,"CVO":1}},{"k":100,"d":"250618","w":"WED","t":"15:09","s":"TRUCKBED","via":null,"kind":"ROUTINE","g":["KBP","HTG","BOS"],"n":3,"own":null,"ep":"daily","rx":false,"rp":[],"sh":[[101,1],[102,1],[105,1]],"all":{"BOS":4,"HTG":1,"KBP":1}},{"k":101,"d":"250628","w":"SAT","t":"15:36","s":"OUTNUMBER","via":null,"kind":"ROUTINE","g":["AKT","JKH","BOS"],"n":3,"own":null,"ep":"daily","rx":true,"rp":[],"sh":[[100,1],[102,1],[104,1],[105,1]],"all":{"AKT":2,"BOS":4,"JKH":1}},{"k":102,"d":"250703","w":"THU","t":"10:32","s":"PLEASANT","via":null,"kind":"ROUTINE","g":["TNB","AQG","BOS"],"n":3,"own":null,"ep":"daily","rx":true,"rp":[],"sh":[[101,1],[100,1],[105,1]],"all":{"AQG":1,"TNB":1,"BOS":4}},{"k":103,"d":"250705","w":"SAT","t":"20:34","s":"FUSE BOX","via":null,"kind":"ROUTINE","g":["TCG","APO","HCC"],"n":3,"own":null,"ep":"daily","rx":false,"rp":[],"sh":[],"all":{"TCG":1,"HCC":1,"APO":1}},{"k":104,"d":"250718","w":"FRI","t":"02:35","s":"CHOPHOUSE","via":null,"kind":"ROUTINE","g":["TGC","AKT","GWM"],"n":3,"own":null,"ep":"daily","rx":true,"rp":[],"sh":[[106,1],[101,1],[107,1],[155,1]],"all":{"AKT":2,"TGC":3,"GWM":2}},{"k":105,"d":"250721","w":"MON","t":"16:50","s":"STEVEDORE","via":null,"kind":"ROUTINE","g":["HZN","GDS","BOS"],"n":3,"own":null,"ep":"daily","rx":true,"rp":[],"sh":[[102,1],[101,1],[100,1]],"all":{"GDS":1,"HZN":1,"BOS":4}},{"k":106,"d":"250723","w":"WED","t":"21:44","s":"OUTCLASS","via":null,"kind":"ROUTINE","g":["XCH","RLH","GWM"],"n":3,"own":null,"ep":"daily","rx":true,"rp":[],"sh":[[104,1]],"all":{"RLH":1,"GWM":2,"XCH":1}},{"k":107,"d":"250803","w":"SUN","t":"20:58","s":"BEDAZZLE","via":null,"kind":"ROUTINE","g":["TGC","VYL","VIR"],"n":3,"own":null,"ep":"daily","rx":true,"rp":[],"sh":[[104,1],[155,1]],"all":{"TGC":3,"VIR":1,"VYL":1}},{"k":108,"d":"250820","w":"WED","t":"21:40","s":"GOODRICH","via":null,"kind":"LONG","g":["RHI","IVH","EUP","SXE","UFW"],"n":5,"own":null,"ep":"250820","rx":false,"rp":[],"sh":[],"all":{"EUP":1,"UFW":1,"RHI":1,"IVH":1,"SXE":1}},{"k":109,"d":"251026","w":"SUN","t":"15:08","s":"ACKLE06","via":null,"kind":"LONG","g":["LNB","USE","SCG","ITJ","BZE","CQU","LDQ","HRB","KMD"],"n":9,"own":"HRB","ep":"251026","rx":false,"rp":[],"sh":[[124,9],[134,9],[115,8],[120,8],[123,8],[130,8],[131,8],[133,8],[146,8],[153,8],[110,7],[111,7]],"all":{"BZE":34,"KMD":17,"SCG":25,"ITJ":35,"HRB":3,"LNB":36,"CQU":35,"USE":30,"LDQ":36}},{"k":110,"d":"251026","w":"SUN","t":"15:12","s":"AMPER31","via":null,"kind":"LONG","g":["LNB","USE","SCG","ITJ","BZE","CQU","LDQ","GCT","TOW"],"n":9,"own":"TOW","ep":"251026","rx":true,"rp":[],"sh":[[148,9],[115,8],[147,8],[149,8],[151,8],[109,7],[111,7],[116,7],[120,7],[123,7],[124,7],[125,7]],"all":{"BZE":34,"TOW":2,"SCG":25,"ITJ":35,"LNB":36,"CQU":35,"USE":30,"GCT":9,"LDQ":36}},{"k":111,"d":"251026","w":"SUN","t":"15:15","s":"?","via":null,"kind":"LONG","g":["LNB","USE","SCG","ITJ","BZE","CQU","LDQ"],"n":7,"own":null,"ep":"251026","rx":true,"rp":[],"sh":[[110,7],[109,7],[115,7],[116,7],[120,7],[123,7],[124,7],[125,7],[130,7],[131,7],[133,7],[134,7]],"all":{"BZE":34,"SCG":25,"ITJ":35,"LNB":36,"CQU":35,"USE":30,"LDQ":36}},{"k":112,"d":"251026","w":"SUN","t":"15:16","s":"AMPER75","via":null,"kind":"LONG","g":["DVT","CQU","LDQ","RWX"],"n":4,"own":"RWX","ep":"251026","rx":true,"rp":[],"sh":[[138,4],[113,3],[111,2],[110,2],[109,2],[115,2],[116,2],[117,2],[119,2],[120,2],[122,2],[123,2]],"all":{"LDQ":36,"CQU":35,"RWX":2,"DVT":3}},{"k":113,"d":"251026","w":"SUN","t":"15:17","s":"AMPER33","via":null,"kind":"LONG","g":["DVT","ITJ","BZE","SHP","CQU","SHP","LDQ","SHP","GCI","SHP","DSP","SHP"],"n":12,"own":"DSP","ep":"251026","rx":true,"rp":[3,5,7,9,11],"sh":[[115,5],[119,5],[138,5],[151,5],[111,4],[110,4],[116,4],[109,4],[120,4],[123,4],[124,4],[125,4]],"all":{"BZE":34,"LDQ":36,"GCI":2,"DSP":2,"ITJ":35,"CQU":35,"SHP":2,"DVT":3}},{"k":114,"d":"251026","w":"SUN","t":"15:20","s":"FIRM11","via":null,"kind":"LONG","g":["LNB","ITJ","BZE","CQU","ALX","KAB"],"n":6,"own":"KAB","ep":"251026","rx":true,"rp":[],"sh":[[118,5],[137,5],[139,5],[115,4],[116,4],[111,4],[110,4],[109,4],[119,4],[120,4],[123,4],[124,4]],"all":{"BZE":34,"ITJ":35,"LNB":36,"ALX":8,"CQU":35,"KAB":3}},{"k":115,"d":"251026","w":"SUN","t":"15:21","s":"AMPER28","via":null,"kind":"LONG","g":["LNB","USE","SCG","ITJ","BZE","SHP","CQU","SHP","LDQ","SHP","GCT","SHP","KDP","KMD"],"n":14,"own":"KDP","ep":"251026","rx":true,"rp":[5,7,9,11],"sh":[[110,8],[120,8],[109,8],[123,8],[124,8],[130,8],[131,8],[133,8],[134,8],[146,8],[147,8],[148,8]],"all":{"BZE":34,"KMD":17,"SCG":25,"ITJ":35,"LNB":36,"CQU":35,"USE":30,"SHP":2,"KDP":1,"GCT":9,"LDQ":36}},{"k":116,"d":"251026","w":"SUN","t":"15:23","s":"AMPER27","via":null,"kind":"LONG","g":["LNB","USE","SCG","ITJ","BZE","CQU","LDQ","XGD"],"n":8,"own":"XGD","ep":"251026","rx":true,"rp":[],"sh":[[152,8],[115,7],[120,7],[111,7],[110,7],[109,7],[123,7],[124,7],[125,7],[130,7],[131,7],[133,7]],"all":{"BZE":34,"SCG":25,"ITJ":35,"LNB":36,"CQU":35,"USE":30,"XGD":2,"LDQ":36}},{"k":117,"d":"251026","w":"SUN","t":"15:27","s":"AMPER35","via":null,"kind":"LONG","g":["LNB","RBL","OJW","ITJ","VRD","CQU","LDQ","BCF","KMD"],"n":9,"own":"BCF","ep":"251026","rx":true,"rp":[],"sh":[[127,8],[115,5],[120,5],[123,5],[124,5],[109,5],[130,5],[131,5],[133,5],[134,5],[146,5],[153,5]],"all":{"KMD":17,"LDQ":36,"ITJ":35,"VRD":2,"LNB":36,"BCF":3,"RBL":1,"CQU":35,"OJW":5}},{"k":118,"d":"251026","w":"SUN","t":"15:31","s":"FIRM12","via":null,"kind":"LONG","g":["LNB","ITJ","BZE","CQU","ALX","OTR"],"n":6,"own":"OTR","ep":"251026","rx":true,"rp":[],"sh":[[114,5],[137,5],[139,5],[119,4],[116,4],[120,4],[115,4],[123,4],[124,4],[111,4],[125,4],[110,4]],"all":{"BZE":34,"OTR":3,"ITJ":35,"LNB":36,"ALX":8,"CQU":35}},{"k":119,"d":"251026","w":"SUN","t":"15:36","s":"AMPER33","via":null,"kind":"LONG","g":["LNB","ITJ","BZE","CQU","LDQ","GCI","IVI"],"n":7,"own":"IVI","ep":"251026","rx":true,"rp":[],"sh":[[120,5],[116,5],[115,5],[123,5],[124,5],[113,5],[125,5],[126,5],[111,5],[110,5],[109,5],[130,5]],"all":{"BZE":34,"GCI":2,"ITJ":35,"LNB":36,"CQU":35,"IVI":1,"LDQ":36}},{"k":120,"d":"251026","w":"SUN","t":"15:40","s":"AMPER20","via":null,"kind":"LONG","g":["LNB","USE","SCG","ITJ","BZE","CQU","LDQ","GHB","KMD"],"n":9,"own":"GHB","ep":"251026","rx":true,"rp":[],"sh":[[146,9],[123,8],[124,8],[115,8],[130,8],[131,8],[109,8],[133,8],[134,8],[153,8],[116,7],[125,7]],"all":{"GHB":2,"BZE":34,"KMD":17,"SCG":25,"ITJ":35,"LNB":36,"CQU":35,"USE":30,"LDQ":36}},{"k":121,"d":"251026","w":"SUN","t":"15:43","s":"AMPER82","via":null,"kind":"LONG","g":["LNB","USE","OJW","ITJ","BZE","AHC","TEU","EAT","LDQ","HXG"],"n":10,"own":"HXG","ep":"251026","rx":true,"rp":[],"sh":[[149,6],[120,5],[123,5],[124,5],[125,5],[116,5],[126,5],[115,5],[127,5],[130,5],[131,5],[111,5]],"all":{"EAT":1,"BZE":34,"AHC":5,"LDQ":36,"HXG":2,"ITJ":35,"TEU":1,"LNB":36,"USE":30,"OJW":5}},{"k":122,"d":"251026","w":"SUN","t":"15:47","s":"AMPER36","via":null,"kind":"LONG","g":["LNB","WIK","WVB","BAX","CQU","LDQ","LSQ","KMP"],"n":8,"own":"LSQ","ep":"251026","rx":true,"rp":[],"sh":[[153,4],[123,3],[120,3],[124,3],[119,3],[125,3],[126,3],[117,3],[127,3],[116,3],[115,3],[130,3]],"all":{"LSQ":3,"WVB":1,"LNB":36,"BAX":1,"CQU":35,"WIK":1,"KMP":1,"LDQ":36}},{"k":123,"d":"251026","w":"SUN","t":"15:50","s":"AMPER30","via":null,"kind":"LONG","g":["LNB","USE","SCG","ITJ","BZE","CQU","LDQ","OKP","KMD"],"n":9,"own":"OKP","ep":"251026","rx":true,"rp":[],"sh":[[124,8],[120,8],[130,8],[131,8],[115,8],[133,8],[134,8],[109,8],[145,8],[146,8],[153,8],[125,7]],"all":{"BZE":34,"KMD":17,"SCG":25,"ITJ":35,"LNB":36,"CQU":35,"USE":30,"OKP":2,"LDQ":36}},{"k":124,"d":"251026","w":"SUN","t":"15:51","s":"APPLE06","via":null,"kind":"LONG","g":["LNB","USE","SCG","ITJ","BZE","CQU","LDQ","HRB","KMD"],"n":9,"own":"HRB","ep":"251026","rx":true,"rp":[],"sh":[[134,9],[109,9],[123,8],[120,8],[130,8],[131,8],[133,8],[115,8],[146,8],[153,8],[125,7],[132,7]],"all":{"BZE":34,"KMD":17,"SCG":25,"ITJ":35,"HRB":3,"LNB":36,"CQU":35,"USE":30,"LDQ":36}},{"k":125,"d":"251026","w":"SUN","t":"15:53","s":"AMPER23","via":null,"kind":"LONG","g":["LNB","USE","SCG","ITJ","BZE","CQU","LDQ","HYC"],"n":8,"own":"HYC","ep":"251026","rx":true,"rp":[],"sh":[[124,7],[123,7],[130,7],[120,7],[131,7],[133,7],[134,7],[116,7],[115,7],[111,7],[110,7],[109,7]],"all":{"BZE":34,"HYC":1,"SCG":25,"ITJ":35,"LNB":36,"CQU":35,"USE":30,"LDQ":36}},{"k":126,"d":"251026","w":"SUN","t":"15:55","s":"AMPER29","via":null,"kind":"LONG","g":["LNB","USE","INF","ITJ","BZE","CQU","LDQ","GCT","HMH"],"n":9,"own":"HMH","ep":"251026","rx":true,"rp":[],"sh":[[147,8],[150,8],[115,7],[110,7],[148,7],[149,7],[151,7],[125,6],[124,6],[123,6],[130,6],[131,6]],"all":{"HMH":2,"BZE":34,"INF":2,"ITJ":35,"LNB":36,"CQU":35,"USE":30,"GCT":9,"LDQ":36}},{"k":127,"d":"251026","w":"SUN","t":"15:56","s":"AMPER35","via":null,"kind":"LONG","g":["LNB","USE","OJW","ITJ","VRD","CQU","LDQ","BCF","KMD"],"n":9,"own":"BCF","ep":"251026","rx":true,"rp":[],"sh":[[117,8],[130,6],[124,6],[131,6],[123,6],[133,6],[134,6],[120,6],[115,6],[109,6],[146,6],[153,6]],"all":{"KMD":17,"LDQ":36,"ITJ":35,"VRD":2,"LNB":36,"BCF":3,"CQU":35,"USE":30,"OJW":5}},{"k":128,"d":"251026","w":"SUN","t":"16:08","s":"AMPER34","via":null,"kind":"LONG","g":["LNB","USE","SCG","ITJ","BZE","FRZ","CIS","MEK","KMD"],"n":9,"own":null,"ep":"251026","rx":true,"rp":[],"sh":[[130,6],[131,6],[132,6],[124,6],[133,6],[123,6],[134,6],[120,6],[115,6],[146,6],[109,6],[153,6]],"all":{"MEK":2,"BZE":34,"KMD":17,"CIS":1,"FRZ":1,"SCG":25,"ITJ":35,"LNB":36,"USE":30}},{"k":129,"d":"251026","w":"SUN","t":"16:14","s":"???","via":null,"kind":"LONG","g":["LNB","USE","F_R","__E","___"],"n":5,"own":null,"ep":"251026","rx":true,"rp":[],"sh":[[128,2],[130,2],[131,2],[127,2],[132,2],[126,2],[133,2],[125,2],[134,2],[124,2],[135,2],[123,2]],"all":{"LNB":36,"USE":30}},{"k":130,"d":"251026","w":"SUN","t":"16:16","s":"AMPER22","via":null,"kind":"LONG","g":["LNB","USE","SCG","ITJ","BZE","CQU","LDQ","IRP","KMD"],"n":9,"own":"IRP","ep":"251026","rx":true,"rp":[],"sh":[[131,8],[133,8],[134,8],[124,8],[123,8],[120,8],[115,8],[146,8],[109,8],[153,8],[132,7],[125,7]],"all":{"BZE":34,"KMD":17,"SCG":25,"ITJ":35,"IRP":1,"LNB":36,"CQU":35,"USE":30,"LDQ":36}},{"k":131,"d":"251026","w":"SUN","t":"16:18","s":"AMPER84","via":null,"kind":"LONG","g":["LNB","USE","SCG","ITJ","BZE","CQU","LDQ","GLX","KMD"],"n":9,"own":"GLX","ep":"251026","rx":true,"rp":[],"sh":[[130,8],[133,8],[134,8],[124,8],[123,8],[120,8],[146,8],[115,8],[153,8],[109,8],[132,7],[125,7]],"all":{"BZE":34,"KMD":17,"SCG":25,"ITJ":35,"LNB":36,"CQU":35,"USE":30,"GLX":1,"LDQ":36}},{"k":132,"d":"251026","w":"SUN","t":"16:25","s":"AMPER36","via":null,"kind":"LONG","g":["LNB","USE","SCG","ITJ","BZE","CQE","LDQ","LSQ","KMD"],"n":9,"own":"LSQ","ep":"251026","rx":true,"rp":[],"sh":[[153,8],[131,7],[133,7],[130,7],[134,7],[124,7],[123,7],[120,7],[146,7],[115,7],[109,7],[128,6]],"all":{"LSQ":3,"CQE":1,"BZE":34,"KMD":17,"SCG":25,"ITJ":35,"LNB":36,"USE":30,"LDQ":36}},{"k":133,"d":"251026","w":"SUN","t":"16:26","s":"AMPER21","via":null,"kind":"LONG","g":["LNB","USE","SCG","ITJ","BZE","CQU","LDQ","VHE","KMD"],"n":9,"own":"VHE","ep":"251026","rx":true,"rp":[],"sh":[[134,8],[131,8],[130,8],[124,8],[123,8],[146,8],[120,8],[115,8],[153,8],[109,8],[132,7],[125,7]],"all":{"BZE":34,"KMD":17,"SCG":25,"ITJ":35,"LNB":36,"CQU":35,"USE":30,"VHE":2,"LDQ":36}},{"k":134,"d":"251026","w":"SUN","t":"16:27","s":"AMPER26","via":null,"kind":"LONG","g":["LNB","USE","SCG","ITJ","BZE","CQU","LDQ","HRB","KMD"],"n":9,"own":"HRB","ep":"251026","rx":true,"rp":[],"sh":[[124,9],[109,9],[133,8],[131,8],[130,8],[123,8],[146,8],[120,8],[153,8],[115,8],[132,7],[125,7]],"all":{"BZE":34,"KMD":17,"SCG":25,"ITJ":35,"HRB":3,"LNB":36,"CQU":35,"USE":30,"LDQ":36}},{"k":135,"d":"251026","w":"SUN","t":"16:29","s":"AMPER32","via":"AMPER21","kind":"LONG","g":["LNB","USE","SCG","DGC","AHC","JSL","BHX","LDQ","AJG","KMD"],"n":10,"own":"AJG","ep":"251026","rx":true,"rp":[],"sh":[[134,5],[133,5],[132,5],[131,5],[130,5],[145,5],[146,5],[124,5],[123,5],[120,5],[153,5],[115,5]],"all":{"DGC":1,"KMD":17,"AHC":5,"SCG":25,"JSL":1,"LNB":36,"AJG":1,"USE":30,"BHX":1,"LDQ":36}},{"k":136,"d":"251026","w":"SUN","t":"16:43","s":"AMPER25","via":null,"kind":"LONG","g":["FVZ","USE","SCG","ITJ","BZE","CQU","LDQ","GCT","GPW"],"n":9,"own":"GPW","ep":"251026","rx":true,"rp":[],"sh":[[147,7],[148,7],[149,7],[151,7],[115,7],[110,7],[134,6],[133,6],[131,6],[130,6],[146,6],[126,6]],"all":{"FVZ":1,"BZE":34,"SCG":25,"ITJ":35,"CQU":35,"USE":30,"GPW":1,"GCT":9,"LDQ":36}},{"k":137,"d":"251026","w":"SUN","t":"16:53","s":"FIRM13","via":null,"kind":"LONG","g":["LNB","ITJ","BZE","CQU","ALX","FFY"],"n":6,"own":"FFY","ep":"251026","rx":true,"rp":[],"sh":[[139,5],[118,5],[114,5],[134,4],[133,4],[131,4],[130,4],[146,4],[147,4],[148,4],[126,4],[149,4]],"all":{"BZE":34,"FFY":1,"ITJ":35,"LNB":36,"ALX":8,"CQU":35}},{"k":138,"d":"251026","w":"SUN","t":"17:08","s":"AMPER75","via":null,"kind":"LONG","g":["DVT","ITJ","BZE","CQU","LDQ","RWX"],"n":6,"own":"RWX","ep":"251026","rx":true,"rp":[],"sh":[[113,5],[136,4],[134,4],[133,4],[131,4],[130,4],[146,4],[147,4],[148,4],[149,4],[150,4],[126,4]],"all":{"BZE":34,"DVT":3,"ITJ":35,"CQU":35,"RWX":2,"LDQ":36}},{"k":139,"d":"251026","w":"SUN","t":"17:35","s":"FIRM14","via":null,"kind":"LONG","g":["LNB","ITJ","BZE","CQU","ALX","BOP"],"n":6,"own":"BOP","ep":"251026","rx":true,"rp":[],"sh":[[137,5],[118,5],[114,5],[134,4],[133,4],[146,4],[131,4],[147,4],[130,4],[148,4],[149,4],[150,4]],"all":{"BOP":1,"BZE":34,"ITJ":35,"LNB":36,"ALX":8,"CQU":35}},{"k":140,"d":"251026","w":"SUN","t":"17:39","s":"AMPER35","via":null,"kind":"LONG","g":["UWN","IRB","OJW","XVE","AHC","AFC","EST","LDQ","BCF","FMI","UFU","VEN","ECH","MEK","WBV"],"n":15,"own":"BCF","ep":"251026","rx":true,"rp":[],"sh":[[141,9],[144,3],[127,3],[121,3],[117,3],[142,2],[135,2],[138,1],[143,1],[136,1],[145,1],[134,1]],"all":{"MEK":2,"IRB":2,"FMI":1,"AHC":5,"LDQ":36,"VEN":4,"UFU":2,"BCF":3,"ECH":1,"EST":1,"XVE":2,"AFC":2,"UWN":5,"WBV":1,"OJW":5}},{"k":141,"d":"251026","w":"SUN","t":"18:28","s":"AMPER21","via":null,"kind":"LONG","g":["UWN","IRB","OJW","XVE","AHC","AFC","EKM","LDQ","VHE","FMT","UFU","VEN","KKM","IXT","OTR","YBV"],"n":16,"own":"VHE","ep":"251026","rx":true,"rp":[],"sh":[[140,9],[144,4],[121,3],[142,2],[135,2],[133,2],[127,2],[117,2],[143,1],[138,1],[145,1],[136,1]],"all":{"EKM":1,"IRB":2,"KKM":1,"FMT":1,"AHC":5,"LDQ":36,"VEN":4,"UFU":2,"IXT":1,"OTR":3,"YBV":1,"XVE":2,"AFC":2,"UWN":5,"VHE":2,"OJW":5}},{"k":142,"d":"251026","w":"SUN","t":"20:04","s":"FIRM11","via":null,"kind":"LONG","g":["UWN","BHC","IFV","YQY","ALX","KAB","DTT","VEN","VEN"],"n":9,"own":"KAB","ep":"251026","rx":true,"rp":[7,8],"sh":[[144,6],[143,5],[141,2],[140,2],[114,2],[90,2],[139,1],[137,1],[118,1],[91,1]],"all":{"VEN":4,"YQY":3,"IFV":3,"ALX":8,"DTT":3,"UWN":5,"BHC":2,"KAB":3}},{"k":143,"d":"251026","w":"SUN","t":"20:07","s":"?","via":null,"kind":"LONG","g":["UWN","BHC","IFV","YQY","ALX"],"n":5,"own":null,"ep":"251026","rx":true,"rp":[],"sh":[[142,5],[144,3],[141,1],[140,1],[139,1],[137,1],[118,1],[114,1],[91,1],[90,1]],"all":{"YQY":3,"IFV":3,"ALX":8,"UWN":5,"BHC":2}},{"k":144,"d":"251026","w":"SUN","t":"21:26","s":"FIRM12","via":null,"kind":"LONG","g":["UWN","AHC","IFV","YQY","OTR","KAB","DTT","VEN","VEN"],"n":9,"own":null,"ep":"251026","rx":true,"rp":[7,8],"sh":[[142,6],[141,4],[143,3],[140,3],[135,1],[121,1],[118,1],[114,1],[90,1]],"all":{"OTR":3,"AHC":5,"VEN":4,"YQY":3,"IFV":3,"DTT":3,"UWN":5,"KAB":3}},{"k":145,"d":"251029","w":"WED","t":"16:18","s":"SLIDE30","via":null,"kind":"LONG","g":["LNB","USE","SCG","JZJ","BZE","CQU","LDQ","OKP","KMD"],"n":9,"own":"OKP","ep":"251026","rx":true,"rp":[],"sh":[[123,8],[146,7],[153,7],[134,7],[133,7],[131,7],[130,7],[124,7],[120,7],[115,7],[109,7],[147,6]],"all":{"BZE":34,"KMD":17,"JZJ":1,"SCG":25,"LNB":36,"CQU":35,"USE":30,"OKP":2,"LDQ":36}},{"k":146,"d":"251029","w":"WED","t":"16:24","s":"SLIDE20","via":null,"kind":"LONG","g":["LNB","USE","SCG","ITJ","BZE","CQU","LDQ","GHB","KMD"],"n":9,"own":"GHB","ep":"251026","rx":true,"rp":[],"sh":[[120,9],[153,8],[134,8],[133,8],[131,8],[130,8],[124,8],[123,8],[115,8],[109,8],[145,7],[147,7]],"all":{"GHB":2,"BZE":34,"KMD":17,"SCG":25,"ITJ":35,"LNB":36,"CQU":35,"USE":30,"LDQ":36}},{"k":147,"d":"251029","w":"WED","t":"16:26","s":"SLIDE29","via":null,"kind":"LONG","g":["LNB","USE","SCG","ITJ","BZE","CQU","LDQ","GCT","HMH"],"n":9,"own":"HMH","ep":"251026","rx":true,"rp":[],"sh":[[148,8],[149,8],[151,8],[126,8],[115,8],[110,8],[146,7],[150,7],[152,7],[153,7],[136,7],[134,7]],"all":{"HMH":2,"BZE":34,"SCG":25,"ITJ":35,"LNB":36,"CQU":35,"USE":30,"GCT":9,"LDQ":36}},{"k":148,"d":"251029","w":"WED","t":"16:28","s":"SLIDE31","via":null,"kind":"LONG","g":["LNB","USE","SCG","ITJ","BZE","CQU","LDQ","GCT","TOW"],"n":9,"own":"TOW","ep":"251026","rx":true,"rp":[],"sh":[[110,9],[147,8],[149,8],[151,8],[115,8],[146,7],[150,7],[152,7],[153,7],[136,7],[134,7],[133,7]],"all":{"BZE":34,"TOW":2,"SCG":25,"ITJ":35,"LNB":36,"CQU":35,"USE":30,"GCT":9,"LDQ":36}},{"k":149,"d":"251029","w":"WED","t":"16:30","s":"SLIDE82","via":null,"kind":"LONG","g":["LNB","USE","SCG","ITJ","BZE","CQU","LDQ","GCT","HXG"],"n":9,"own":"HXG","ep":"251026","rx":true,"rp":[],"sh":[[148,8],[147,8],[151,8],[115,8],[110,8],[150,7],[146,7],[152,7],[153,7],[136,7],[134,7],[133,7]],"all":{"BZE":34,"SCG":25,"ITJ":35,"HXG":2,"LNB":36,"CQU":35,"USE":30,"GCT":9,"LDQ":36}},{"k":150,"d":"251029","w":"WED","t":"16:37","s":"SLIDE25","via":null,"kind":"LONG","g":["LNB","USE","INF","ITJ","BZE","CQU","LDQ","GCT","GDW"],"n":9,"own":"GDW","ep":"251026","rx":true,"rp":[],"sh":[[126,8],[149,7],[151,7],[148,7],[147,7],[115,7],[110,7],[152,6],[153,6],[146,6],[136,6],[134,6]],"all":{"BZE":34,"GDW":1,"INF":2,"ITJ":35,"LNB":36,"CQU":35,"USE":30,"GCT":9,"LDQ":36}},{"k":151,"d":"251029","w":"WED","t":"16:40","s":"SLIDE33","via":null,"kind":"LONG","g":["LNB","USE","SCG","ITJ","BZE","CQU","LDQ","GCT","DSP"],"n":9,"own":"DSP","ep":"251026","rx":true,"rp":[],"sh":[[149,8],[148,8],[147,8],[115,8],[110,8],[150,7],[152,7],[153,7],[146,7],[136,7],[134,7],[133,7]],"all":{"BZE":34,"DSP":2,"SCG":25,"ITJ":35,"LNB":36,"CQU":35,"USE":30,"GCT":9,"LDQ":36}},{"k":152,"d":"251029","w":"WED","t":"16:48","s":"SLIDE27","via":null,"kind":"LONG","g":["LNB","USE","SCG","ITJ","BZE","CQU","LDQ","XGD"],"n":8,"own":"XGD","ep":"251026","rx":true,"rp":[],"sh":[[116,8],[151,7],[153,7],[149,7],[148,7],[147,7],[146,7],[134,7],[133,7],[131,7],[130,7],[125,7]],"all":{"BZE":34,"SCG":25,"ITJ":35,"LNB":36,"CQU":35,"USE":30,"XGD":2,"LDQ":36}},{"k":153,"d":"251029","w":"WED","t":"16:58","s":"SLIDE36","via":null,"kind":"LONG","g":["LNB","USE","SCG","ITJ","BZE","CQU","LDQ","LSQ","KMD"],"n":9,"own":"LSQ","ep":"251026","rx":true,"rp":[],"sh":[[146,8],[134,8],[133,8],[132,8],[131,8],[130,8],[124,8],[123,8],[120,8],[115,8],[109,8],[152,7]],"all":{"LSQ":3,"BZE":34,"KMD":17,"SCG":25,"ITJ":35,"LNB":36,"CQU":35,"USE":30,"LDQ":36}},{"k":154,"d":"260419","w":"SUN","t":"04:17","s":"GLASSFUL","via":null,"kind":"LONG","g":["UKO","YIA","VJL","IOC","NZK"],"n":5,"own":null,"ep":"260419","rx":false,"rp":[],"sh":[[155,4]],"all":{"YIA":2,"UKO":2,"NZK":2,"IOC":1,"VJL":2}},{"k":155,"d":"260419","w":"SUN","t":"04:28","s":"DOORBELL","via":null,"kind":"LONG","g":["UKO","YIA","VJL","IDC","NZK","UTI","YGI","BZW","VSB","HVO","PFM","TGC"],"n":12,"own":null,"ep":"260419","rx":true,"rp":[],"sh":[[154,4],[107,1],[104,1]],"all":{"IDC":1,"YIA":2,"UKO":2,"PFM":1,"NZK":2,"TGC":3,"UTI":1,"BZW":1,"VSB":1,"HVO":1,"VJL":2,"YGI":1}},{"k":156,"d":"260812","w":"WED","t":"16:37","s":"BRACELET","via":null,"kind":"LONG","g":["RAU","AQC","FNU"],"n":3,"own":null,"ep":"260812","rx":false,"rp":[],"sh":[[157,3],[158,1]],"all":{"FNU":2,"RAU":3,"AQC":2}},{"k":157,"d":"260812","w":"WED","t":"17:28","s":"BRACELET (SKYMASTER CENTRAL)","via":null,"kind":"LONG","g":["RAU","AQC","FNU"],"n":3,"own":null,"ep":"260812","rx":true,"rp":[],"sh":[[156,3],[158,1]],"all":{"FNU":2,"RAU":3,"AQC":2}},{"k":158,"d":"260812","w":"WED","t":"20:26","s":"BRACELET","via":null,"kind":"LONG","g":["RAU","FCP","CJA","GYQ","MWP"],"n":5,"own":null,"ep":"260812","rx":true,"rp":[],"sh":[[157,1],[156,1]],"all":{"FCP":1,"MWP":1,"CJA":1,"RAU":3,"GYQ":1}},{"k":159,"d":"261027","w":"TUE","t":"21:05","s":"MANDRILL","via":null,"kind":"LONG","g":["DKC","NHE","WND","KGK","BOK","AYQ","DKC","NHE","BOK","AYQ"],"n":10,"own":null,"ep":"261027","rx":false,"rp":[0,1,4,5,6,7,8,9],"sh":[[161,5],[160,2],[1,1]],"all":{"WND":3,"KGK":3,"NHE":2,"DKC":1,"BOK":2,"AYQ":3}},{"k":160,"d":"261027","w":"TUE","t":"22:40","s":"DAYROOM","via":null,"kind":"LONG","g":["YFD","WND","BMK","AYQ","FST","NUV","VA_","TYW","V_R","_KB","YRU","AEN"],"n":12,"own":null,"ep":"261027","rx":true,"rp":[],"sh":[[161,3],[159,2]],"all":{"WND":3,"AEN":1,"YFD":1,"YRU":1,"NUV":1,"FST":1,"BMK":1,"TYW":2,"AYQ":3}},{"k":161,"d":"261028","w":"WED","t":"13:34","s":"LAST MAN","via":null,"kind":"LONG","g":["NHE","WND","KGK","BOK","AYQ","KPB","HPO","TYW","JOX","DDR"],"n":10,"own":null,"ep":"261027","rx":true,"rp":[],"sh":[[159,5],[160,3],[1,1]],"all":{"WND":3,"KGK":3,"NHE":2,"KPB":1,"HPO":1,"JOX":1,"BOK":2,"DDR":1,"TYW":2,"AYQ":3}},{"k":162,"d":"261029","w":"THU","t":"21:04","s":"SAWTOOTH","via":null,"kind":"LONG","g":["HSK","HGG","IGG","WOC","BRT"],"n":5,"own":null,"ep":"261027","rx":false,"rp":[],"sh":[],"all":{"WOC":1,"HSK":1,"HGG":1,"BRT":1,"IGG":1}}],"eps":[{"id":"240410","ks":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22],"kind":"LONG","d0":"240410","d1":"240418","label":"240410–0418","bus":[{"g":"CUQ","cls":"","taps":[[0,6],[4,4],[9,4],[11,4],[12,4]],"ks":[0,4,9,11,12],"n_":0},{"g":"BPA","cls":"","taps":[[0,3],[1,3],[2,3]],"ks":[0,1,2],"n_":1},{"g":"BTI","cls":"","taps":[[0,0],[1,0],[2,0]],"ks":[0,1,2],"n_":2},{"g":"FXN","cls":"","taps":[[0,4],[1,4],[2,4]],"ks":[0,1,2],"n_":3},{"g":"LDA","cls":"","taps":[[0,1],[1,1],[2,1]],"ks":[0,1,2],"n_":4},{"g":"WJX","cls":"","taps":[[0,2],[1,2],[2,2]],"ks":[0,1,2],"n_":5},{"g":"CFD","cls":"","taps":[[1,6],[2,6]],"ks":[1,2],"n_":6},{"g":"DIJ","cls":"","taps":[[1,5],[2,5]],"ks":[1,2],"n_":7},{"g":"FQF","cls":"tpl","taps":[[4,2],[5,2],[9,2],[10,2],[11,2],[12,2],[13,2],[14,2],[15,2],[17,2],[18,2],[19,2],[20,2],[21,2]],"ks":[4,5,9,10,11,12,13,14,15,17,18,19,20,21],"n_":8},{"g":"LQP","cls":"tpl","taps":[[4,1],[5,1],[9,1],[10,1],[11,1],[12,1],[13,1],[14,1],[15,1],[17,1],[18,1],[19,1],[20,1]],"ks":[4,5,9,10,11,12,13,14,15,17,18,19,20],"n_":9},{"g":"ANH","cls":"tpl","taps":[[4,0],[5,0],[6,0],[7,0],[8,0],[9,0],[10,0],[11,0],[12,0],[13,0],[14,0],[15,0]],"ks":[4,5,6,7,8,9,10,11,12,13,14,15],"n_":10},{"g":"CDD","cls":"","taps":[[4,6],[5,5],[7,4],[8,4],[9,6],[10,5],[11,6],[12,6],[13,5],[14,5]],"ks":[4,5,7,8,9,10,11,12,13,14],"n_":11},{"g":"NFW","cls":"","taps":[[4,5],[5,4],[7,3],[8,3],[10,4],[11,5],[12,5],[13,4],[14,4]],"ks":[4,5,7,8,10,11,12,13,14],"n_":12},{"g":"PNQ","cls":"","taps":[[4,10],[5,8],[6,8],[15,6],[17,4],[21,7]],"ks":[4,5,6,15,17,21],"n_":13},{"g":"CMT","cls":"","taps":[[4,3],[9,3],[11,3],[12,3]],"ks":[4,9,11,12],"n_":14},{"g":"GZK","cls":"tpl","taps":[[5,7],[7,6],[8,6],[9,8],[10,7],[11,8],[12,8],[13,7],[14,7],[15,5],[16,3],[17,3],[18,3],[19,3],[20,3]],"ks":[5,7,8,9,10,11,12,13,14,15,16,17,18,19,20],"n_":15},{"g":"GQM","cls":"","taps":[[5,3],[6,3],[13,3],[14,3],[15,3]],"ks":[5,6,13,14,15],"n_":16},{"g":"BDZ","cls":"","taps":[[5,9],[17,5]],"ks":[5,17],"n_":17},{"g":"WRM","cls":"","taps":[[5,6],[14,6]],"ks":[5,14],"n_":18},{"g":"BHU","cls":"","taps":[[6,6],[21,5]],"ks":[6,21],"n_":19},{"g":"DNN","cls":"","taps":[[6,10],[21,9]],"ks":[6,21],"n_":20},{"g":"KTU","cls":"","taps":[[6,4],[15,4]],"ks":[6,15],"n_":21},{"g":"MLP","cls":"","taps":[[6,5],[21,4]],"ks":[6,21],"n_":22},{"g":"PDL","cls":"","taps":[[6,7],[6,11],[21,3],[21,6],[21,8]],"ks":[6,21],"n_":23},{"g":"UKI","cls":"","taps":[[6,2],[16,2]],"ks":[6,16],"n_":24},{"g":"BKY","cls":"own","taps":[[7,7],[8,7],[16,4]],"ks":[7,8,16],"n_":25},{"g":"GNZ","cls":"","taps":[[7,8],[8,8],[16,5]],"ks":[7,8,16],"n_":26},{"g":"IOR","cls":"","taps":[[7,2],[8,2]],"ks":[7,8],"n_":27},{"g":"NPM","cls":"","taps":[[7,1],[8,1]],"ks":[7,8],"n_":28},{"g":"XMA","cls":"","taps":[[7,5],[12,7]],"ks":[7,12],"n_":29},{"g":"YOC","cls":"","taps":[[9,10],[10,9],[20,5]],"ks":[9,10,20],"n_":30},{"g":"SRC","cls":"own","taps":[[9,9],[10,8]],"ks":[9,10],"n_":31},{"g":"YQA","cls":"own","taps":[[11,9],[14,8],[18,4]],"ks":[11,14,18],"n_":32},{"g":"TAJ","cls":"","taps":[[12,10],[13,9],[14,9],[15,8],[18,5],[19,6],[22,5]],"ks":[12,13,14,15,18,19,22],"n_":33},{"g":"MUI","cls":"own","taps":[[12,9],[13,8],[19,4]],"ks":[12,13,19],"n_":34},{"g":"BFO","cls":"","taps":[[16,0],[17,0],[18,0],[19,0],[20,0],[21,0]],"ks":[16,17,18,19,20,21],"n_":35}]},{"id":"241024","ks":[23,24,25,26,27,28],"kind":"LONG","d0":"241024","d1":"241024","label":"241024","bus":[{"g":"JCV","cls":"tpl","taps":[[23,0],[24,3],[25,3],[26,3],[27,3],[28,3]],"ks":[23,24,25,26,27,28],"n_":0},{"g":"KFT","cls":"tpl","taps":[[23,9],[24,11],[26,9],[26,11],[27,5],[28,5]],"ks":[23,24,26,27,28],"n_":1},{"g":"NAU","cls":"tpl","taps":[[23,11],[24,13],[27,7],[28,7]],"ks":[23,24,27,28],"n_":2},{"g":"BKM","cls":"tpl","taps":[[23,3],[24,4],[25,6]],"ks":[23,24,25],"n_":3},{"g":"KRP","cls":"tpl","taps":[[23,7],[24,12],[25,10]],"ks":[23,24,25],"n_":4},{"g":"CCI","cls":"","taps":[[23,4],[25,7]],"ks":[23,25],"n_":5},{"g":"KJW","cls":"","taps":[[23,1],[25,4]],"ks":[23,25],"n_":6},{"g":"KYS","cls":"","taps":[[23,2],[25,5]],"ks":[23,25],"n_":7},{"g":"OAK","cls":"","taps":[[23,5],[25,8]],"ks":[23,25],"n_":8},{"g":"WEW","cls":"","taps":[[23,8],[23,10],[25,12]],"ks":[23,25],"n_":9},{"g":"WBU","cls":"tpl","taps":[[24,0],[25,0],[26,0],[27,0],[28,0]],"ks":[24,25,26,27,28],"n_":10},{"g":"MOA","cls":"tpl","taps":[[24,1],[25,1],[27,1]],"ks":[24,25,27],"n_":11},{"g":"PGZ","cls":"tpl","taps":[[26,2],[27,2],[28,2]],"ks":[26,27,28],"n_":12},{"g":"KUY","cls":"","taps":[[26,10],[26,13],[28,6]],"ks":[26,28],"n_":13},{"g":"VDS","cls":"","taps":[[26,12],[27,6]],"ks":[26,27],"n_":14},{"g":"VVE","cls":"","taps":[[26,1],[28,1]],"ks":[26,28],"n_":15},{"g":"KXV","cls":"","taps":[[27,8],[28,8]],"ks":[27,28],"n_":16},{"g":"NRN","cls":"","taps":[[27,9],[28,9]],"ks":[27,28],"n_":17},{"g":"SHG","cls":"","taps":[[27,4],[28,4]],"ks":[27,28],"n_":18}]},{"id":"241119","ks":[29,30,31,32,33,34,35,36,37,38,39],"kind":"LONG","d0":"241119","d1":"241121","label":"241119–1121","bus":[{"g":"WOK","cls":"tpl","taps":[[29,5],[30,7],[31,7],[32,9],[33,8],[34,6],[35,9],[36,9],[37,20],[38,20],[39,5]],"ks":[29,30,31,32,33,34,35,36,37,38,39],"n_":0},{"g":"PIC","cls":"tpl","taps":[[29,0],[30,0],[31,0],[32,0],[33,0],[35,0],[36,0],[37,0],[38,0]],"ks":[29,30,31,32,33,35,36,37,38],"n_":1},{"g":"TDN","cls":"tpl","taps":[[29,3],[30,5],[31,5],[32,7],[34,3],[35,7],[36,7],[39,3]],"ks":[29,30,31,32,34,35,36,39],"n_":2},{"g":"CLN","cls":"","taps":[[29,4],[30,6],[31,6],[32,8],[33,7]],"ks":[29,30,31,32,33],"n_":3},{"g":"CWX","cls":"","taps":[[29,1],[32,3],[35,3],[37,3]],"ks":[29,32,35,37],"n_":4},{"g":"FWP","cls":"","taps":[[30,3],[31,3],[33,5],[36,5],[38,6]],"ks":[30,31,33,36,38],"n_":5},{"g":"JJT","cls":"","taps":[[30,1],[31,1],[33,3],[36,3],[38,3]],"ks":[30,31,33,36,38],"n_":6},{"g":"NIB","cls":"","taps":[[30,4],[31,4],[36,6]],"ks":[30,31,36],"n_":7},{"g":"AHZ","cls":"tpl","taps":[[32,2],[33,2],[34,2],[35,2],[36,2],[37,2],[38,2],[39,2]],"ks":[32,33,34,35,36,37,38,39],"n_":8},{"g":"OAQ","cls":"tpl","taps":[[32,1],[33,1],[34,1],[35,1],[36,1],[39,1]],"ks":[32,33,34,35,36,39],"n_":9},{"g":"HFZ","cls":"","taps":[[32,5],[35,5]],"ks":[32,35],"n_":10},{"g":"JXL","cls":"","taps":[[33,6],[38,7]],"ks":[33,38],"n_":11},{"g":"NAU","cls":"","taps":[[34,5],[37,10],[38,10]],"ks":[34,37,38],"n_":12},{"g":"OYV","cls":"","taps":[[34,0],[39,0]],"ks":[34,39],"n_":13},{"g":"WED","cls":"","taps":[[35,4],[36,4],[37,5],[38,5]],"ks":[35,36,37,38],"n_":14},{"g":"NDI","cls":"","taps":[[35,8],[36,8],[39,4]],"ks":[35,36,39],"n_":15},{"g":"AOO","cls":"","taps":[[37,1],[38,1]],"ks":[37,38],"n_":16},{"g":"BBR","cls":"","taps":[[37,17],[38,17]],"ks":[37,38],"n_":17},{"g":"KPP","cls":"","taps":[[37,12],[38,12]],"ks":[37,38],"n_":18},{"g":"KZM","cls":"","taps":[[37,19],[38,19]],"ks":[37,38],"n_":19},{"g":"MFT","cls":"","taps":[[37,4],[37,11],[37,13],[38,4],[38,8],[38,11],[38,13]],"ks":[37,38],"n_":20},{"g":"RFL","cls":"","taps":[[37,14],[38,14]],"ks":[37,38],"n_":21},{"g":"TGY","cls":"","taps":[[37,16],[38,16]],"ks":[37,38],"n_":22},{"g":"TIU","cls":"","taps":[[37,15],[38,15]],"ks":[37,38],"n_":23},{"g":"UPO","cls":"","taps":[[37,18],[38,18]],"ks":[37,38],"n_":24},{"g":"VPU","cls":"","taps":[[37,9],[38,9]],"ks":[37,38],"n_":25}]},{"id":"daily","ks":[40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,92,93,94,95,98,99,100,101,102,103,104,105,106,107],"kind":"ROUTINE","d0":"250202","d1":"250803","label":"daily 250202–0803","bus":[{"g":"ABK","cls":"","taps":[[40,2],[41,2],[42,2],[43,2],[44,2],[46,2],[48,2],[52,2],[53,2],[54,2]],"ks":[40,41,42,43,44,46,48,52,53,54],"n_":0},{"g":"RCU","cls":"","taps":[[40,0],[46,0],[52,0]],"ks":[40,46,52],"n_":1},{"g":"KOP","cls":"","taps":[[41,1],[52,1]],"ks":[41,52],"n_":2},{"g":"IKX","cls":"","taps":[[42,0],[45,0],[50,0]],"ks":[42,45,50],"n_":3},{"g":"IVO","cls":"","taps":[[43,0],[51,0],[53,0]],"ks":[43,51,53],"n_":4},{"g":"OTL","cls":"","taps":[[43,1],[54,1]],"ks":[43,54],"n_":5},{"g":"WMO","cls":"","taps":[[44,0],[49,0]],"ks":[44,49],"n_":6},{"g":"KRU","cls":"","taps":[[45,2],[47,2]],"ks":[45,47],"n_":7},{"g":"MCG","cls":"","taps":[[55,2],[63,2],[66,2],[82,2],[88,2],[94,2],[98,2]],"ks":[55,63,66,82,88,94,98],"n_":8},{"g":"KNP","cls":"","taps":[[55,0],[66,1],[71,1],[73,1],[93,1],[94,0]],"ks":[55,66,71,73,93,94],"n_":9},{"g":"YRQ","cls":"","taps":[[56,2],[59,2],[60,2],[65,2],[67,2],[68,2],[70,2],[71,2],[72,2],[75,2],[76,2],[77,2],[78,2],[79,2],[84,2],[85,2]],"ks":[56,59,60,65,67,68,70,71,72,75,76,77,78,79,84,85],"n_":10},{"g":"KZH","cls":"","taps":[[56,0],[84,1],[87,0]],"ks":[56,84,87],"n_":11},{"g":"CJD","cls":"","taps":[[57,2],[58,2],[62,2],[64,2],[69,2],[80,2],[86,2],[92,2],[99,2]],"ks":[57,58,62,64,69,80,86,92,99],"n_":12},{"g":"DWZ","cls":"","taps":[[57,0],[85,0]],"ks":[57,85],"n_":13},{"g":"CLQ","cls":"","taps":[[59,0],[60,0],[81,0],[84,0],[89,1],[93,0]],"ks":[59,60,81,84,89,93],"n_":14},{"g":"LUN","cls":"","taps":[[61,0],[62,0],[72,0],[95,1]],"ks":[61,62,72,95],"n_":15},{"g":"LGO","cls":"","taps":[[62,1],[67,1],[85,1],[86,1]],"ks":[62,67,85,86],"n_":16},{"g":"PMC","cls":"","taps":[[63,1],[68,0],[75,1],[98,0],[99,0]],"ks":[63,68,75,98,99],"n_":17},{"g":"JOK","cls":"","taps":[[63,0],[69,1],[83,0],[88,0]],"ks":[63,69,83,88],"n_":18},{"g":"ODI","cls":"","taps":[[64,0],[73,0]],"ks":[64,73],"n_":19},{"g":"YSO","cls":"","taps":[[65,0],[81,1]],"ks":[65,81],"n_":20},{"g":"WIX","cls":"","taps":[[66,0],[71,0],[75,0],[77,0],[86,0],[92,0],[94,1]],"ks":[66,71,75,77,86,92,94],"n_":21},{"g":"YEK","cls":"","taps":[[67,0],[80,0]],"ks":[67,80],"n_":22},{"g":"IJO","cls":"","taps":[[70,1],[82,1],[92,1]],"ks":[70,82,92],"n_":23},{"g":"TBF","cls":"","taps":[[70,0],[82,0]],"ks":[70,82],"n_":24},{"g":"KKR","cls":"","taps":[[73,2],[81,2],[83,2],[89,2]],"ks":[73,81,83,89],"n_":25},{"g":"NGA","cls":"","taps":[[76,0],[79,0]],"ks":[76,79],"n_":26},{"g":"BOS","cls":"","taps":[[100,2],[101,2],[102,2],[105,2]],"ks":[100,101,102,105],"n_":27},{"g":"AKT","cls":"","taps":[[101,0],[104,1]],"ks":[101,104],"n_":28},{"g":"GWM","cls":"","taps":[[104,2],[106,2]],"ks":[104,106],"n_":29},{"g":"TGC","cls":"","taps":[[104,0],[107,0]],"ks":[104,107],"n_":30}]},{"id":"250427","ks":[90,91,96,97],"kind":"LONG","d0":"250427","d1":"250429","label":"250427–0429","bus":[{"g":"ALX","cls":"tpl","taps":[[90,3],[91,9]],"ks":[90,91],"n_":0},{"g":"AXZ","cls":"tpl","taps":[[90,8],[91,6]],"ks":[90,91],"n_":1},{"g":"HYG","cls":"tpl","taps":[[90,0],[91,0]],"ks":[90,91],"n_":2},{"g":"IGS","cls":"tpl","taps":[[90,9],[91,7]],"ks":[90,91],"n_":3},{"g":"NKL","cls":"tpl","taps":[[90,1],[91,1]],"ks":[90,91],"n_":4},{"g":"VDY","cls":"tpl","taps":[[90,2],[91,2]],"ks":[90,91],"n_":5},{"g":"WVI","cls":"tpl","taps":[[90,7],[91,5]],"ks":[90,91],"n_":6},{"g":"BCC","cls":"tpl","taps":[[96,21],[97,21]],"ks":[96,97],"n_":7},{"g":"CCU","cls":"tpl","taps":[[96,13],[96,15],[97,13],[97,15]],"ks":[96,97],"n_":8},{"g":"FLY","cls":"tpl","taps":[[96,1],[97,1],[97,9]],"ks":[96,97],"n_":9},{"g":"JRE","cls":"tpl","taps":[[96,18],[97,10],[97,18],[97,20]],"ks":[96,97],"n_":10},{"g":"JXF","cls":"tpl","taps":[[96,8],[97,8]],"ks":[96,97],"n_":11},{"g":"MUY","cls":"tpl","taps":[[96,3],[96,7],[96,12],[96,14],[96,16],[96,23],[96,24],[97,3],[97,7],[97,12],[97,14],[97,16],[97,23],[97,24]],"ks":[96,97],"n_":12},{"g":"MZX","cls":"tpl","taps":[[96,0],[97,0]],"ks":[96,97],"n_":13},{"g":"WDH","cls":"tpl","taps":[[96,2],[97,2]],"ks":[96,97],"n_":14},{"g":"YYJ","cls":"tpl","taps":[[96,4],[97,4]],"ks":[96,97],"n_":15}]},{"id":"250820","ks":[108],"kind":"LONG","d0":"250820","d1":"250820","label":"250820","bus":[]},{"id":"251026","ks":[109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153],"kind":"LONG","d0":"251026","d1":"251029","label":"251026–1029","bus":[{"g":"LDQ","cls":"tpl","taps":[[109,6],[110,6],[111,6],[112,2],[113,6],[115,8],[116,6],[117,6],[119,4],[120,6],[121,8],[122,5],[123,6],[124,6],[125,6],[126,6],[127,6],[130,6],[131,6],[132,6],[133,6],[134,6],[135,7],[136,6],[138,4],[140,7],[141,7],[145,6],[146,6],[147,6],[148,6],[149,6],[150,6],[151,6],[152,6],[153,6]],"ks":[109,110,111,112,113,115,116,117,119,120,121,122,123,124,125,126,127,130,131,132,133,134,135,136,138,140,141,145,146,147,148,149,150,151,152,153],"n_":0},{"g":"LNB","cls":"tpl","taps":[[109,0],[110,0],[111,0],[114,0],[115,0],[116,0],[117,0],[118,0],[119,0],[120,0],[121,0],[122,0],[123,0],[124,0],[125,0],[126,0],[127,0],[128,0],[129,0],[130,0],[131,0],[132,0],[133,0],[134,0],[135,0],[137,0],[139,0],[145,0],[146,0],[147,0],[148,0],[149,0],[150,0],[151,0],[152,0],[153,0]],"ks":[109,110,111,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,137,139,145,146,147,148,149,150,151,152,153],"n_":1},{"g":"CQU","cls":"tpl","taps":[[109,5],[110,5],[111,5],[112,1],[113,4],[114,3],[115,6],[116,5],[117,5],[118,3],[119,3],[120,5],[122,4],[123,5],[124,5],[125,5],[126,5],[127,5],[130,5],[131,5],[133,5],[134,5],[136,5],[137,3],[138,3],[139,3],[145,5],[146,5],[147,5],[148,5],[149,5],[150,5],[151,5],[152,5],[153,5]],"ks":[109,110,111,112,113,114,115,116,117,118,119,120,122,123,124,125,126,127,130,131,133,134,136,137,138,139,145,146,147,148,149,150,151,152,153],"n_":2},{"g":"ITJ","cls":"tpl","taps":[[109,3],[110,3],[111,3],[113,1],[114,1],[115,3],[116,3],[117,3],[118,1],[119,1],[120,3],[121,3],[123,3],[124,3],[125,3],[126,3],[127,3],[128,3],[130,3],[131,3],[132,3],[133,3],[134,3],[136,3],[137,1],[138,1],[139,1],[146,3],[147,3],[148,3],[149,3],[150,3],[151,3],[152,3],[153,3]],"ks":[109,110,111,113,114,115,116,117,118,119,120,121,123,124,125,126,127,128,130,131,132,133,134,136,137,138,139,146,147,148,149,150,151,152,153],"n_":3},{"g":"BZE","cls":"tpl","taps":[[109,4],[110,4],[111,4],[113,2],[114,2],[115,4],[116,4],[118,2],[119,2],[120,4],[121,4],[123,4],[124,4],[125,4],[126,4],[128,4],[130,4],[131,4],[132,4],[133,4],[134,4],[136,4],[137,2],[138,2],[139,2],[145,4],[146,4],[147,4],[148,4],[149,4],[150,4],[151,4],[152,4],[153,4]],"ks":[109,110,111,113,114,115,116,118,119,120,121,123,124,125,126,128,130,131,132,133,134,136,137,138,139,145,146,147,148,149,150,151,152,153],"n_":4},{"g":"USE","cls":"tpl","taps":[[109,1],[110,1],[111,1],[115,1],[116,1],[120,1],[121,1],[123,1],[124,1],[125,1],[126,1],[127,1],[128,1],[129,1],[130,1],[131,1],[132,1],[133,1],[134,1],[135,1],[136,1],[145,1],[146,1],[147,1],[148,1],[149,1],[150,1],[151,1],[152,1],[153,1]],"ks":[109,110,111,115,116,120,121,123,124,125,126,127,128,129,130,131,132,133,134,135,136,145,146,147,148,149,150,151,152,153],"n_":5},{"g":"SCG","cls":"tpl","taps":[[109,2],[110,2],[111,2],[115,2],[116,2],[120,2],[123,2],[124,2],[125,2],[128,2],[130,2],[131,2],[132,2],[133,2],[134,2],[135,2],[136,2],[145,2],[146,2],[147,2],[148,2],[149,2],[151,2],[152,2],[153,2]],"ks":[109,110,111,115,116,120,123,124,125,128,130,131,132,133,134,135,136,145,146,147,148,149,151,152,153],"n_":6},{"g":"KMD","cls":"","taps":[[109,8],[115,13],[117,8],[120,8],[123,8],[124,8],[127,8],[128,8],[130,8],[131,8],[132,8],[133,8],[134,8],[135,9],[145,8],[146,8],[153,8]],"ks":[109,115,117,120,123,124,127,128,130,131,132,133,134,135,145,146,153],"n_":7},{"g":"HRB","cls":"own","taps":[[109,7],[124,7],[134,7]],"ks":[109,124,134],"n_":8},{"g":"GCT","cls":"","taps":[[110,7],[115,10],[126,7],[136,7],[147,7],[148,7],[149,7],[150,7],[151,7]],"ks":[110,115,126,136,147,148,149,150,151],"n_":9},{"g":"TOW","cls":"own","taps":[[110,8],[148,8]],"ks":[110,148],"n_":10},{"g":"DVT","cls":"","taps":[[112,0],[113,0],[138,0]],"ks":[112,113,138],"n_":11},{"g":"RWX","cls":"own","taps":[[112,3],[138,5]],"ks":[112,138],"n_":12},{"g":"DSP","cls":"own","taps":[[113,10],[151,8]],"ks":[113,151],"n_":13},{"g":"GCI","cls":"","taps":[[113,8],[119,5]],"ks":[113,119],"n_":14},{"g":"SHP","cls":"","taps":[[113,3],[113,5],[113,7],[113,9],[113,11],[115,5],[115,7],[115,9],[115,11]],"ks":[113,115],"n_":15},{"g":"ALX","cls":"","taps":[[114,4],[118,4],[137,4],[139,4],[142,4],[143,4]],"ks":[114,118,137,139,142,143],"n_":16},{"g":"KAB","cls":"","taps":[[114,5],[142,5],[144,5]],"ks":[114,142,144],"n_":17},{"g":"XGD","cls":"own","taps":[[116,7],[152,7]],"ks":[116,152],"n_":18},{"g":"OJW","cls":"","taps":[[117,2],[121,2],[127,2],[140,2],[141,2]],"ks":[117,121,127,140,141],"n_":19},{"g":"BCF","cls":"own","taps":[[117,7],[127,7],[140,8]],"ks":[117,127,140],"n_":20},{"g":"VRD","cls":"","taps":[[117,4],[127,4]],"ks":[117,127],"n_":21},{"g":"OTR","cls":"","taps":[[118,5],[141,14],[144,4]],"ks":[118,141,144],"n_":22},{"g":"GHB","cls":"own","taps":[[120,7],[146,7]],"ks":[120,146],"n_":23},{"g":"AHC","cls":"","taps":[[121,5],[135,4],[140,4],[141,4],[144,1]],"ks":[121,135,140,141,144],"n_":24},{"g":"HXG","cls":"own","taps":[[121,9],[149,8]],"ks":[121,149],"n_":25},{"g":"LSQ","cls":"own","taps":[[122,6],[132,7],[153,7]],"ks":[122,132,153],"n_":26},{"g":"OKP","cls":"own","taps":[[123,7],[145,7]],"ks":[123,145],"n_":27},{"g":"HMH","cls":"own","taps":[[126,8],[147,8]],"ks":[126,147],"n_":28},{"g":"INF","cls":"","taps":[[126,2],[150,2]],"ks":[126,150],"n_":29},{"g":"MEK","cls":"","taps":[[128,7],[140,13]],"ks":[128,140],"n_":30},{"g":"VHE","cls":"own","taps":[[133,7],[141,8]],"ks":[133,141],"n_":31},{"g":"UWN","cls":"","taps":[[140,0],[141,0],[142,0],[143,0],[144,0]],"ks":[140,141,142,143,144],"n_":32},{"g":"VEN","cls":"","taps":[[140,11],[141,11],[142,7],[142,8],[144,7],[144,8]],"ks":[140,141,142,144],"n_":33},{"g":"AFC","cls":"","taps":[[140,5],[141,5]],"ks":[140,141],"n_":34},{"g":"IRB","cls":"","taps":[[140,1],[141,1]],"ks":[140,141],"n_":35},{"g":"UFU","cls":"","taps":[[140,10],[141,10]],"ks":[140,141],"n_":36},{"g":"XVE","cls":"","taps":[[140,3],[141,3]],"ks":[140,141],"n_":37},{"g":"IFV","cls":"","taps":[[142,2],[143,2],[144,2]],"ks":[142,143,144],"n_":38},{"g":"YQY","cls":"","taps":[[142,3],[143,3],[144,3]],"ks":[142,143,144],"n_":39},{"g":"BHC","cls":"","taps":[[142,1],[143,1]],"ks":[142,143],"n_":40},{"g":"DTT","cls":"","taps":[[142,6],[144,6]],"ks":[142,144],"n_":41}]},{"id":"260419","ks":[154,155],"kind":"LONG","d0":"260419","d1":"260419","label":"260419","bus":[{"g":"NZK","cls":"tpl","taps":[[154,4],[155,4]],"ks":[154,155],"n_":0},{"g":"UKO","cls":"tpl","taps":[[154,0],[155,0]],"ks":[154,155],"n_":1},{"g":"VJL","cls":"tpl","taps":[[154,2],[155,2]],"ks":[154,155],"n_":2},{"g":"YIA","cls":"tpl","taps":[[154,1],[155,1]],"ks":[154,155],"n_":3}]},{"id":"260812","ks":[156,157,158],"kind":"LONG","d0":"260812","d1":"260812","label":"260812","bus":[{"g":"RAU","cls":"tpl","taps":[[156,0],[157,0],[158,0]],"ks":[156,157,158],"n_":0},{"g":"AQC","cls":"tpl","taps":[[156,1],[157,1]],"ks":[156,157],"n_":1},{"g":"FNU","cls":"tpl","taps":[[156,2],[157,2]],"ks":[156,157],"n_":2}]},{"id":"261027","ks":[159,160,161,162],"kind":"LONG","d0":"261027","d1":"261029","label":"261027–1029","bus":[{"g":"AYQ","cls":"tpl","taps":[[159,5],[159,9],[160,3],[161,4]],"ks":[159,160,161],"n_":0},{"g":"WND","cls":"tpl","taps":[[159,2],[160,1],[161,1]],"ks":[159,160,161],"n_":1},{"g":"BOK","cls":"tpl","taps":[[159,4],[159,8],[161,3]],"ks":[159,161],"n_":2},{"g":"KGK","cls":"tpl","taps":[[159,3],[161,2]],"ks":[159,161],"n_":3},{"g":"NHE","cls":"tpl","taps":[[159,1],[159,7],[161,0]],"ks":[159,161],"n_":4},{"g":"TYW","cls":"tpl","taps":[[160,7],[161,7]],"ks":[160,161],"n_":5}]}],"stats":{"n":163,"eps":10,"buses":183,"gold":16,"span0":"240410","span1":"261029"}};
+const M = DATA.msgs, EP = DATA.eps;
+const EI = {}; EP.forEach((e, n) => { e.n_ = n; EI[e.id] = e; e.bus.forEach(b => { b.ep = e.id; }); });
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let CUR = null, VIEW = 'circ', PLAY = null, PIN = null, PICKED = false;
+try { VIEW = localStorage.getItem('c274-view') || 'circ'; } catch (e) {}
+const ja = () => document.documentElement.classList.contains('show-jp');
+const tr = (en, j) => ja() ? j : en;
+const biI = (en, j) => `<span class="bi-i"><span class="en">${en}</span><span class="jp" lang="ja">${j}</span></span>`;
+const svgT = (attrs, en, j) => `<text ${attrs.replace('class="', 'class="en ')}>${en}</text><text ${attrs.replace('class="', 'class="jp ')} lang="ja">${j}</text>`;
+const tt = (en, j) => `aria-label="${ja() ? j : en}" title="${ja() ? j : en}"`;
+const DJ = { MON: '月', TUE: '火', WED: '水', THU: '木', FRI: '金', SAT: '土', SUN: '日' };
+const DOWN = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+const dayOf = s => new Date(Date.UTC(2000 + +s.slice(0, 2), +s.slice(2, 4) - 1, +s.slice(4, 6)));
+const days = (a, b) => Math.round((dayOf(b) - dayOf(a)) / 864e5);
+const yearOf = s => 2000 + +s.slice(0, 2);
+const tip = document.getElementById('tip');
+function showTip(ev, h) {
+  tip.innerHTML = h; tip.style.display = 'block';
+  let x = ev.clientX + 14, y = ev.clientY + 16; const w = tip.offsetWidth, hh = tip.offsetHeight;
+  if (x + w > innerWidth - 8) x = ev.clientX - w - 10; if (y + hh > innerHeight - 8) y = ev.clientY - hh - 10;
+  tip.style.left = Math.max(4, x) + 'px'; tip.style.top = Math.max(4, y) + 'px';
+}
+const hideTip = () => { tip.style.display = 'none'; };
+const jump = y => { const d = document.documentElement, sb = d.style.scrollBehavior; d.style.scrollBehavior = 'auto'; (document.scrollingElement || d).scrollTop = y; d.style.scrollBehavior = sb; };
+const onB = () => document.body.classList.contains('on-b');
+// buses of the current episode, by message: k -> [{b, i}]; by group: g -> bus
+let BK = {}, BG = {};
+function indexBuses() {
+  BK = {}; BG = {};
+  if (!CUR) return;
+  CUR.bus.forEach(b => { BG[b.g] = b; b.taps.forEach(([k, i]) => (BK[k] = BK[k] || []).push({ b, i })); });
+}
+const busClassOf = (k, i) => { const m = M[k], g = m.g[i]; return g === m.own ? 'own' : (m.rp.includes(i) ? 'rp' : (BG[g] ? 'hot' : '')); };
+const clsName = b => b.cls === 'own' ? tr("the sender's own group", '送信側固有の組') : b.cls === 'tpl' ? tr('template', '雛形の組') : tr('shared', '共有');
+const cellsOf = (m, mark) => m.g.map((g, i) => `<i class="g${mark && mark(g, i) ? ' m' : ''}${g === m.own ? ' own' : ''}${m.rp.includes(i) ? ' rp' : ''}" data-g="${g}">${g}</i>`).join('');
+function chipTip(k) {
+  const m = M[k], bs = (BK[k] || []), nb = new Set(bs.map(x => x.b.g)).size, nown = bs.filter(x => x.b.cls === 'own').length;
+  return `<div class="th"><b>${m.d} ${m.w} ${m.t}</b> ${m.s}${m.via ? ' via ' + m.via : ''} · ${m.n} ${tr('groups', '組')} · ${tr(`${nb} on a bus`, `バス上 ${nb}`)}${nown ? tr(' · own group on a bus', ' · 固有の組もバス上') : ''}</div><div>${cellsOf(m, g => !!BG[g])}</div>`;
+}
+function busTip(b) {
+  const list = b.ks.slice(0, 8).map(k => `${M[k].t} ${M[k].s}`).join(' · ') + (b.ks.length > 8 ? tr(` · +${b.ks.length - 8} more`, ` · ほか${b.ks.length - 8}件`) : '');
+  return `<div class="th"><b class="${b.cls === 'own' ? 'gold' : ''}">${b.g}</b> ${clsName(b)} · ${b.ks.length} ${tr('messages', '件')}</div><div class="th">${list}</div>`;
+}
+
+// ================================================================ screen A
+function drawAtlas() {
+  const host = document.getElementById('atlas');
+  const W = Math.max(900, Math.floor(host.parentElement.clientWidth));
+  const LABW = 70, RP = 30, TOPH = 22, LN = 2.4;
+  const yA = yearOf(M[0].d), yZ = yearOf(M[M.length - 1].d);
+  const fx = t => LABW + t * (W - LABW - RP);
+  const X = s => { const d = dayOf(s), y = d.getUTCFullYear(), a = Date.UTC(y, 0, 1), b = Date.UTC(y + 1, 0, 1); return fx((d - a + 432e5) / (b - a)); };
+  const room = Math.max(360, innerHeight - host.getBoundingClientRect().top - 90);
+  const nY = yZ - yA + 1, CMAX = Math.max(30, Math.min(150, (room - 40) / nY - 60)), BW = 2.6, GAP = 14;
+  const nOn = {}, cx = {};
+  M.forEach((m, k) => { const q = nOn[m.d] = (nOn[m.d] || 0) + 1; cx[k] = X(m.d) - BW / 2 + (q - 1) * (BW + 1); });
+  const rows = {};
+  for (let y = yA; y <= yZ; y++) rows[y] = { segs: [] };
+  EP.forEach(e => e.bus.forEach(b => { const k0 = b.ks[0], k1 = b.ks[b.ks.length - 1]; rows[yearOf(M[k0].d)].segs.push({ b, x0: cx[k0] + BW / 2, x1: cx[k1] + BW / 2 }); }));
+  const MAXL = 22;
+  Object.values(rows).forEach(R => {
+    const ends = [];
+    R.segs.sort((p, q) => p.x0 - q.x0 || q.x1 - p.x1).forEach(s => {
+      let q = ends.findIndex(e => e < s.x0 - 2.5);
+      if (q < 0) { q = ends.length; ends.push(0); }
+      ends[q] = s.x1; s.lane = Math.min(q, MAXL - 1);
+    });
+    R.nl = Math.min(ends.length, MAXL);
+  });
+  let y = TOPH;
+  for (let yr = yA; yr <= yZ; yr++) { const R = rows[yr]; R.top = y; R.base = y + CMAX + 3; R.trk = R.base + 4; R.bot = R.trk + R.nl * LN + 18; y = R.bot + GAP; }
+  const H = y - GAP + 4;
+  let bg = '', g = '', fg = '', hits = '';
+  const MON = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+  for (let mo = 0; mo < 12; mo++) {
+    const x = fx(mo / 12), xn = fx((mo + 1) / 12);
+    bg += `<line class="at-m" x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${TOPH - 6}" y2="${H}"/>`;
+    bg += svgT(`class="at-mo" x="${((x + xn) / 2).toFixed(1)}" y="12" text-anchor="middle"`, MON[mo], `${mo + 1}月`);
+  }
+  for (let yr = yA; yr <= yZ; yr++) {
+    const R = rows[yr];
+    fg += `<text class="at-yr" x="${LABW - 12}" y="${(R.base - 2).toFixed(1)}" text-anchor="end">${yr}</text>`;
+    bg += `<line class="at-bl" x1="${LABW}" x2="${W - RP}" y1="${R.base + .5}" y2="${R.base + .5}"/>`;
+  }
+  EP.forEach(e => {
+    const xs = e.ks.map(k => cx[k]), R = rows[yearOf(e.d0)];
+    const x0 = Math.min(...xs) - 6, x1 = Math.max(...xs) + BW + 6, ng = e.bus.filter(b => b.cls === 'own').length;
+    g += `<rect class="at-band${PICKED && CUR === e ? ' on' : ''}" data-ep="${e.id}" x="${x0.toFixed(1)}" y="${R.top}" width="${(x1 - x0).toFixed(1)}" height="${R.bot - R.top}"/>`;
+    fg += `<text class="at-ep${PICKED && CUR === e ? ' on' : ''}" data-ep="${e.id}" x="${x0.toFixed(1)}" y="${R.bot - 4}">${e.label}${e.bus.length ? `<tspan class="at-n"> ${e.bus.length}${ng ? '·' + ng : ''}</tspan>` : ''}</text>`;
+    hits += `<rect class="at-hit" data-ep="${e.id}" x="${x0.toFixed(1)}" y="${R.top}" width="${(x1 - x0).toFixed(1)}" height="${R.bot - R.top}"><title>${e.label} · ${e.ks.length} ${tr('messages', '件')} · ${e.bus.length} ${tr('buses', 'バス')}</title></rect>`;
+  });
+  M.forEach((m, k) => {
+    const R = rows[yearOf(m.d)], h = Math.max(3, Math.min(CMAX, 3 + m.n * (CMAX / 26)));
+    g += `<rect class="at-c${m.rx ? ' rx' : ''}" x="${cx[k].toFixed(1)}" y="${(R.base - h).toFixed(1)}" width="${BW}" height="${h.toFixed(1)}"/>`;
+  });
+  Object.values(rows).forEach(R => R.segs.forEach(s => {
+    const yt = R.trk + s.lane * LN;
+    g += `<path class="at-tr ${s.b.cls}" d="M${s.x0.toFixed(1)} ${R.base + 1} V${yt.toFixed(1)} H${s.x1.toFixed(1)} V${R.base + 1}"/>`;
+  }));
+  host.innerHTML = `<svg class="atlas" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${bg}${g}${fg}${hits}</svg>`;
+  host.querySelectorAll('.at-hit').forEach(h => {
+    h.addEventListener('mouseenter', () => { if (!PICKED || CUR !== EI[h.dataset.ep]) { PICKED = true; select(h.dataset.ep, false); } });
+    h.addEventListener('click', () => select(h.dataset.ep, true));
+  });
+}
+function markAtlas() {
+  document.querySelectorAll('#atlas [data-ep]').forEach(e => e.classList.toggle('on', PICKED && !!CUR && e.dataset.ep === CUR.id));
+}
+
+// ================================================================ screen B
+const setUrl = () => { try { history.replaceState(null, '', onB() ? '?' + CUR.id : location.pathname); } catch (e) {} };
+function select(id, scroll, anim) {
+  stopReplay();
+  CUR = EI[id]; PIN = null; indexBuses();
+  setUrl(); markAtlas();
+  if (onB()) { closeSide(); drawWorkspace(anim); }
+  if (scroll) flipTo('b'); else if (onB()) jump(0);
+}
+function go(dn) { select(EP[(CUR.n_ + dn + EP.length) % EP.length].id, false, dn > 0 ? 'r' : 'l'); }
+function flipTo(where) {
+  const toB = where === 'b';
+  if (toB === onB()) { jump(0); return; }
+  if (!toB) { closeSide(); stopReplay(); }
+  if (toB) PICKED = true;
+  document.body.classList.toggle('on-b', toB);
+  jump(0); setUrl();
+  const el = document.getElementById(toB ? 'ws' : 'scrA');
+  el.classList.remove('in-up', 'in-down');
+  if (!reduced) { void el.offsetWidth; el.classList.add(toB ? 'in-up' : 'in-down'); }
+  if (toB) drawWorkspace(); else drawAtlas();
+}
+function drawWorkspace(anim) { drawBar(); drawView(anim); }
+function drawView(anim) {
+  document.getElementById('v-circ').hidden = VIEW !== 'circ';
+  document.getElementById('v-cal').hidden = VIEW !== 'cal';
+  if (VIEW === 'circ') drawCircuit(); else drawCalendar();
+  markSel();
+  const el = document.getElementById(VIEW === 'circ' ? 'circ' : 'cal');
+  el.classList.remove('anim-r', 'anim-l', 'anim-f');
+  if (anim && !reduced) { void el.offsetWidth; el.classList.add('anim-' + anim); }
+}
+function setView(v) {
+  if (v === VIEW) return;
+  stopReplay(); VIEW = v;
+  try { localStorage.setItem('c274-view', v); } catch (e) {}
+  paintBarRight(); drawView('f'); if (onB()) jump(0);
+}
+function drawBar() {
+  const e = CUR, prev = EP[(e.n_ - 1 + EP.length) % EP.length], next = EP[(e.n_ + 1) % EP.length], bar = document.getElementById('wsbar');
+  const ng = e.bus.filter(b => b.cls === 'own').length, nd = days(e.d0, e.d1) + 1, taps = e.bus.reduce((a, b) => a + b.taps.length, 0);
+  const scrub = `<div class="scrub">${EP.map(x => `<i data-ep="${x.id}" class="${x.bus.some(b => b.cls === 'own') ? 'g' : ''}${x === e ? ' on' : ''}"></i>`).join('')}</div>`;
+  bar.innerHTML =
+    `<button type="button" class="tc" data-up ${tt('all episodes (↑)', 'すべての出来事（↑）')}>▲</button>` +
+    `<button type="button" class="tc" data-go="-1" ${tt('previous episode (←)', '前の出来事（←）')}>◀ <span class="mono">${prev.label}</span></button>` +
+    `<span class="tc pr">${e.label}</span>` +
+    `<button type="button" class="tc" data-go="1" ${tt('next episode (→)', '次の出来事（→）')}><span class="mono">${next.label}</span> ▶</button>` +
+    `<span class="tc dates">${biI(`${e.ks.length} messages · ${nd} ${nd === 1 ? 'day' : 'days'} · ${e.bus.length} buses, ${taps} taps · ${ng} gold`, `${e.ks.length}件 · ${nd}日 · バス${e.bus.length}本、分岐${taps} · 金${ng}`)}</span>` +
+    `<span class="bar-r" id="bar-r"></span>` + scrub;
+  paintBarRight();
+  document.documentElement.style.setProperty('--barh', bar.offsetHeight + 'px');
+  bar.querySelector('[data-up]').addEventListener('click', () => flipTo('a'));
+  bar.querySelectorAll('.scrub i').forEach(i => i.addEventListener('click', () => { const x = EI[i.dataset.ep]; if (x !== CUR) select(x.id, false, x.n_ > CUR.n_ ? 'r' : 'l'); }));
+  bar.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => go(+b.dataset.go)));
+}
+function paintBarRight() {
+  const box = document.getElementById('bar-r'); if (!box) return;
+  box.innerHTML =
+    `<button type="button" class="tc on vt ${VIEW}" data-view ${tt('circuit / calendar (D)', '回路図 / 暦法（D）')}><span class="rp"><span class="vw-a">${biI('Circuit', '回路図')}</span><span class="vw-b">${biI('Calendar', '暦法')}</span></span></button>` +
+    `<button type="button" class="tc${PLAY ? ' on' : ''}" data-play ${tt('replay the episode (P)', '出来事を再生（P）')}><span class="rp"><span class="rp-a">▶ ${biI('Replay', '実行')}</span><span class="rp-b">■ ${biI('Stop', '停止')}</span></span></button>` +
+    `<button type="button" class="tc q" data-help ${tt('keys (?)', 'キー操作（?）')}><span class="qc">?</span></button>`;
+  box.querySelector('[data-view]').addEventListener('click', () => setView(VIEW === 'circ' ? 'cal' : 'circ'));
+  box.querySelector('[data-play]').addEventListener('click', replay);
+  box.querySelector('[data-help]').addEventListener('click', () => toggleHelp());
+}
+
+// ---- circuit: one column per message in airing order; one bus per shared group under the chips, a tap into each row
+const CW = 46, X0 = 16, TS = 6, SP = 3.2;
+function drawCircuit() {
+  const host = document.getElementById('circ');
+  const ks = CUR.ks, col = {}; ks.forEach((k, n) => col[k] = n);
+  const Lmax = Math.max(...ks.map(k => M[k].n));
+  const bs = CUR.bus;
+  // each bus takes a track; buses whose columns overlap take different tracks (the lowest free one)
+  const laneEnd = [];
+  bs.forEach(b => {
+    const g0 = col[b.ks[0]], g1 = col[b.ks[b.ks.length - 1]];
+    let q = laneEnd.findIndex(e => e < g0);
+    if (q < 0) { q = laneEnd.length; laneEnd.push(-1); }
+    laneEnd[q] = g1; b._lane = q;
+  });
+  const nLanes = laneEnd.length;
+  // a tap's riser sits in the gutter after its chip, one position per bus the chip is on, shallow tracks nearest the chip
+  const perChip = {};
+  bs.forEach(b => b.taps.forEach(([k, i]) => (perChip[k] = perChip[k] || []).push({ b, i })));
+  const busiest = Math.max(1, ...Object.values(perChip).map(v => v.length));
+  const pit = CW + 14 + busiest * SP, nk = ks.length;
+  const W = Math.max(X0 * 2 + (nk - 1) * pit + CW, host.clientWidth || 900);
+  const cx = n => X0 + n * ((nk > 1) ? Math.max(pit, (W - 2 * X0 - CW) / (nk - 1)) : 0);
+  const bar = document.getElementById('wsbar');
+  const availH = Math.max(320, innerHeight - bar.offsetHeight - 130);
+  const cw0 = host.clientWidth || 900, scaleW = Math.max(.6, Math.min(1, cw0 / W));
+  const yC = 60;
+  const SC = Math.max(9, Math.min(24, (availH / scaleW - yC - 24 - nLanes * TS) / Lmax));
+  const yTr = yC + Lmax * SC + 14, H = yTr + Math.max(0, nLanes - 1) * TS + 18;
+  Object.entries(perChip).forEach(([k, v]) => {
+    const gx0 = cx(col[k]) + CW;
+    v.sort((a, b) => a.b._lane - b.b._lane).forEach((t, q) => { t.x = gx0 + 6 + q * SP; });
+  });
+  let g = '', tg = '';
+  ks.forEach((k, n) => {
+    if (!n) return;
+    const dd = days(M[ks[n - 1]].d, M[k].d); if (!dd) return;
+    const x = (cx(n - 1) + CW + cx(n)) / 2;
+    g += svgT(`class="lbl gap" data-gk="${k}" x="${x.toFixed(1)}" y="10" text-anchor="middle"`, `+${dd}d`, `+${dd}日`);
+  });
+  bs.forEach(b => {
+    const yT = yTr + b._lane * TS, c = 3;
+    const taps = b.taps.map(([k, i]) => { const t = perChip[k].find(x => x.b === b && x.i === i); return { k, i, x: t.x, y: yC + (i + .5) * SC, xa: cx(col[k]) + CW }; });
+    const x0 = taps[0].x, x1 = taps[taps.length - 1].x;
+    let d = `M${x0.toFixed(1)} ${yT} H${x1.toFixed(1)}`;
+    taps.forEach(t => { d += ` M${t.xa.toFixed(1)} ${t.y.toFixed(1)} H${t.x.toFixed(1)} V${(yT - c).toFixed(1)} L${(t.x + c).toFixed(1)} ${yT}`; });
+    const dots = taps.map(t => `<circle class="pad" cx="${t.x.toFixed(1)}" cy="${t.y.toFixed(1)}" r="1.6"/>`).join('');
+    tg += `<g class="bus ${b.cls}" data-b="${b.n_}"><path class="halo" d="${d}"/><path class="trace" d="${d}"/>${dots}` +
+          `<text class="bl" x="${(x1 + 5).toFixed(1)}" y="${yT + 3}">${b.g}</text><path d="${d}" stroke="transparent" stroke-width="7" fill="none"/></g>`;
+  });
+  const showText = SC * scaleW >= 9;
+  ks.forEach(k => {
+    const m = M[k], x = cx(col[k]);
+    let c = `<g class="chip" data-k="${k}">`;
+    c += `<text class="lbl" x="${x + CW / 2}" y="22" text-anchor="middle">${m.d}</text>` +
+         svgT(`class="lbl dow" x="${x + CW / 2}" y="34" text-anchor="middle"`, `${m.w} ${m.t}`, `${DJ[m.w]} ${m.t}`) +
+         `<text class="lbl who" x="${x + CW / 2}" y="48" text-anchor="middle" font-size="${m.s.length > 8 ? 8.5 : 10}">${m.s}</text>`;
+    m.g.forEach((gr, i) => {
+      const y = yC + i * SC, cls = busClassOf(k, i);
+      c += `<rect class="seg ${cls}" data-i="${i}" data-g="${gr}" x="${x}" y="${y.toFixed(1)}" width="${CW}" height="${SC.toFixed(1)}"/>`;
+      if (showText) c += `<text class="gt ${cls}" x="${x + CW / 2}" y="${(y + SC / 2 + 3.5).toFixed(1)}" text-anchor="middle">${gr}</text>`;
+    });
+    c += `</g>`;
+    g += c;
+  });
+  host.innerHTML = `<svg class="circ" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="min-width:${Math.round(W * .6)}px">${g}${tg}</svg>`;
+  wireSvg(host.querySelector('svg'));
+}
+
+// ---- calendar: weeks as rows, each message a card of its groups; each bus chained card to card through the streets
+function drawCalendar() {
+  const host = document.getElementById('cal');
+  const ks = CUR.ks;
+  const d0 = dayOf(CUR.d0), d1 = dayOf(CUR.d1);
+  const mon = d => { const x = new Date(d); x.setUTCDate(x.getUTCDate() - ((x.getUTCDay() + 6) % 7)); return x; };
+  const w0 = mon(d0), nW = Math.round((mon(d1) - w0) / 6048e5) + 1;
+  const byDay = {}; ks.forEach(k => (byDay[M[k].d] = byDay[M[k].d] || []).push(k));
+  const fmt = d => `${String(d.getUTCFullYear()).slice(2)}${String(d.getUTCMonth() + 1).padStart(2, '0')}${String(d.getUTCDate()).padStart(2, '0')}`;
+  const XL = 70, CARD = 56, GX = 14, RH = 11, TOP = 24, ST = 14;
+  const colN = [0, 0, 0, 0, 0, 0, 0];
+  for (let w = 0; w < nW; w++) for (let c = 0; c < 7; c++) { const d = new Date(w0); d.setUTCDate(d.getUTCDate() + w * 7 + c); colN[c] = Math.max(colN[c], (byDay[fmt(d)] || []).length); }
+  const colW = colN.map(n => n ? n * (CARD + GX) + GX + ST : 28);
+  const xSt = c => XL + colW.slice(0, c).reduce((a, b) => a + b, 0);
+  const W = Math.max(xSt(7) + 10, host.clientWidth || 900);
+  let g = '', y = TOP, pos = {}, weeks = [];
+  for (let c = 0; c < 7; c++) g += svgT(`class="dh" x="${xSt(c) + colW[c] / 2}" y="14" text-anchor="middle"`, DOWN[c], DJ[DOWN[c]]);
+  let run = 0;
+  for (let w = 0; w < nW; w++) {
+    const dd = []; let any = false;
+    for (let c = 0; c < 7; c++) { const d = new Date(w0); d.setUTCDate(d.getUTCDate() + w * 7 + c); dd.push(fmt(d)); if (byDay[fmt(d)]) any = true; }
+    if (!any) { run++; continue; }
+    if (run) { g += svgT(`class="wk e" x="${XL - 8}" y="${y + 12}" text-anchor="end"`, `${run} ${run === 1 ? 'week' : 'weeks'}`, `${run}週`); y += 18; run = 0; }
+    const tall = Math.max(...dd.map(d => (byDay[d] || []).length ? Math.max(...byDay[d].map(k => M[k].n)) : 0));
+    const rowH = 22 + tall * RH + 10;
+    g += `<text class="wk" x="${XL - 8}" y="${y + 14}" text-anchor="end">${dd[0]}</text>`;
+    for (let c = 0; c < 7; c++) {
+      (byDay[dd[c]] || []).forEach((k, q) => {
+        const m = M[k], x = xSt(c) + GX + q * (CARD + GX);
+        pos[k] = { x, y, w: CARD };
+        let c2 = `<g class="card" data-k="${k}"><rect class="cbg" x="${x}" y="${y}" width="${CARD}" height="${20 + m.n * RH + 6}"/>`;
+        c2 += `<text class="ch" x="${x + CARD / 2}" y="${y + 11}" text-anchor="middle">${m.t}</text><text class="ch" x="${x + CARD / 2}" y="${y + 20}" text-anchor="middle" font-size="8">${m.s.length > 9 ? m.s.slice(0, 8) + '…' : m.s}</text>`;
+        m.g.forEach((gr, i) => { const cls = busClassOf(k, i); c2 += `<text class="cg ${cls}" data-g="${gr}" x="${x + CARD / 2}" y="${y + 20 + (i + 1) * RH - 1}" text-anchor="middle">${gr}</text>`; });
+        g += c2 + '</g>';
+      });
+    }
+    weeks.push({ y, h: rowH }); y += rowH + 10;
+  }
+  const H = y + 6;
+  // each bus: one wire from each tap to the next, down into the street under the week, across, up or down beside the next card
+  let tg = '';
+  const lanes = {};
+  CUR.bus.forEach(b => {
+    let d = '';
+    for (let n = 1; n < b.taps.length; n++) {
+      const [ka, ia] = b.taps[n - 1], [kb, ib] = b.taps[n];
+      if (ka === kb) continue;
+      const a = pos[ka], c = pos[kb]; if (!a || !c) continue;
+      const ya = a.y + 20 + (ia + .5) * RH, yb = c.y + 20 + (ib + .5) * RH;
+      const wkA = weeks.find(w => w.y === a.y), lane = (lanes[a.y] = (lanes[a.y] || 0) + 1);
+      const yStreet = wkA.y + wkA.h + 2 + (lane % 4) * 2.2;
+      const xa = a.x + a.w + 3 + (lane % 5) * 2, xb = c.x - 3 - (lane % 5) * 2;
+      d += `M${a.x + a.w} ${ya.toFixed(1)} H${xa} V${yStreet.toFixed(1)} H${xb} V${yb.toFixed(1)} H${c.x}`;
+    }
+    if (d) tg += `<g class="bus ${b.cls}" data-b="${b.n_}"><path class="halo" d="${d}"/><path class="trace" d="${d}"/><path d="${d}" stroke="transparent" stroke-width="7" fill="none"/></g>`;
+  });
+  host.innerHTML = `<svg class="cal" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="min-width:${Math.round(W * .85)}px">${g}${tg}</svg>`;
+  wireSvg(host.querySelector('svg'));
+}
+
+// ---- hover: a chip lights its buses; a bus lights its messages; a row lights its group's bus
+function lightBuses(bset, kset) {
+  document.querySelectorAll('#ws .bus').forEach(t => t.classList.toggle('ns', !bset.has(+t.dataset.b)));
+  document.querySelectorAll('#ws .chip, #ws .card').forEach(c => c.classList.toggle('ns', !!kset && !kset.has(+c.dataset.k)));
+}
+function unfocus() { document.querySelectorAll('#ws .ns').forEach(e => e.classList.remove('ns')); }
+function wireSvg(svg) {
+  svg.querySelectorAll('.chip, .card').forEach(c => {
+    const k = +c.dataset.k;
+    c.addEventListener('mouseenter', ev => { lightBuses(new Set((BK[k] || []).map(x => x.b.n_)), null); showTip(ev, chipTip(k)); });
+    c.addEventListener('mousemove', ev => {
+      const seg = ev.target.closest('[data-g]'), b = seg && BG[seg.dataset.g];
+      if (b) { lightBuses(new Set([b.n_]), new Set(b.ks)); showTip(ev, busTip(b)); }
+      else { lightBuses(new Set((BK[k] || []).map(x => x.b.n_)), null); showTip(ev, chipTip(k)); }
+    });
+    c.addEventListener('mouseleave', () => { unfocus(); hideTip(); });
+    c.addEventListener('click', ev => { hideTip(); const seg = ev.target.closest('[data-g]'), b = seg && BG[seg.dataset.g]; if (b) openBus(b); else openChip(k); });
+  });
+  svg.querySelectorAll('.bus').forEach(t => {
+    const b = CUR.bus[+t.dataset.b];
+    t.addEventListener('mouseenter', ev => { lightBuses(new Set([b.n_]), new Set(b.ks)); showTip(ev, busTip(b)); });
+    t.addEventListener('mousemove', ev => showTip(ev, busTip(b)));
+    t.addEventListener('mouseleave', () => { unfocus(); hideTip(); });
+    t.addEventListener('click', () => { hideTip(); openBus(b); });
+  });
+}
+function markSel() {
+  document.querySelectorAll('#ws .bus').forEach(t => t.classList.toggle('sel', !!PIN && PIN.b !== undefined && +t.dataset.b === PIN.b));
+  document.querySelectorAll('#ws .card').forEach(c => c.classList.toggle('sel', !!PIN && PIN.k !== undefined && +c.dataset.k === PIN.k));
+}
+
+// ---- the panel
+function sideOpen(html) {
+  const side = document.getElementById('side'), ws = document.getElementById('ws');
+  side.innerHTML = html; side.hidden = false; ws.classList.add('panel-on');
+  side.querySelector('[data-x]').addEventListener('click', closeSide);
+  side.querySelectorAll('[data-k]').forEach(a => a.addEventListener('click', ev => { ev.stopPropagation(); const k2 = +a.dataset.k; if (M[k2].ep !== CUR.id) select(M[k2].ep, false); openChip(k2); }));
+  side.querySelectorAll('.g[data-g]').forEach(c => c.addEventListener('click', () => { const b = BG[c.dataset.g]; if (b) openBus(b); }));
+  markSel();
+  if (VIEW === 'circ') drawCircuit(); else drawCalendar(); markSel();
+}
+const closeBtn = () => `<button type="button" class="tc x" data-x ${tt('close (Esc)', '閉じる（Esc）')}>×</button>`;
+function openBus(b) {
+  PIN = { b: b.n_ };
+  const rows = b.ks.map(k => { const m = M[k]; return `<div class="pr-row"><span class="pl" data-k="${k}">${m.d} ${m.t} ${m.s}</span><span class="cs">${cellsOf(m, g => g === b.g)}</span></div>`; }).join('');
+  const where = M[b.ks[0]].all[b.g] - b.ks.length;
+  sideOpen(`<div class="ph"><b class="${b.cls === 'own' ? 'gold' : ''}">${b.g}</b><span class="dim">${clsName(b)} · ${b.ks.length} ${tr('messages in this episode', '件（この出来事）')}${where ? tr(` · ${where} elsewhere`, ` · 他に${where}件`) : ''}</span><span class="sp"></span>${closeBtn()}</div>${rows}`);
+}
+function openChip(k) {
+  PIN = { k };
+  const m = M[k], bs = BK[k] || [];
+  const cells = m.g.map((g, i) => { const b = BG[g], n = b ? b.ks.length : 0; return `<i class="g${b ? ' m' : ''}${g === m.own ? ' own' : ''}${m.rp.includes(i) ? ' rp' : ''}" data-g="${g}">${g}${n > 1 ? `<i>${n}</i>` : ''}</i>`; }).join('');
+  const others = m.sh.map(t => `<a data-k="${t[0]}">${M[t[0]].s} ${M[t[0]].d}${M[t[0]].ep !== m.ep ? '*' : ''} <span class="mono">${t[1]}</span></a>`).join(' · ');
+  const nb = new Set(bs.map(x => x.b.g)).size;
+  sideOpen(`<div class="ph"><b>${m.s} ${m.d}</b><span class="dim">${m.w} ${m.t} · ${m.n} ${tr('groups', '組')} · ${nb} ${tr('on a bus', 'バス上')}</span><span class="sp"></span>${closeBtn()}</div>` +
+    `<div class="pr-row"><span class="cs">${cells}</span></div>` +
+    `<div class="pf">${biI('The number on a group is the number of messages of this episode that carry it, and clicking a group lists all of them.', '組の右上の数字はこの出来事でその組を持つ件数。組をクリックで一覧')}</div>` +
+    (others ? `<div class="pf">${biI('shares groups with', '組を共有する相手')}: ${others}${m.sh.some(t => M[t[0]].ep !== m.ep) ? biI(' · * = another episode', ' · * = 別の出来事') : ''}</div>` : ''));
+}
+function closeSide() {
+  const side = document.getElementById('side'), ws = document.getElementById('ws');
+  if (side.hidden) { PIN = null; return; }
+  side.hidden = true; ws.classList.remove('panel-on'); PIN = null;
+  if (onB()) { if (VIEW === 'circ') drawCircuit(); else drawCalendar(); }
+  markSel();
+}
+
+// ---- replay: chips in airing order; a bus appears with the second message on it
+function stopReplay() {
+  if (!PLAY) return;
+  clearTimeout(PLAY.timer);
+  PLAY.svg.querySelectorAll('.chip, .card, .bus, [data-gk]').forEach(e => { e.style.opacity = ''; e.style.transition = ''; e.classList.remove('flash'); });
+  PLAY = null; paintBarRight();
+}
+function replay() {
+  if (PLAY) { stopReplay(); return; }
+  closeSide(); unfocus(); hideTip();
+  if (onB()) jump(0); else flipTo('b');
+  const host = document.getElementById(VIEW === 'circ' ? 'circ' : 'cal'), svg = host.querySelector('svg'); if (!svg) return;
+  const chips = {}; svg.querySelectorAll('.chip, .card').forEach(c => { chips[c.dataset.k] = c; c.style.opacity = '0'; });
+  const buses = [...svg.querySelectorAll('.bus')].map(t => { t.style.opacity = '0'; return { t, b: CUR.bus[+t.dataset.b] }; });
+  svg.querySelectorAll('[data-gk]').forEach(t => t.style.opacity = '0');
+  PLAY = { svg, timer: null, n: 0 }; paintBarRight();
+  const ks = CUR.ks, fade = reduced ? '' : 'opacity .35s ease';
+  const step = () => {
+    if (!PLAY) return;
+    if (PLAY.n >= ks.length) { PLAY.timer = setTimeout(stopReplay, 1200); return; }
+    const k = ks[PLAY.n];
+    if (chips[k]) { chips[k].style.transition = fade; chips[k].style.opacity = '1'; }
+    svg.querySelectorAll(`[data-gk="${k}"]`).forEach(t => { t.style.transition = fade; t.style.opacity = '1'; });
+    buses.filter(x => x.b.ks[1] === k).forEach(x => { x.t.style.transition = fade; x.t.style.opacity = '1'; x.t.classList.add('flash'); setTimeout(() => x.t.classList.remove('flash'), 750); });
+    const gap = PLAY.n + 1 < ks.length ? days(M[k].d, M[ks[PLAY.n + 1]].d) : 0;
+    PLAY.n++; PLAY.timer = setTimeout(step, 420 + Math.min(gap, 21) * 40);
+  };
+  step();
+}
+
+// ---- keys
+function toggleHelp(show) {
+  const h = document.getElementById('help');
+  show = show === undefined ? h.hidden : show;
+  if (show) {
+    const K = [['Enter ↓', 'open the chosen episode', '選んだ出来事を開く'], ['↑', 'back to the timeline', '時系列に戻る'], ['← →', 'previous / next episode', '前 / 次の出来事'],
+               ['D', 'circuit / calendar', '回路図 / 暦法'], ['P', 'replay the episode', '出来事を再生'], ['Esc', 'close the panel / this list', '盤・この一覧を閉じる'],
+               ['J', '日本語 / English', '日本語 / English'], ['A', 'light / dark', 'ライト / ダーク']];
+    h.innerHTML = `<div class="hh">${biI('Keys', 'キー操作')}<button type="button" class="tc x" data-x>×</button></div><div class="bi"><div class="hk en">${K.map(([k, en]) => `<b>${k}</b><span>${en}</span>`).join('')}</div><div class="hk jp" lang="ja">${K.map(([k, , j]) => `<b>${k}</b><span>${j}</span>`).join('')}</div></div>`;
+    h.querySelector('[data-x]').addEventListener('click', () => toggleHelp(false));
+  }
+  h.hidden = !show;
+}
+document.addEventListener('keydown', ev => {
+  if (ev.defaultPrevented || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+  const t = ev.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+  const k = ev.key;
+  if (k === 'Escape') { ev.preventDefault(); const h = document.getElementById('help'); if (!h.hidden) toggleHelp(false); else if (PIN) closeSide(); else if (PLAY) stopReplay(); return; }
+  if (k === 'ArrowLeft' || k === 'ArrowRight') { ev.preventDefault(); if (!CUR) { PICKED = true; select(EP[0].id, false); return; } go(k === 'ArrowRight' ? 1 : -1); return; }
+  if (k === 'ArrowDown' || k === 'Enter') { if (!CUR) { PICKED = true; CUR = EP[0]; indexBuses(); markAtlas(); } ev.preventDefault(); flipTo('b'); return; }
+  if (k === 'ArrowUp') { ev.preventDefault(); flipTo('a'); return; }
+  const kk = k.toLowerCase();
+  if (kk === 'd' && onB()) { ev.preventDefault(); setView(VIEW === 'circ' ? 'cal' : 'circ'); }
+  else if (kk === 'p') { ev.preventDefault(); if (!CUR) { PICKED = true; CUR = EP[0]; indexBuses(); } replay(); }
+  else if (k === '?' || k === '/') { ev.preventDefault(); toggleHelp(); }
+}, true);
+document.querySelector('.wrap').setAttribute('data-own-arrows', '');
+
+// ---- start: ?<episode id> opens that episode
+const want = (location.search.slice(1) || '').toLowerCase();
+if (want && EI[want]) { CUR = EI[want]; PICKED = true; indexBuses(); document.body.classList.add('on-b'); drawWorkspace(); markAtlas(); }
+else drawAtlas();
+let rz = null, lastW = innerWidth;
+addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (innerWidth === lastW) return; lastW = innerWidth; if (onB()) drawView(); else drawAtlas(); }, 120); });
+document.addEventListener('langchange', () => { if (onB()) drawBar(); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (onB()) drawView(); else drawAtlas(); });
+</script>
+<script>
+// floating controls: language (EN / 日本語), light / dark, back to top. Choices are kept across the HFGCS pages.
+(function () {
+  var d = document.documentElement, body = document.body;
+  var lb = document.querySelector('.fab .lang-btn'), tb = document.querySelector('.fab .theme-btn'), up = document.querySelector('.totop');
+  var T = {en: d.getAttribute('data-title-en'), ja: d.getAttribute('data-title-ja')};
+  function ja() { return d.classList.contains('show-jp'); }
+  function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function paint() {
+    var j = ja(), light = d.getAttribute('data-theme') === 'light';
+    lb.title = j ? 'Show in English' : '日本語で表示';      // both labels live in the button; CSS shows one
+    tb.title = j ? (light ? 'ダークモード' : 'ライトモード') : (light ? 'Dark mode' : 'Light mode');
+    up.title = j ? 'ページの先頭へ' : 'Back to top';
+    up.setAttribute('aria-label', up.title);
+    if (T.en && T.ja) document.title = j ? T.ja : T.en;
+  }
+  function setLang(j) {
+    // <html lang> is left alone: changing it makes the browser re-pick fonts for untagged text, which shifts things.
+    // Japanese text carries its own lang="ja".
+    d.classList.toggle('show-jp', j); body.classList.toggle('show-jp', j);
+    if (typeof window.hfgcsSetLang === 'function') { try { window.hfgcsSetLang(j ? 'jp' : 'en'); } catch (e) {} }
+    paint();
+    document.dispatchEvent(new Event('langchange'));
+  }
+
+  // Keep the reader's place when the language flips. The element at a line just under the controls stays at the same
+  // height: its other-language twin when it sits in an .en/.jp block (paired child by child when both blocks have the
+  // same structure, by proportion otherwise), or the same element when it is shared by both languages.
+  function clamp(x) { return Math.min(1, Math.max(0, x)); }
+  function twinOf(w, cls) {
+    for (var s = w.nextElementSibling; s; s = s.nextElementSibling) if (s.classList.contains(cls)) return s;
+    for (s = w.previousElementSibling; s; s = s.previousElementSibling) if (s.classList.contains(cls)) return s;
+    return null;
+  }
+  function anchorBefore() {
+    if (window.scrollY < 4) return null;
+    var y0 = 90, main = document.querySelector('.wrap, .content, main') || body;
+    var x = Math.max(4, Math.min(window.innerWidth - 4, main.getBoundingClientRect().left + 40));
+    var el = document.elementFromPoint(x, y0);
+    if (!el || el.closest('.fab, .totop')) return null;
+    var cur = ja() ? 'jp' : 'en', oth = ja() ? 'en' : 'jp';
+    var w = el.closest('.' + cur);
+    while (w && getComputedStyle(w).display.indexOf('inline') === 0) w = w.parentElement && w.parentElement.closest('.' + cur);
+    var w2 = w && twinOf(w, oth);
+    if (w && w2) {
+      var top = el === w ? null : el;
+      while (top && top.parentElement !== w) top = top.parentElement;
+      if (!top) top = Array.prototype.find.call(w.children, function (c) { return c.getBoundingClientRect().bottom >= y0; }) || null;
+      var i = top ? Array.prototype.indexOf.call(w.children, top) : -1;
+      var same = i >= 0 && w.children.length === w2.children.length && w2.children[i].tagName === top.tagName;
+      var node = same ? top : w, r = node.getBoundingClientRect();
+      return {y0: Math.max(y0, r.top), frac: r.height ? clamp((y0 - r.top) / r.height) : 0,
+              find: function () { return same ? w2.children[i] : w2; }};
+    }
+    var n = el.closest('.board') || el.closest('section, .msg, .viewer, p, li, h1, h2, h3, nav, table, figure, div') || el;
+    while (n && n !== body && n.closest('.' + cur)) n = n.parentElement;   // a language-only element: use what holds it
+    if (!n || n === body || n === d) return null;
+    var rr = n.getBoundingClientRect();
+    return {y0: Math.max(y0, rr.top), frac: rr.height ? clamp((y0 - rr.top) / rr.height) : 0, find: function () { return n; }};
+  }
+  function anchorAfter(a) {
+    var t = a && a.find();
+    if (!t || !t.isConnected) return;
+    var r = t.getBoundingClientRect(), dy = r.top + a.frac * r.height - a.y0;
+    if (Math.abs(dy) < 1) return;
+    var sb = d.style.scrollBehavior; d.style.scrollBehavior = 'auto';
+    window.scrollBy(0, dy); d.style.scrollBehavior = sb;
+  }
+
+  lb.addEventListener('click', function () {
+    var j = !ja(), a = anchorBefore();
+    setLang(j); save('hfgcs-lang', j ? 'ja' : 'en');
+    anchorAfter(a);
+  });
+  tb.addEventListener('click', function () {
+    var n = d.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    d.setAttribute('data-theme', n); save('hfgcs-theme', n); paint();
+    document.dispatchEvent(new Event('themechange'));
+  });
+  up.addEventListener('click', function () { window.scrollTo({top: 0, behavior: 'smooth'}); });
+  // j, n or e flips the language and a or d the light / dark theme, as the two buttons do. Left alone: keys typed into
+  // a field, held keys, keys with Cmd / Ctrl / Alt, and keys the page has already used (a gallery's type-to-search,
+  // or the A of the index's Konami code).
+  document.addEventListener('keydown', function (e) {
+    if (e.defaultPrevented || e.repeat || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
+    var t = e.target;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+    var k = (e.key || '').toLowerCase();
+    if (k === 'j' || k === 'n' || k === 'e') { e.preventDefault(); lb.click(); }
+    else if (k === 'a' || k === 'd') { e.preventDefault(); tb.click(); }
+  });
+  function sc() { up.classList.toggle('on', window.scrollY > 400); }
+  window.addEventListener('scroll', sc, {passive: true}); sc();
+  if (window.matchMedia) matchMedia('(prefers-color-scheme: light)').addEventListener('change', function (e) {
+    var s = null; try { s = localStorage.getItem('hfgcs-theme'); } catch (x) {}
+    if (!s) { d.setAttribute('data-theme', e.matches ? 'light' : 'dark'); paint(); document.dispatchEvent(new Event('themechange')); }
+  });
+  if (ja()) setLang(true); else { body.classList.remove('show-jp'); paint(); }
+})();
+</script>
+</body>
+</html>
