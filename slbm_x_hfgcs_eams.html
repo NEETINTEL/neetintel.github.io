@@ -402,6 +402,7 @@ document.addEventListener('mousemove',function(e){var t=e.target.closest&&e.targ
     var zin = pn.querySelector('.zin'), zout = pn.querySelector('.zout');
     var tl = document.querySelector('#' + D.id + ' svg.tl'), cur = tl && tl.querySelector('.cur');
     var W = D.W, H = D.H, Z = {k: 1, x: 0, y: 0}, ZMAX = 80, tNow = null, playT = null;
+    var r0 = D.views[0][1], kAll = Math.max(1, Math.min(ZMAX, Math.min(W / (r0[2] - r0[0]), H / (r0[3] - r0[1]))));   // the opening fit
     function apply() {
       Z.k = Math.max(1, Math.min(ZMAX, Z.k));
       Z.x = Math.min(0, Math.max(W - Z.k * W, Z.x)); Z.y = Math.min(0, Math.max(H - Z.k * H, Z.y));
@@ -450,10 +451,10 @@ document.addEventListener('mousemove',function(e){var t=e.target.closest&&e.targ
     }
     function drawIcons() {
       gi.textContent = '';
-      var inv = 1 / Z.k;
+      var inv = 1 / Z.k, showOrbit = Z.k > kAll * 1.05;   // orbit labels only once the map is zoomed in past the opening view (user 261206)
       D.planes.forEach(function (p) {
         p.loops.forEach(function (l) {
-          if (tNow !== null && tNow < l[2]) return;
+          if (!showOrbit || (tNow !== null && tNow < l[2])) return;
           var g = mk('g', {transform: 'translate(' + l[0] + ' ' + l[1] + ') scale(' + inv + ')'}, gi);
           var t = mk('text', {'class': 'tlab en', x: 0, y: -8, 'text-anchor': 'middle'}, g);
           t.textContent = p.hex + ' orbit ' + hm(l[2]) + ' to ' + hm(l[3]);
