@@ -69,6 +69,9 @@ button.chip b{color:var(--series)}
 .zoomctl{position:absolute;top:8px;left:8px;background:var(--panel)}
 .zoomctl button{font:600 13px/1 var(--sans);padding:5px 11px;color:var(--ink)}
 .zoomctl button:disabled{opacity:.4;cursor:default;background:none}
+.e4ctl{position:absolute;top:8px;right:8px;background:var(--panel)}
+.e4ctl button{font:600 13px/1 var(--sans);letter-spacing:.04em;padding:5px 11px;color:var(--ink-2)}
+.e4ctl button[aria-pressed=true]:enabled{background:var(--seg-on);color:var(--ink-strong)}
 #map{cursor:grab;user-select:none;-webkit-user-select:none}
 #map.drag{cursor:grabbing}
 #map .landp,#map .lakep,#map .borderp,#map .resp,#map .pathl,#map .trk,#map .loopc{vector-effect:non-scaling-stroke}
@@ -178,6 +181,7 @@ html:root[data-theme="light"]{--fab-bg:rgba(243,245,247,.94);--fab-line:var(--ha
 html .fab button,html .totop{font-family:var(--sans);font-size:12.5px;letter-spacing:.05em;padding:6px 13px}
 html .fab button:hover,html .totop:hover{color:var(--ink)}
 
+
 </style>
 <!-- hfgcs controls --><div class="fab" lang="en" role="group" aria-label="Language and theme"><button type="button" class="lang-btn"><span class="lb-ja" lang="ja">&#x65E5;&#x672C;&#x8A9E;</span><span class="lb-en">EN</span></button><button type="button" class="theme-btn"><span class="tb-sun">&#x2600;</span><span class="tb-moon">&#x263E;</span></button></div>
 <button type="button" class="totop" lang="en" aria-label="Back to top">&#x2191;</button><!-- /hfgcs controls -->
@@ -201,6 +205,7 @@ html .fab button:hover,html .totop:hover{color:var(--ink)}
       <g id="g-geo"><g id="g-land"></g><g id="g-res"></g><g id="g-trk"></g><g id="g-loop"></g></g><g id="g-lab"></g><g id="g-icons"></g><circle id="hov" class="hov" r="6" style="display:none"/>
     </svg>
     <div class="seg zoomctl"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">&minus;</button><button type="button" id="zreset"><span class="bi-i"><span class="en">RESET</span><span class="jp" lang="ja">リセット</span></span></button></div>
+    <div class="seg e4ctl"><button type="button" id="e4" aria-pressed="false" title="E-4Bs on the map"><span class="bi-i"><span class="en">E-4Bs</span><span class="jp" lang="ja">E-4B</span></span></button></div>
     </div>
     <div class="scrub"><div class="seg"><button type="button" id="play" aria-label="Play">&#x25B6;</button></div><input type="range" id="tslider" min="0" max="1440" step="1" value="1440" aria-label="Time"><span class="tlabel" id="tlabel"></span></div>
     <div class="legendline" id="legend"></div>
@@ -349,14 +354,15 @@ html .fab button:hover,html .totop:hover{color:var(--ink)}
   // ---------------------------------------------------------------- the map
   // g-geo (land, reservations, tracks, loop rings) is drawn once in the map's own pixels and moved by zoom and drag as one;
   // g-lab (labels, dots, aircraft) is redrawn on top in screen pixels so it keeps its size. tNow: null = the whole day, else
-  // seconds from the day's start (the time slider)
-  var Z = {k: 1, x: 0, y: 0}, ZMAX = 16, tNow = null, narrow = false, T0 = 0, resEls = [], pathLegs = [], allPts = [], picked = null;
+  // seconds from the day's start (the time slider). showE4: E-4Bs on the map, off to begin with (user, 12-10)
+  var Z = {k: 1, x: 0, y: 0}, ZMAX = 16, tNow = null, narrow = false, T0 = 0, resEls = [], pathLegs = [], allPts = [], picked = null, showE4 = false;
+  function vis() { return cur.planes.filter(function (p) { return showE4 || p.kind !== 'E-4B'; }); }   // the aircraft the map shows
   function scr(p) { return [Z.x + Z.k * p[0], Z.y + Z.k * p[1]]; }
   function drawMap() {
     W = Math.max(300, Math.round(svg.getBoundingClientRect().width) || 1000); H = Math.round(W * (W < 600 ? 0.85 : 0.6));
     svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); drawnW = W; narrow = W < 600; T0 = t0();
     var lons = [], lats = [];
-    cur.planes.forEach(function (p) { p.track.forEach(function (q) { lons.push(q[1]); lats.push(q[0]); }); });
+    vis().forEach(function (p) { p.track.forEach(function (q) { lons.push(q[1]); lats.push(q[0]); }); });
     cur.reservations.forEach(function (r) { resRings(r).forEach(function (ring) { ring.forEach(function (q) { lons.push(q[0]); lats.push(q[1]); }); }); });
     pathLegs = pathLegsOf(cur.reservations);
     pathLegs.forEach(function (L) { L.pts.forEach(function (q) { lons.push(q[0]); lats.push(q[1]); }); });
@@ -389,7 +395,7 @@ html .fab button:hover,html .totop:hover{color:var(--ink)}
     pathLegs.forEach(function (L) { L.el = el('path', {'class': 'pathl', d: pathOf(L.pts, false)}, $('g-res')); });
     $('pathk').hidden = !pathLegs.length;
     allPts = [];
-    cur.planes.forEach(function (p) { p.track.forEach(function (q) { var xy = px(q[1], q[0]); allPts.push({x: xy[0], y: xy[1], p: p, t: q[3]}); }); });
+    vis().forEach(function (p) { p.track.forEach(function (q) { var xy = px(q[1], q[0]); allPts.push({x: xy[0], y: xy[1], p: p, t: q[3]}); }); });
     Z = {k: 1, x: 0, y: 0}; applyZoom();
     drawTime();
   }
@@ -432,7 +438,7 @@ html .fab button:hover,html .totop:hover{color:var(--ink)}
   function drawTime() {
     var gt = $('g-trk'), gp = $('g-loop'); gt.textContent = ''; gp.textContent = ''; pts = [];
     var tc = tNow == null ? Infinity : tNow;
-    cur.planes.forEach(function (p) {
+    vis().forEach(function (p) {
       if (tNow != null) {
         var dd = '', pv = null;
         p.track.forEach(function (q) { var xy = px(q[1], q[0]); dd += (!pv || q[3] - pv[3] > 900 ? 'M' : 'L') + xy[0].toFixed(1) + ' ' + xy[1].toFixed(1); pv = q; });
@@ -484,7 +490,7 @@ html .fab button:hover,html .totop:hover{color:var(--ink)}
         'L' + (m[0] - 4 * c + 4 * s).toFixed(1) + ' ' + (m[1] - 4 * s - 4 * c).toFixed(1) + 'Z'});
       if (L.miles >= 900) pathL.push({cls: 'pathm', en: num(Math.round(L.miles / 10) * 10) + ' mi', w: 6.8, from: m, at: [[m[0], m[1] - 10, 'middle'], [m[0], m[1] + 19, 'middle']]});
     });
-    cur.planes.forEach(function (p) {
+    vis().forEach(function (p) {
       var name = (p.kind === 'E-4B' ? 'E-4B ' : '') + (p.callsign || p.hex), e, sz = SZ, mine = false;
       if (tNow == null) {   // the whole day: an icon where those still up are now; a dot where the others were last
         var tr = p.track, last = tr[tr.length - 1]; if (!last) return;
@@ -502,7 +508,7 @@ html .fab button:hover,html .totop:hover{color:var(--ink)}
       var o = sz + 4;   // (its name clear of its icon)
       (mine ? pickTag : tags).push({from: e, cls: 'tagl' + (mine ? ' picked' : ''), en: name, w: 7, at: [[e[0] + o, e[1] - 4, 'start'], [e[0] + o, e[1] + 14, 'start'], [e[0] - o, e[1] - 4, 'end'], [e[0] - o, e[1] + 14, 'end'], [e[0], e[1] - o - 3, 'middle'], [e[0], e[1] + o + 12, 'middle']]});
     });
-    cur.planes.forEach(function (p) {
+    vis().forEach(function (p) {
       p.loops.forEach(function (l) {
         if (l.from > T0 + tc) return;
         var c = scr(px(l.lon, l.lat)), r = loopR(l) * Z.k, len = Math.min(l.to, T0 + tc) - l.from;
@@ -645,12 +651,16 @@ html .fab button:hover,html .totop:hover{color:var(--ink)}
   $('zin').addEventListener('click', function () { zoomAt(W / 2, H / 2, 2); });
   $('zout').addEventListener('click', function () { zoomAt(W / 2, H / 2, 0.5); });
   $('zreset').addEventListener('click', function () { Z = {k: 1, x: 0, y: 0}; applyZoom(); hide(); relabel(); });
+  $('e4').addEventListener('click', function () {   // E-4Bs on or off the map; the map refits to what it shows
+    showE4 = !showE4; this.setAttribute('aria-pressed', String(showE4));
+    if (cur) { hide(); drawMap(); }
+  });
 
   // ---------------------------------------------------------------- the time slider
   var slider = $('tslider'), playT = null;
   function span() {   // the minutes the day's fixes cover
     var a = 1440, b = 0;
-    cur.planes.forEach(function (p) { if (p.track.length) { a = Math.min(a, Math.floor(p.track[0][3] / 60)); b = Math.max(b, Math.ceil(p.track[p.track.length - 1][3] / 60)); } });
+    vis().forEach(function (p) { if (p.track.length) { a = Math.min(a, Math.floor(p.track[0][3] / 60)); b = Math.max(b, Math.ceil(p.track[p.track.length - 1][3] / 60)); } });
     return a > b ? [0, 1439] : [a, Math.min(1439, b)];
   }
   function tLabel() {
@@ -681,6 +691,7 @@ html .fab button:hover,html .totop:hover{color:var(--ink)}
   function render() {
     var nE6 = 0, nE4 = 0, loops = [];
     cur.planes.forEach(function (p) { if (p.kind === 'E-4B') nE4++; else nE6++; p.loops.forEach(function (l) { loops.push({p: p, l: l}); }); });
+    $('e4').disabled = !nE4;
     loops.sort(function (a, b) { return a.l.from - b.l.from; });
     // the most E-6Bs airborne at once: each flight from its first fix to its last, swept in time order (a landing before a
     // takeoff in the same second); the first stretch at that most
@@ -751,6 +762,15 @@ html .fab button:hover,html .totop:hover{color:var(--ink)}
   $('daysel').addEventListener('change', function () { show(this.value); });
   $('prev').addEventListener('click', function () { show(days[days.indexOf(day) - 1]); });
   $('next').addEventListener('click', function () { show(days[days.indexOf(day) + 1]); });
+  // the left and right arrow keys step a day back and forward, as the two buttons do (user, 12-10). Left alone: keys
+  // typed into a field (the day menu and the time slider have their own arrows), held keys, and keys with Cmd / Ctrl / Alt.
+  document.addEventListener('keydown', function (e) {
+    if (e.defaultPrevented || e.repeat || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
+    var t = e.target;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+    var b = e.key === 'ArrowLeft' ? $('prev') : e.key === 'ArrowRight' ? $('next') : null;
+    if (b && !b.disabled) { e.preventDefault(); b.click(); }
+  });
   var rt = null;
   window.addEventListener('resize', function () {
     clearTimeout(rt); rt = setTimeout(function () { if (cur && Math.abs(Math.round(svg.getBoundingClientRect().width) - drawnW) > 8) { hide(); drawMap(); } }, 150);
