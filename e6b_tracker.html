@@ -654,18 +654,32 @@ html .fab button:hover,html .totop:hover{color:var(--ink)}
   $('zin').addEventListener('click', function () { zoomAt(W / 2, H / 2, 2); });
   $('zout').addEventListener('click', function () { zoomAt(W / 2, H / 2, 0.5); });
   $('zreset').addEventListener('click', function () { Z = {k: 1, x: 0, y: 0}; applyZoom(); hide(); relabel(); });
-  $('e6').addEventListener('click', function () {   // E-6Bs on or off the map; the map refits to what it shows
-    showE6 = !showE6; this.setAttribute('aria-pressed', String(showE6));
-    if (cur) { hide(); drawMap(); }
-  });
-  $('e4').addEventListener('click', function () {   // E-4Bs the same
-    showE4 = !showE4; this.setAttribute('aria-pressed', String(showE4));
-    if (cur) { hide(); drawMap(); }
-  });
-  $('b52').addEventListener('click', function () {   // B52s the same
-    showB52 = !showB52; this.setAttribute('aria-pressed', String(showB52));
-    if (cur) { hide(); drawMap(); }
-  });
+  // the three toggles in the address too (user, 12-16: "can the toggles be url parameters"): ?show=b52 is B52s alone,
+  // ?show=e6b,b52 both, ?show=all all three, ?show=none an empty map; no show= is the page's own start (E-6Bs only). Typed in
+  // any case, with or without hyphens; written back lowercase with plain commas on load and on every toggle. The day stays
+  // the #anchor, so stepping through days keeps the choice.
+  function readShow() {
+    var m = /(?:^\?|&)show=([^&]*)/i.exec(location.search), v; if (!m) return false;
+    try { v = decodeURIComponent(m[1]); } catch (e) { v = m[1]; }   // (a stray % typed in)
+    var want = v.toLowerCase().replace(/[^a-z0-9,]/g, '').split(','), all = want.indexOf('all') >= 0;
+    showE6 = all || want.indexOf('e6b') >= 0 || want.indexOf('e6') >= 0;
+    showE4 = all || want.indexOf('e4b') >= 0 || want.indexOf('e4') >= 0;
+    showB52 = all || want.indexOf('b52') >= 0;
+    return true;
+  }
+  function writeShow() {
+    var on = [showE6 && 'e6b', showE4 && 'e4b', showB52 && 'b52'].filter(Boolean);
+    var v = on.length === 3 ? 'all' : on.length ? on.join(',') : 'none';
+    var rest = location.search.replace(/^\?/, '').split('&').filter(function (kv) { return kv && !/^show=/i.test(kv); });
+    if (v !== 'e6b') rest.unshift('show=' + v);
+    history.replaceState(null, '', location.pathname + (rest.length ? '?' + rest.join('&') : '') + location.hash);
+  }
+  function pressed() { $('e6').setAttribute('aria-pressed', String(showE6)); $('e4').setAttribute('aria-pressed', String(showE4)); $('b52').setAttribute('aria-pressed', String(showB52)); }
+  function toggled() { pressed(); writeShow(); if (cur) { hide(); drawMap(); } }   // (the map refits to what it shows)
+  $('e6').addEventListener('click', function () { showE6 = !showE6; toggled(); });   // E-6Bs on or off the map
+  $('e4').addEventListener('click', function () { showE4 = !showE4; toggled(); });   // E-4Bs
+  $('b52').addEventListener('click', function () { showB52 = !showB52; toggled(); });   // B52s
+  if (readShow()) { pressed(); writeShow(); }
 
   // ---------------------------------------------------------------- the time slider
   var slider = $('tslider'), playT = null;
