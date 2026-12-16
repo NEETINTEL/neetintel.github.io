@@ -398,7 +398,17 @@
       min-height: 0;
       overflow: auto;
       -webkit-overflow-scrolling: touch;
+      /* Thin bar in the page's own colors, not the browser's light-grey default */
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
     }
+
+    /* Safari reads only the -webkit- form */
+    .table-wrap::-webkit-scrollbar { width: 8px; height: 8px; }
+    .table-wrap::-webkit-scrollbar-track,
+    .table-wrap::-webkit-scrollbar-corner { background: transparent; }
+    .table-wrap::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+    .table-wrap::-webkit-scrollbar-thumb:hover { background: var(--muted); }
 
     @media (max-width: 768px) {
       main { padding: 1rem; }
