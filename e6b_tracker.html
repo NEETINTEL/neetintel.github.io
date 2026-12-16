@@ -72,6 +72,8 @@ button.chip b{color:var(--series)}
 .e4ctl{position:absolute;top:8px;right:8px;background:var(--panel)}
 .e4ctl button{font:600 13px/1 var(--sans);letter-spacing:.04em;padding:5px 11px;color:var(--ink-2)}
 .e4ctl button[aria-pressed=true]:enabled{background:var(--seg-on);color:var(--ink-strong)}
+/* (three of them don't fit beside the zoom buttons on a phone: there they sit under the map, at its right) */
+@media (max-width:560px){.e4ctl{position:static;display:flex;width:max-content;margin:8px 0 0 auto}}
 #map{cursor:grab;user-select:none;-webkit-user-select:none}
 #map.drag{cursor:grabbing}
 #map .landp,#map .lakep,#map .borderp,#map .resp,#map .pathl,#map .trk,#map .loopc{vector-effect:non-scaling-stroke}
@@ -205,7 +207,7 @@ html .fab button:hover,html .totop:hover{color:var(--ink)}
       <g id="g-geo"><g id="g-land"></g><g id="g-res"></g><g id="g-trk"></g><g id="g-loop"></g></g><g id="g-lab"></g><g id="g-icons"></g><circle id="hov" class="hov" r="6" style="display:none"/>
     </svg>
     <div class="seg zoomctl"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">&minus;</button><button type="button" id="zreset"><span class="bi-i"><span class="en">RESET</span><span class="jp" lang="ja">リセット</span></span></button></div>
-    <div class="seg e4ctl"><button type="button" id="e4" aria-pressed="false" title="E-4Bs on the map"><span class="bi-i"><span class="en">E-4Bs</span><span class="jp" lang="ja">E-4B</span></span></button><button type="button" id="b52" aria-pressed="false" title="B52s on the map"><span class="bi-i"><span class="en">B52s</span><span class="jp" lang="ja">B52</span></span></button></div>
+    <div class="seg e4ctl"><button type="button" id="e6" aria-pressed="true" title="E-6Bs on the map"><span class="bi-i"><span class="en">E-6Bs</span><span class="jp" lang="ja">E-6B</span></span></button><button type="button" id="e4" aria-pressed="false" title="E-4Bs on the map"><span class="bi-i"><span class="en">E-4Bs</span><span class="jp" lang="ja">E-4B</span></span></button><button type="button" id="b52" aria-pressed="false" title="B52s on the map"><span class="bi-i"><span class="en">B52s</span><span class="jp" lang="ja">B52</span></span></button></div>
     </div>
     <div class="scrub"><div class="seg"><button type="button" id="play" aria-label="Play">&#x25B6;</button></div><input type="range" id="tslider" min="0" max="1440" step="1" value="1440" aria-label="Time"><span class="tlabel" id="tlabel"></span></div>
     <div class="legendline" id="legend"></div>
@@ -355,9 +357,9 @@ html .fab button:hover,html .totop:hover{color:var(--ink)}
   // g-geo (land, reservations, tracks, loop rings) is drawn once in the map's own pixels and moved by zoom and drag as one;
   // g-lab (labels, dots, aircraft) is redrawn on top in screen pixels so it keeps its size. tNow: null = the whole day, else
   // seconds from the day's start (the time slider). showE4: E-4Bs on the map, off to begin with (user, 12-10); showB52 the
-  // same for B52s (user, 12-16)
-  var Z = {k: 1, x: 0, y: 0}, ZMAX = 16, tNow = null, narrow = false, T0 = 0, resEls = [], pathLegs = [], allPts = [], picked = null, showE4 = false, showB52 = false;
-  function vis() { return cur.planes.filter(function (p) { return (showE4 || p.kind !== 'E-4B') && (showB52 || p.kind !== 'B52'); }); }   // the aircraft the map shows
+  // same for B52s; showE6: E-6Bs, on to begin with (user, 12-16: "you may as well make E6Bs toggleable too")
+  var Z = {k: 1, x: 0, y: 0}, ZMAX = 16, tNow = null, narrow = false, T0 = 0, resEls = [], pathLegs = [], allPts = [], picked = null, showE6 = true, showE4 = false, showB52 = false;
+  function vis() { return cur.planes.filter(function (p) { return (showE6 || p.kind !== 'E-6B') && (showE4 || p.kind !== 'E-4B') && (showB52 || p.kind !== 'B52'); }); }   // the aircraft the map shows
   function scr(p) { return [Z.x + Z.k * p[0], Z.y + Z.k * p[1]]; }
   function drawMap() {
     W = Math.max(300, Math.round(svg.getBoundingClientRect().width) || 1000); H = Math.round(W * (W < 600 ? 0.85 : 0.6));
@@ -652,7 +654,11 @@ html .fab button:hover,html .totop:hover{color:var(--ink)}
   $('zin').addEventListener('click', function () { zoomAt(W / 2, H / 2, 2); });
   $('zout').addEventListener('click', function () { zoomAt(W / 2, H / 2, 0.5); });
   $('zreset').addEventListener('click', function () { Z = {k: 1, x: 0, y: 0}; applyZoom(); hide(); relabel(); });
-  $('e4').addEventListener('click', function () {   // E-4Bs on or off the map; the map refits to what it shows
+  $('e6').addEventListener('click', function () {   // E-6Bs on or off the map; the map refits to what it shows
+    showE6 = !showE6; this.setAttribute('aria-pressed', String(showE6));
+    if (cur) { hide(); drawMap(); }
+  });
+  $('e4').addEventListener('click', function () {   // E-4Bs the same
     showE4 = !showE4; this.setAttribute('aria-pressed', String(showE4));
     if (cur) { hide(); drawMap(); }
   });
@@ -696,7 +702,7 @@ html .fab button:hover,html .totop:hover{color:var(--ink)}
   function render() {
     var nE6 = 0, nE4 = 0, nB52 = 0, loops = [];
     cur.planes.forEach(function (p) { if (p.kind === 'E-4B') nE4++; else if (p.kind === 'B52') nB52++; else nE6++; p.loops.forEach(function (l) { loops.push({p: p, l: l}); }); });
-    $('e4').disabled = !nE4; $('b52').disabled = !nB52;
+    $('e6').disabled = !nE6; $('e4').disabled = !nE4; $('b52').disabled = !nB52;
     // (B52s are in the data from 12-16; a day built before that has no B52s chip, not a 0)
     var b52Chip = (cur.followed || []).indexOf('B52') >= 0 ? [[bi('B52s', 'B52'), nB52]] : [];
     loops.sort(function (a, b) { return a.l.from - b.l.from; });
