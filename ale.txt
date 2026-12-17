@@ -1869,3 +1869,6 @@
 [261216 19:44:40 11181.00] [Sounding THIS WAS] [From: MCCSPR] [His BER: 0]
 [261216 19:52:32 18003.00] [Sounding THIS WAS] [From: HAW] [His BER: 0]
 [261216 19:56:53 11226.00] [Sounding THIS WAS] [From: MCC] [His BER: 0]
+[261216 20:07:45 5702.00] [Sounding THIS WAS] [From: ADWSPR] [His BER: 0]
+[261216 20:08:48 7991.00] [Sounding THIS WAS] [From: NNA2HF] [His BER: 5]
+[261216 20:12:30 18003.00] [Sounding THIS WAS] [From: ADW] [His BER: 17]
