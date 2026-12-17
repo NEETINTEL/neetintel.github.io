@@ -183,7 +183,6 @@ html:root[data-theme="light"]{--fab-bg:rgba(243,245,247,.94);--fab-line:var(--ha
 html .fab button,html .totop{font-family:var(--sans);font-size:12.5px;letter-spacing:.05em;padding:6px 13px}
 html .fab button:hover,html .totop:hover{color:var(--ink)}
 
-
 </style>
 <!-- hfgcs controls --><div class="fab" lang="en" role="group" aria-label="Language and theme"><button type="button" class="lang-btn"><span class="lb-ja" lang="ja">&#x65E5;&#x672C;&#x8A9E;</span><span class="lb-en">EN</span></button><button type="button" class="theme-btn"><span class="tb-sun">&#x2600;</span><span class="tb-moon">&#x263E;</span></button></div>
 <button type="button" class="totop" lang="en" aria-label="Back to top">&#x2191;</button><!-- /hfgcs controls -->
@@ -314,6 +313,7 @@ html .fab button:hover,html .totop:hover{color:var(--ink)}
     j.planes.forEach(function (p) {
       p.track.forEach(function (q) { q[1] = wrap(q[1]); });
       p.loops.forEach(function (l) { l.lon = wrap(l.lon); });
+      (p.held || []).forEach(function (h) { h[3] = wrap(h[3]); });
     });
     j.reservations.forEach(function (r) {
       if (r.centre) r.centre = [r.centre[0], wrap(r.centre[1])];
@@ -411,10 +411,21 @@ html .fab button:hover,html .totop:hover{color:var(--ink)}
     for (var j = i - 1; j >= 0 && i - j < 6; j--) if (tr[j][0] !== tr[i][0] || tr[j][1] !== tr[i][1]) return bearing(tr[j], tr[i]);
     return i + 1 < tr.length ? bearing(tr[i], tr[i + 1]) : 0;
   }
+  // held by the watcher out of coverage at t (p.held: [from, to, lat, lon, height], epoch s), counted airborne as the stream
+  // counts it (user, 12-17: "i always want consistent logic", "Yes, align it"): its held spot, stale; else null
+  function heldAt(p, t) {
+    var te = T0 + t, h = (p.held || []).filter(function (h) { return h[0] <= te && te <= h[1]; })[0];
+    if (!h) return null;
+    var tr = p.track, i = 0;
+    while (i + 1 < tr.length && T0 + tr[i + 1][3] <= h[0]) i++;
+    return {lat: h[2], lon: h[3], alt: h[4] > 0 ? h[4] : tr[i] && tr[i][2] > 0 ? tr[i][2] : 1, hd: tr.length ? hdgAt(tr, i) : 0, stale: true};
+  }
   // where an aircraft was at t (s from the day's start): {lat, lon, alt, hd}, between two fixes under 15 minutes apart; in a
-  // longer gap inside a flight (out of range), its last fix with stale: true; otherwise null
+  // longer gap inside a flight (out of range), its last fix with stale: true; held out of coverage, its held spot (heldAt);
+  // otherwise null
   function posAt(p, t) {
-    var tr = p.track;
+    var tr = p.track, held = heldAt(p, t);
+    if (held) return held;
     for (var i = 1; i < tr.length; i++) {
       if (tr[i][3] < t) continue;
       var a = tr[i - 1], b = tr[i];
@@ -497,8 +508,11 @@ html .fab button:hover,html .totop:hover{color:var(--ink)}
       var name = (p.kind === 'E-4B' || p.kind === 'B52' ? p.kind + ' ' : '') + (p.callsign || p.hex), e, sz = SZ, mine = false;
       if (tNow == null) {   // the whole day: an icon where those still up are now; a dot where the others were last
         var tr = p.track, last = tr[tr.length - 1]; if (!last) return;
-        e = scr(px(last[1], last[0])); if (!inside(e, 0)) return;
-        if (p.flights.some(function (f) { return f.up_at_end; }) && last[2] > 0)
+        var hEnd = (p.held || []).filter(function (h) { return h[1] >= T0 + 86400; })[0];   // (held out of coverage at the end)
+        e = hEnd ? scr(px(hEnd[3], hEnd[2])) : scr(px(last[1], last[0])); if (!inside(e, 0)) return;
+        if (hEnd)
+          icons.push({e: e, kind: p.kind, hd: hdgAt(tr, tr.length - 1), sz: sz, cls: 'b' + band(hEnd[4] > 0 ? hEnd[4] : last[2] > 0 ? last[2] : 1) + ' stale'});
+        else if (p.flights.some(function (f) { return f.up_at_end; }) && last[2] > 0)
           icons.push({e: e, kind: p.kind, hd: hdgAt(tr, tr.length - 1), sz: sz, cls: 'b' + band(last[2])});
         else { el('circle', {'class': 'endp', cx: e[0].toFixed(1), cy: e[1].toFixed(1), r: 2.6}, glab); sz = 3; }
       } else {
@@ -686,6 +700,7 @@ html .fab button:hover,html .totop:hover{color:var(--ink)}
   function span() {   // the minutes the day's fixes cover
     var a = 1440, b = 0;
     vis().forEach(function (p) { if (p.track.length) { a = Math.min(a, Math.floor(p.track[0][3] / 60)); b = Math.max(b, Math.ceil(p.track[p.track.length - 1][3] / 60)); } });
+    vis().forEach(function (p) { (p.held || []).forEach(function (h) { a = Math.min(a, Math.floor((h[0] - T0) / 60)); b = Math.max(b, Math.ceil((h[1] - T0) / 60)); }); });
     return a > b ? [0, 1439] : [a, Math.min(1439, b)];
   }
   function tLabel() {
@@ -720,10 +735,18 @@ html .fab button:hover,html .totop:hover{color:var(--ink)}
     // (B52s are in the data from 12-16; a day built before that has no B52s chip, not a 0)
     var b52Chip = (cur.followed || []).indexOf('B52') >= 0 ? [[bi('B52s', 'B52'), nB52]] : [];
     loops.sort(function (a, b) { return a.l.from - b.l.from; });
-    // the most E-6Bs airborne at once: each flight from its first fix to its last, swept in time order (a landing before a
-    // takeoff in the same second); the first stretch at that most
+    // the most E-6Bs airborne at once: each flight from its first fix to its last, and each hold out of coverage the watcher
+    // had it in (p.held: counted airborne, as the stream counts it; user, 12-17: "Yes, align it"), joined per aircraft, swept
+    // in time order (a landing before a takeoff in the same second); the first stretch at that most
     var ev = [], n = 0, most = 0, mFrom = null, mTo = null;
-    cur.planes.forEach(function (p) { if (p.kind === 'E-6B') p.flights.forEach(function (f) { ev.push([f.first, 1], [f.last, -1]); }); });
+    cur.planes.forEach(function (p) {
+      if (p.kind !== 'E-6B') return;
+      var iv = p.flights.map(function (f) { return [f.first, f.last]; }).concat((p.held || []).map(function (h) { return [h[0], h[1]]; }));
+      iv.sort(function (a, b) { return a[0] - b[0]; });
+      var m = [];
+      iv.forEach(function (v) { if (m.length && v[0] <= m[m.length - 1][1]) m[m.length - 1][1] = Math.max(m[m.length - 1][1], v[1]); else m.push(v.slice()); });
+      m.forEach(function (v) { ev.push([v[0], 1], [v[1], -1]); });
+    });
     ev.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
     ev.forEach(function (e) { n += e[1]; if (n > most) { most = n; mFrom = e[0]; mTo = null; } else if (mTo === null && mFrom !== null && n < most) mTo = e[0]; });
     $('chips').innerHTML = [
@@ -747,9 +770,15 @@ html .fab button:hover,html .totop:hover{color:var(--ink)}
       var p = x.p, f = x.f, T0 = t0(), top = 0;
       p.track.forEach(function (q) { if (T0 + q[3] >= f.first && T0 + q[3] <= f.last && q[2] > top) top = q[2]; });
       var nl = p.loops.filter(function (l) { return l.from >= f.first && l.from <= f.last; }).length;
-      var up = f.takeoff ? hm(f.takeoff) : f.up_at_start ? bi('UP AT 00:00', '00:00に飛行中') :
+      // (held out of coverage: the stream's own words, "OUT OF COVERAGE 20:11", with its end when let go within the day)
+      var hIn = (p.held || []).filter(function (h) { return h[0] === T0 && h[1] === f.first; })[0];
+      var hOut = (p.held || []).filter(function (h) { return h[0] === f.last; })[0];
+      var up = f.takeoff ? hm(f.takeoff) : hIn ? '<span class="dim">' + bi('OUT OF COVERAGE ' + hm(hIn[0]) + '–' + hm(hIn[1]), '圏外 ' + hm(hIn[0]) + '–' + hm(hIn[1])) + '</span>' :
+        f.up_at_start ? bi('UP AT 00:00', '00:00に飛行中') :
         '<span class="dim">' + bi('FIRST SEEN ' + hm(f.first), '初捕捉 ' + hm(f.first)) + '</span>';
+      var hTo = hOut && hOut[1] < T0 + 86400 ? '–' + hm(hOut[1]) : '';
       var down = f.up_at_end ? bi('STILL UP', '飛行中') : f.landing ? hm(f.landing) :
+        hOut ? '<span class="dim">' + bi('OUT OF COVERAGE ' + hm(hOut[0]) + hTo, '圏外 ' + hm(hOut[0]) + hTo) + '</span>' :
         '<span class="dim">' + bi('LAST SEEN ' + hm(f.last), '最終捕捉 ' + hm(f.last)) + '</span>';
       return '<tr><td class="mono"><a href="https://globe.adsbexchange.com/?icao=' + p.hex.toLowerCase() + '&amp;showTrace=' + day + '" rel="noopener">' + esc(p.hex) + '</a></td>' +
         '<td class="l">' + esc(p.kind) + '</td><td class="l mono">' + (p.callsign ? esc(p.callsign) : '<span class="dim">—</span>') + '</td>' +
