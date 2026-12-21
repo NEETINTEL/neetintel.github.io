@@ -78,6 +78,8 @@ button.chip b{color:var(--series)}
 #map.drag{cursor:grabbing}
 #map .landp,#map .lakep,#map .borderp,#map .resp,#map .pathl,#map .trk,#map .loopc{vector-effect:non-scaling-stroke}
 #map .trk.ghost{stroke:var(--ink-2);stroke-width:1;opacity:.35}
+/* (a gap: nothing heard for over 15 minutes inside one flight; its two ends joined, dotted, so the pieces read as one) */
+#map .trk.gap{stroke:var(--ink-2);stroke-width:1.6;stroke-dasharray:1 5}
 #map .resp.off,#map .pathl.off{opacity:.2}
 #map .pathl{fill:none;stroke:var(--res);stroke-width:1.6;stroke-dasharray:1 4;stroke-linecap:round}
 #map .patha{fill:var(--res);stroke:var(--surface);stroke-width:1.5px;paint-order:stroke fill}
@@ -458,6 +460,15 @@ html .fab button:hover,html .totop:hover{color:var(--ink)}
         p.track.forEach(function (q) { var xy = px(q[1], q[0]); dd += (!pv || q[3] - pv[3] > 900 ? 'M' : 'L') + xy[0].toFixed(1) + ' ' + xy[1].toFixed(1); pv = q; });
         el('path', {'class': 'trk ghost', d: dd}, gt);
       }
+      var gaps = '', ahead = '';
+      p.track.forEach(function (b, i) {
+        var a = p.track[i - 1];
+        if (!a || b[3] - a[3] <= 900 || !p.flights.some(function (f) { return f.first <= T0 + a[3] && T0 + b[3] <= f.last; })) return;
+        var d = pathOf(gcLeg([a[1], a[0]], [b[1], b[0]]).pts, false);
+        if (b[3] <= tc) gaps += d; else ahead += d;
+      });
+      if (gaps) el('path', {'class': 'trk gap', d: gaps}, gt);
+      if (ahead) el('path', {'class': 'trk gap ghost', d: ahead}, gt);
       var run = null, prev = null;
       function flush() { if (run && run.pts.length > 1) el('path', {'class': 'trk ' + (run.b < 0 ? 'g' : 'b' + run.b), d: 'M' + run.pts.join('L')}, gt); }
       p.track.forEach(function (q) {
