@@ -51,6 +51,10 @@ button.chip b{color:var(--series)}
 #map .landp{fill:var(--land);stroke:var(--coast);stroke-width:.8}
 #map .lakep{fill:var(--lake);stroke:var(--coast);stroke-width:.6}
 #map .borderp{fill:none;stroke:var(--border);stroke-width:.7;stroke-dasharray:3 3}
+/* (the Minuteman III missile fields: each wing's outline, a dot at every launch site and control center) */
+#map .fieldp{fill:var(--ink-2);fill-opacity:.07;stroke:var(--ink-2);stroke-width:1;stroke-opacity:.7;vector-effect:non-scaling-stroke}
+#map .fields{fill:none;stroke:var(--ink-2);stroke-opacity:.6;stroke-width:1.7;stroke-linecap:round;vector-effect:non-scaling-stroke}
+#map .fieldl{fill:var(--ink-2);font:600 11px var(--mono);letter-spacing:.3px;paint-order:stroke;stroke:var(--surface);stroke-width:3px}
 #map .resp{fill:url(#hatch);stroke:var(--res);stroke-width:1.2}
 #map .resl{fill:var(--res);font:600 11px var(--mono);letter-spacing:.3px}
 #map .trk{fill:none;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
@@ -393,6 +397,10 @@ html .fab button:hover,html .totop:hover{color:var(--ink)}
     if (dl) el('path', {'class': 'landp', d: dl, 'fill-rule': 'evenodd'}, gl);
     if (dk) el('path', {'class': 'lakep', d: dk}, gl);
     if (db) el('path', {'class': 'borderp', d: db}, gl);
+    (world.fields || []).forEach(function (f) {
+      el('path', {'class': 'fieldp', d: f.rings.map(function (ring) { return pathOf(ring, true); }).join('')}, gl);
+      el('path', {'class': 'fields', d: f.sites.map(function (q) { var xy = px(q[0], q[1]); return 'M' + xy[0].toFixed(1) + ' ' + xy[1].toFixed(1) + 'h0'; }).join('')}, gl);
+    });
     resEls = cur.reservations.map(function (r) {
       var rings = resRings(r); if (!rings.length) return null;
       return el('path', {'class': 'resp', d: rings.map(function (ring) { return pathOf(ring, true); }).join('')}, $('g-res'));
@@ -554,7 +562,16 @@ html .fab button:hover,html .totop:hover{color:var(--ink)}
     // every icon's box is taken before any label goes down
     var taken = icons.map(function (c) { var r = c.sz * 1.05 + (c.mine ? 6 : 1); return [c.e[0] - r, c.e[1] - r, c.e[0] + r, c.e[1] + r]; });
     arrows.forEach(function (A) { el('path', {'class': 'patha', d: A.d}, glab); taken.push([A.m[0] - 7, A.m[1] - 7, A.m[0] + 7, A.m[1] + 7]); });
-    pickTag.concat(resL, loopLabels, baseLabels, tags, pathL).forEach(function (L) {
+    var fieldL = [];   // (last in line: a field's name gives way to everything else)
+    (world.fields || []).forEach(function (f) {
+      var lon = [], lat = [];
+      f.rings.forEach(function (ring) { ring.forEach(function (q) { lon.push(q[0]); lat.push(q[1]); }); });
+      var mid = (Math.min.apply(null, lon) + Math.max.apply(null, lon)) / 2, top = scr(px(mid, Math.max.apply(null, lat))), bot = scr(px(mid, Math.min.apply(null, lat)));
+      if (!inside(top, 0) && !inside(bot, 0)) return;
+      fieldL.push({cls: 'fieldl', en: narrow ? f.name.replace(' MISSILE FIELD', '') : f.name, jp: narrow ? f.jp.replace(' ミサイル場', '') : f.jp, w: 7,
+        at: [[top[0], top[1] - 6, 'middle'], [bot[0], bot[1] + 15, 'middle']]});
+    });
+    pickTag.concat(resL, loopLabels, baseLabels, tags, pathL, fieldL).forEach(function (L) {
       var w = Math.max(L.en.length * L.w, L.jp ? L.jp.length * 11.5 : 0) + 6, pick = null, f = L.at[0];
       if (!L.fixed) {
         [16, -16, 32, -32, 48, -48, 64, -64].forEach(function (dy) { L.at.push([f[0], f[1] + dy, f[2]]); });
