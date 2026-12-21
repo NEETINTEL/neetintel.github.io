@@ -15,7 +15,7 @@ if(l==='ja'){d.classList.add('show-jp');}})();</script><!-- /hfgcs controls -->
   --tip:#161b22; --tip-line:#3a4452; --seg-on:#2b3340;
   /* the map: the stream's own altitude bands (BRS.html LOOK_ALT_BANDS), its land and reservations */
   --land:#0e1620; --coast:#2c3846; --lake:#161b22; --border:#3a4655; --res:#e8c547; --res-fill:rgba(232,197,71,.08);
-  --ground:#5b6570; --ring:#f0f6fc;
+  --ground:#5b6570; --ring:#f0f6fc; --field:#3d5a80; --lamp:#ffd28c;
   --b0:#ff5c40; --b1:#f4a434; --b2:#f0e054; --b3:#3cbeff; --b4:#a864ff; --b5:#ff40c4;
 }
 *{box-sizing:border-box}
@@ -52,9 +52,21 @@ button.chip b{color:var(--series)}
 #map .lakep{fill:var(--lake);stroke:var(--coast);stroke-width:.6}
 #map .borderp{fill:none;stroke:var(--border);stroke-width:.7;stroke-dasharray:3 3}
 /* (the Minuteman III missile fields: each wing's outline, a dot at every launch site and control center) */
-#map .fieldp{fill:var(--ink-2);fill-opacity:.07;stroke:var(--ink-2);stroke-width:1;stroke-opacity:.7;vector-effect:non-scaling-stroke}
-#map .fields{fill:none;stroke:var(--ink-2);stroke-opacity:.6;stroke-width:1.7;stroke-linecap:round;vector-effect:non-scaling-stroke}
-#map .fieldl{fill:var(--ink-2);font:600 11px var(--mono);letter-spacing:.3px;paint-order:stroke;stroke:var(--surface);stroke-width:3px}
+/* (from the whole map: no outline, a soft-edged wash with the sites as faint pinpricks of the same light) */
+#map .fieldp{fill:var(--lamp);fill-opacity:.03;stroke:var(--lamp);stroke-opacity:.015;stroke-width:7;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+/* (close enough to tell the sites apart, as the stream's map draws them: no outline, each site a small warm light, a launch
+   control center a brighter one, over a faint wash) */
+#map .lamp{fill:none;stroke:var(--lamp);stroke-linecap:round;vector-effect:non-scaling-stroke;display:none}
+#map .lamp.core.lcc{display:inline;stroke-width:1.4;stroke-opacity:.25}
+#map .lamp.glow.lcc{display:inline;stroke-width:4;stroke-opacity:.025}
+#map .lamp.halo{stroke-width:13;stroke-opacity:.06}
+#map .lamp.glow{stroke-width:6;stroke-opacity:.14}
+#map.near .lamp.core{stroke-width:2.2;stroke-opacity:.9}
+#map .lamp.halo.lcc{stroke-width:18;stroke-opacity:.08}
+#map.near .lamp.glow.lcc{stroke-width:9;stroke-opacity:.2}
+#map.near .lamp.core.lcc{stroke-width:3.6;stroke-opacity:1}
+#map.near .lamp{display:inline}
+#map.near .fieldp{stroke:none;fill:var(--field);fill-opacity:.1}
 #map .resp{fill:url(#hatch);stroke:var(--res);stroke-width:1.2}
 #map .resl{fill:var(--res);font:600 11px var(--mono);letter-spacing:.3px}
 #map .trk{fill:none;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
@@ -143,7 +155,7 @@ td .dim,.dim{color:var(--ink-2)}
   --hairline:#d6dce2; --series:#a8740a; --wash:rgba(168,116,10,.08);
   --tip:#ffffff; --tip-line:#c5cdd5; --seg-on:#dfe4ea;
   --land:#e7ebef; --coast:#b4bec8; --lake:#ffffff; --border:#a3adb8; --res:#9a7a00; --res-fill:rgba(154,122,0,.07);
-  --ground:#9aa3ad; --ring:#0b1016;
+  --ground:#9aa3ad; --ring:#0b1016; --field:#8fa6c6; --lamp:#a86a10;
   --b0:#d8401f; --b1:#c4720b; --b2:#9c8a00; --b3:#0b86c6; --b4:#7a3fe0; --b5:#d01c8e}
 [data-theme="light"] #tip{box-shadow:0 4px 14px rgba(20,30,40,.16)}
 p > .bi{display:grid}
@@ -285,13 +297,15 @@ html .fab button:hover,html .totop:hover{color:var(--ink)}
 
   // ---------------------------------------------------------------- projection
   var view;
+  // the default view is one fixed frame: CONUS with the NOTAM areas off both coasts; a day only widens it, on the side where
+  // something it shows (an aircraft, a reservation) lies outside
+  var HOME = {w: -134, e: -65, s: 23, n: 50};
   function fit(lons, lats) {
-    if (!lons.length) { lons = [-125, -66]; lats = [24, 50]; }
-    var w = Math.min.apply(null, lons), e = Math.max.apply(null, lons), s = Math.min.apply(null, lats), n = Math.max.apply(null, lats);
-    if (n - s < 4) { var c = (n + s) / 2; s = c - 2; n = c + 2; }
+    var w = Math.min.apply(null, lons.concat(HOME.w)), e = Math.max.apply(null, lons.concat(HOME.e));
+    var s = Math.min.apply(null, lats.concat(HOME.s)), n = Math.max.apply(null, lats.concat(HOME.n));
+    var pw = (e - w) * 0.03, ph = (n - s) * 0.03;
+    if (w < HOME.w) w -= pw; if (e > HOME.e) e += pw; if (s < HOME.s) s -= ph; if (n > HOME.n) n += ph;
     var kx = Math.cos((s + n) / 2 * Math.PI / 180);
-    if ((e - w) * kx < 4) { var cx = (e + w) / 2; w = cx - 2 / kx; e = cx + 2 / kx; }
-    var pw = (e - w) * 0.08, ph = (n - s) * 0.1; w -= pw; e += pw; s -= ph; n += ph;
     var aspect = W / H, gw = (e - w) * kx, gh = n - s;
     if (gw / gh > aspect) { var nh = gw / aspect, m = (s + n) / 2; s = m - nh / 2; n = m + nh / 2; }
     else { var nw = gh * aspect / kx, mx = (w + e) / 2; w = mx - nw / 2; e = mx + nw / 2; }
@@ -399,7 +413,10 @@ html .fab button:hover,html .totop:hover{color:var(--ink)}
     if (db) el('path', {'class': 'borderp', d: db}, gl);
     (world.fields || []).forEach(function (f) {
       el('path', {'class': 'fieldp', d: f.rings.map(function (ring) { return pathOf(ring, true); }).join('')}, gl);
-      el('path', {'class': 'fields', d: f.sites.map(function (q) { var xy = px(q[0], q[1]); return 'M' + xy[0].toFixed(1) + ' ' + xy[1].toFixed(1) + 'h0'; }).join('')}, gl);
+      [['sites', ''], ['centers', ' lcc']].forEach(function (k) {
+        var d = f[k[0]].map(function (q) { var xy = px(q[0], q[1]); return 'M' + xy[0].toFixed(1) + ' ' + xy[1].toFixed(1) + 'h0'; }).join('');
+        ['halo', 'glow', 'core'].forEach(function (c) { el('path', {'class': 'lamp ' + c + k[1], d: d}, gl); });
+      });
     });
     resEls = cur.reservations.map(function (r) {
       var rings = resRings(r); if (!rings.length) return null;
@@ -562,16 +579,7 @@ html .fab button:hover,html .totop:hover{color:var(--ink)}
     // every icon's box is taken before any label goes down
     var taken = icons.map(function (c) { var r = c.sz * 1.05 + (c.mine ? 6 : 1); return [c.e[0] - r, c.e[1] - r, c.e[0] + r, c.e[1] + r]; });
     arrows.forEach(function (A) { el('path', {'class': 'patha', d: A.d}, glab); taken.push([A.m[0] - 7, A.m[1] - 7, A.m[0] + 7, A.m[1] + 7]); });
-    var fieldL = [];   // (last in line: a field's name gives way to everything else)
-    (world.fields || []).forEach(function (f) {
-      var lon = [], lat = [];
-      f.rings.forEach(function (ring) { ring.forEach(function (q) { lon.push(q[0]); lat.push(q[1]); }); });
-      var mid = (Math.min.apply(null, lon) + Math.max.apply(null, lon)) / 2, top = scr(px(mid, Math.max.apply(null, lat))), bot = scr(px(mid, Math.min.apply(null, lat)));
-      if (!inside(top, 0) && !inside(bot, 0)) return;
-      fieldL.push({cls: 'fieldl', en: narrow ? f.name.replace(' MISSILE FIELD', '') : f.name, jp: narrow ? f.jp.replace(' ミサイル場', '') : f.jp, w: 7,
-        at: [[top[0], top[1] - 6, 'middle'], [bot[0], bot[1] + 15, 'middle']]});
-    });
-    pickTag.concat(resL, loopLabels, baseLabels, tags, pathL, fieldL).forEach(function (L) {
+    pickTag.concat(resL, loopLabels, baseLabels, tags, pathL).forEach(function (L) {
       var w = Math.max(L.en.length * L.w, L.jp ? L.jp.length * 11.5 : 0) + 6, pick = null, f = L.at[0];
       if (!L.fixed) {
         [16, -16, 32, -32, 48, -48, 64, -64].forEach(function (dy) { L.at.push([f[0], f[1] + dy, f[2]]); });
@@ -611,6 +619,8 @@ html .fab button:hover,html .totop:hover{color:var(--ink)}
     Z.x = Math.min(0, Math.max(W - Z.k * W, Z.x)); Z.y = Math.min(0, Math.max(H - Z.k * H, Z.y));
     $('g-geo').setAttribute('transform', 'translate(' + Z.x.toFixed(2) + ' ' + Z.y.toFixed(2) + ') scale(' + Z.k.toFixed(4) + ')');
     $('hatch').setAttribute('patternTransform', 'rotate(45) scale(' + (1 / Z.k).toFixed(4) + ')');
+    // (near: 10 miles, about two sites' spacing, more than 11 px)
+    svg.classList.toggle('near', Math.abs(px(-105, 45 + 10 / 69)[1] - px(-105, 45)[1]) * Z.k > 11);
     $('zin').disabled = Z.k >= ZMAX; $('zout').disabled = $('zreset').disabled = Z.k <= 1;
     svg.style.touchAction = Z.k > 1 ? 'none' : 'pan-y';   // (zoomed in, one finger moves the map; otherwise it scrolls the page)
   }
