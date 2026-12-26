@@ -143,8 +143,8 @@ td{font-size:12px}
 .eyebrow{padding-right:0}
 }
 </style>
-<button type="button" class="totop" lang="en" aria-label="Back to top">↑</button><!-- look --><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@700;900&display=swap" media="print" onload="this.media='all'">
-<style id="look">    body { font-family: "Helvetica Neue", Helvetica, Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif; }
+<button type="button" class="totop" lang="en" aria-label="Back to top">↑</button><!-- look --><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400;1,600&family=IBM+Plex+Sans+JP:wght@400;600&family=Noto+Sans+JP:wght@700;900&display=swap">
+<style id="look">    body { font-family: var(--read); }
     .eyebrow { font-family: var(--cond); font-weight: 700; letter-spacing: 0; font-size: 12.6px; }
     h1 { font-family: var(--cond); font-weight: 700; letter-spacing: 0; }
     h2 { font-family: var(--cond); font-weight: 700; letter-spacing: 0; }
@@ -185,6 +185,7 @@ td{font-size:12px}
       --cond: "HN Condensed", "HN Stand-in", "Arial Narrow", Arial, "Noto Sans JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif;
       --title: "HN Condensed", "HN Stand-in", "Arial Narrow", "Noto Sans JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif;
       --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --read: "IBM Plex Sans", "IBM Plex Sans JP", "Helvetica Neue", Helvetica, Arial, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
       --gut: 1.5rem;
       color-scheme: dark;
     }
@@ -197,7 +198,7 @@ td{font-size:12px}
     }
     *, *::before, *::after { box-sizing: border-box; border-radius: 0; }
     html { scrollbar-gutter: stable; overflow-y: scroll; background: var(--bg); }
-    body { margin: 0; background: var(--bg); color: var(--fg); font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--read);
            font-size: 1rem; line-height: 1.4; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
     button { font: inherit; }
     a { color: inherit; text-decoration: none; }
@@ -293,7 +294,7 @@ td{font-size:12px}
       --link: #2b55c8; --link-hi: #123a9e; --lit: #2b55c8; --lit-ink: #fff; --rule: #b7bdd6; --hair: #c3c8de; --edge: #9aa1bf; --thumb: #8a91b0;
     }
     * { border-radius: 0 !important; }
-    body { font-family: "Helvetica Neue", Helvetica, Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif; }
+    body { font-family: var(--read); }
     .top-bar select { -webkit-appearance: none; appearance: none; margin: 0; padding: 0 0.1rem; border: 0; background: none; color: inherit; font: inherit; text-transform: uppercase; cursor: pointer; }
     .top-bar select:focus { outline: 0; }
     .top-bar select option { color: #000; background: #fff; }
@@ -315,11 +316,17 @@ td{font-size:12px}
     .wrap h3 { font: 700 1.05rem/1.2 var(--cond); letter-spacing: 0; text-transform: uppercase; }
     .wrap a { border-bottom: 0; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
     .wrap a:hover { color: var(--link-hi); }
+    .wrap h2 a.anc, .wrap h3 a.anc, .wrap h2 a.anc:hover, .wrap h3 a.anc:hover { color: inherit; text-decoration: none; }
+    .wrap .toc-h { font: 700 0.95rem/1.2 var(--cond); letter-spacing: 0; text-transform: uppercase; color: var(--muted); }
+    .wrap .toc li::marker { font: 700 1rem var(--cond); color: var(--muted); }
+    .wrap .toc a { font: 700 1rem/1 var(--cond); letter-spacing: 0; text-transform: uppercase; color: var(--fg); text-decoration: none; border-bottom: 0; }
+    .wrap .toc a:hover { color: var(--link-hi); text-decoration: none; }
+    .wrap .toc small { font: 700 0.85rem/1 var(--cond); letter-spacing: 0; text-transform: uppercase; color: var(--muted); }
     .rule, .msg, .formula, .panel, .card, .box { border: 0; }
     .rule b, .tag, .sub, .kind, .wrap th, .legend, .barcap { font-family: var(--cond); font-weight: 700; letter-spacing: 0; }
     .rule b { font-size: 0.95rem; }
     .rule .ex { font: 700 2.4rem/1.1 var(--cond); }
-    .rule p { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-weight: 400; }
+    .rule p { font-family: var(--read); font-weight: 400; }
     .tag { font-size: 0.95rem; text-transform: uppercase; color: var(--muted); }
     .tag b { font-size: 1.15rem; font-weight: 700; }
     .sub { font-size: 0.85rem; text-transform: uppercase; }
@@ -329,7 +336,7 @@ td{font-size:12px}
     .legend { font-size: 0.85rem; text-transform: uppercase; color: var(--muted); }
     .foot { font-size: 0.8rem; }
     header:not(.top) { clear: both; padding-top: 1rem; }
-    header:not(.top) .sub, header:not(.top) .sub p { font: 400 1rem/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif; text-transform: none; color: var(--text); }
+    header:not(.top) .sub, header:not(.top) .sub p { font: 400 1rem/1.5 var(--read); text-transform: none; color: var(--text); }
     .genstamp { color: var(--muted); }
     @media (max-width: 799px) { .wrap, header:not(.top) { padding-left: var(--gut); padding-right: var(--gut); } }
     html:root, html:root[data-theme] { --line2: var(--edge); --cellv: var(--lift); }

@@ -190,7 +190,7 @@ html .fab button,html .totop{font-family:var(--sans);font-size:12.5px;letter-spa
 html .fab button:hover,html .totop:hover{color:var(--ink)}
 </style>
 <!-- hfgcs controls --><button type="button" class="totop" lang="en" aria-label="Back to top">&#x2191;</button><!-- /hfgcs controls -->
-<!-- look --><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@700;900&display=swap" media="print" onload="this.media='all'">
+<!-- look --><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400;1,600&family=IBM+Plex+Sans+JP:wght@400;600&family=Noto+Sans+JP:wght@700;900&display=swap">
 <style id="look">    .fab button,.totop { font-family: var(--cond); font-weight: 700; letter-spacing: 0; font-size: 14.4px; }
     @font-face { font-family: "HN Condensed"; font-weight: 700;
       src: local("HelveticaNeue-CondensedBold"), local("Helvetica Neue Condensed Bold"); }
@@ -223,6 +223,7 @@ html .fab button:hover,html .totop:hover{color:var(--ink)}
       --cond: "HN Condensed", "HN Stand-in", "Arial Narrow", Arial, "Noto Sans JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif;
       --title: "HN Condensed", "HN Stand-in", "Arial Narrow", "Noto Sans JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif;
       --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --read: "IBM Plex Sans", "IBM Plex Sans JP", "Helvetica Neue", Helvetica, Arial, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
       --gut: 1.5rem;
       color-scheme: dark;
     }
@@ -235,7 +236,7 @@ html .fab button:hover,html .totop:hover{color:var(--ink)}
     }
     *, *::before, *::after { box-sizing: border-box; border-radius: 0; }
     html { scrollbar-gutter: stable; overflow-y: scroll; background: var(--bg); }
-    body { margin: 0; background: var(--bg); color: var(--fg); font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--read);
            font-size: 1rem; line-height: 1.4; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
     button { font: inherit; }
     a { color: inherit; text-decoration: none; }
@@ -331,7 +332,7 @@ html .fab button:hover,html .totop:hover{color:var(--ink)}
       --link: #2b55c8; --link-hi: #123a9e; --lit: #2b55c8; --lit-ink: #fff; --rule: #b7bdd6; --hair: #c3c8de; --edge: #9aa1bf; --thumb: #8a91b0;
     }
     * { border-radius: 0 !important; }
-    body { font-family: "Helvetica Neue", Helvetica, Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif; }
+    body { font-family: var(--read); }
     .top-bar select { -webkit-appearance: none; appearance: none; margin: 0; padding: 0 0.1rem; border: 0; background: none; color: inherit; font: inherit; text-transform: uppercase; cursor: pointer; }
     .top-bar select:focus { outline: 0; }
     .top-bar select option { color: #000; background: #fff; }
@@ -343,7 +344,7 @@ html .fab button:hover,html .totop:hover{color:var(--ink)}
     html:root .fab button:hover { background: var(--lit); color: var(--lit-ink); }
     html:root .fab button + button { border-left: 0; }
     html:root:root:root, html:root:root[data-theme] { --surface: var(--bg); --panel: var(--plate); --ink: var(--text); --ink-strong: var(--fg); --ink-2: var(--muted);
-      --hairline: var(--edge); --tip: var(--raise); --tip-line: var(--edge); --seg-on: var(--lift); --sans: "Helvetica Neue", Helvetica, Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif; color-scheme: dark; }
+      --hairline: var(--edge); --tip: var(--raise); --tip-line: var(--edge); --seg-on: var(--lift); --sans: var(--read); color-scheme: dark; }
     html:root:root[data-theme="light"] { color-scheme: light; }
     html:root body { padding: 0; }
     html:root .wrap { clear: both; padding: 1rem var(--gut) 3rem; }

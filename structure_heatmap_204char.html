@@ -509,7 +509,7 @@
             }
         }
     </style>
-<!-- look --><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@700;900&display=swap" media="print" onload="this.media='all'">
+<!-- look --><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400;1,600&family=IBM+Plex+Sans+JP:wght@400;600&family=Noto+Sans+JP:wght@700;900&display=swap">
 <style id="look">
     @font-face { font-family: "HN Condensed"; font-weight: 700;
       src: local("HelveticaNeue-CondensedBold"), local("Helvetica Neue Condensed Bold"); }
@@ -542,6 +542,7 @@
       --cond: "HN Condensed", "HN Stand-in", "Arial Narrow", Arial, "Noto Sans JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif;
       --title: "HN Condensed", "HN Stand-in", "Arial Narrow", "Noto Sans JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif;
       --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --read: "IBM Plex Sans", "IBM Plex Sans JP", "Helvetica Neue", Helvetica, Arial, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
       --gut: 1.5rem;
       color-scheme: dark;
     }
@@ -554,7 +555,7 @@
     }
     *, *::before, *::after { box-sizing: border-box; border-radius: 0; }
     html { scrollbar-gutter: stable; overflow-y: scroll; background: var(--bg); }
-    body { margin: 0; background: var(--bg); color: var(--fg); font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--read);
            font-size: 1rem; line-height: 1.4; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
     button { font: inherit; }
     a { color: inherit; text-decoration: none; }
@@ -640,7 +641,7 @@
       .top-bar .fab { margin-left: auto; }
     }
     * { border-radius: 0 !important; }
-    body { font-family: "Helvetica Neue", Helvetica, Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif; }
+    body { font-family: var(--read); }
     .top-bar select { -webkit-appearance: none; appearance: none; margin: 0; padding: 0 0.1rem; border: 0; background: none; color: inherit; font: inherit; text-transform: uppercase; cursor: pointer; }
     .top-bar select:focus { outline: 0; }
     .top-bar select option { color: #000; background: #fff; }
@@ -663,15 +664,27 @@
                     padding: 0 0.3rem 0 0.8rem; font: 700 1rem/2.1rem var(--cond) !important; cursor: default; }
     .top-blk.jump:hover { background: var(--off); color: var(--fg); }
     .jump label { cursor: text; }
-    .jump input { width: 2.7rem; height: 1.5rem; margin: 0; padding: 0; border: 0; background: var(--bg); color: var(--fg); font: 700 1rem/1.5rem var(--cond); text-align: center;
+    .jump input { align-self: stretch; box-sizing: border-box; width: 2.7rem; height: auto; margin: 0; padding: 0; border: solid transparent; border-width: 0.3rem 0;
+                  background-color: var(--bg); background-clip: padding-box; color: var(--fg); font: 700 1rem/1.5rem var(--cond); text-align: center;
                   -webkit-appearance: none; appearance: none; }
-    .jump input:focus { outline: 2px solid var(--accent); outline-offset: 0; }
-    .jump-dd { position: relative; display: grid; place-items: center; width: 1.5rem; height: 1.5rem; margin-left: calc(2px - 0.5rem); background: var(--bg); color: var(--fg); }
-    .jump-dd:hover, .jump-dd:focus-within { background: var(--fg); color: var(--bg); }
-    .jump-dd .arw { width: 0.7rem; height: 0.7rem; }
-    .jump-dd select { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; opacity: 0; cursor: pointer; }
+    .jump input:focus { outline: 0; box-shadow: inset 0 0 0 2px var(--accent); }
+    .jump-dd { position: relative; align-self: stretch; box-sizing: border-box; display: grid; place-items: center; width: 1.5rem; height: auto; margin: 0 0 0 calc(2px - 0.5rem); padding: 0;
+               border: solid transparent; border-width: 0.3rem 0; background-color: var(--bg); background-clip: padding-box; color: var(--fg); cursor: pointer;
+               -webkit-appearance: none; appearance: none; }
+    .jump-dd:hover, .jump-dd[aria-expanded="true"] { background-color: var(--fg); color: var(--bg); }
+    .jump-dd:focus-visible { outline: 0; box-shadow: inset 0 0 0 2px var(--accent); }
+    .jump-dd .arw { width: 0.7rem; height: 0.7rem; margin: 0; }
+    .jump select[hidden] { display: none; }
+    .jump-list { position: absolute; top: calc(100% + 2px); right: 0; display: grid; grid-template-columns: repeat(10, 2.7rem); gap: 2px; padding: 2px;
+                 max-height: calc(100vh - 8rem); overflow-y: auto; overscroll-behavior: contain; background: var(--raise); border: 1px solid var(--edge); }
+    .jump-list[hidden] { display: none; }
+    .jump-list a { height: 2.1rem; background: var(--off); color: var(--fg); font: 700 1rem/2.1rem var(--cond); text-align: center; text-decoration: none; }
+    .jump-list a:focus { outline: 0; }
+    .jump-list a[aria-current] { box-shadow: inset 0 0 0 2px var(--fg); }
+    .jump-list a:hover, .jump-list a:focus-visible { background: var(--fg); color: var(--bg); outline: 0; }
+    @media (max-width: 799px) { .jump-list { left: 0; grid-template-columns: repeat(auto-fill, minmax(2.7rem, 1fr)); } }
     .jump-note { position: absolute; top: calc(100% + 6px); right: 0; padding: 6px 9px; background: var(--raise); border: 1px solid var(--edge);
-                 font: 400 12px/1.4 "Helvetica Neue", Helvetica, Arial, sans-serif; text-transform: none; color: var(--fg); white-space: nowrap; }
+                 font: 400 12px/1.4 var(--read); text-transform: none; color: var(--fg); white-space: nowrap; }
     .jump-note[hidden] { display: none; }
     .stats-section { gap: 8px; margin: 0 0 8px; }
     .info-box, .sort-controls, .filter-controls, .stat-card { background: var(--plate) !important; border: 0 !important; }
@@ -713,7 +726,7 @@
 </head>
 <body>
 <header class="top"><div class="top-row"><a class="back" href="index.html?structures" title="Index" aria-label="Index"><span class="arw back-arw"></span></a><h1>Structural Heatmap for 204 Character EAMs</h1></div></header>
-<div class="top-bar"><div class="top-blocks nav-box"><a class="top-blk nav-link" href="structure_heatmap_202char.html"><span class="arw back-arw"></span>202</a><div class="top-blk jump nav-center"><label for="length-type">Go to</label><input id="length-type" type="text" inputmode="numeric" maxlength="3" value="204" autocomplete="off" spellcheck="false" aria-label="Character length"><span class="jump-dd"><select aria-label="Every length" id="length-jump">
+<div class="top-bar"><div class="top-blocks nav-box"><a class="top-blk nav-link" href="structure_heatmap_202char.html"><span class="arw back-arw"></span>202</a><div class="top-blk jump nav-center"><label for="length-type">Go to</label><input id="length-type" type="text" inputmode="numeric" maxlength="3" value="204" autocomplete="off" spellcheck="false" aria-label="Character length"><button type="button" class="jump-dd" id="length-open" aria-haspopup="true" aria-expanded="false" aria-controls="length-list" aria-label="Every length"><span class="arw dd-arw"></span></button><select hidden id="length-jump">
                     <option value="">--</option>
                     <option value="17">17</option>
                     <option value="19">19</option>
@@ -821,7 +834,7 @@
                     <option value="286">286</option>
                     <option value="290">290</option>
                     <option value="292">292</option>
-                </select><span class="arw dd-arw"></span></span><span class="jump-note" id="jump-note" role="status" hidden></span></div><a class="top-blk nav-link" href="structure_heatmap_210char.html">210<span class="arw go-arw"></span></a></div></div>
+                </select><span class="jump-note" id="jump-note" role="status" hidden></span></div><a class="top-blk nav-link" href="structure_heatmap_210char.html">210<span class="arw go-arw"></span></a></div><div class="jump-list" id="length-list" role="group" aria-label="Every length" hidden></div></div>
 <div class="top-rule"></div>
 <main class="hm">
 <div class="stats-section">
@@ -2051,7 +2064,8 @@
 <!-- look js -->
 <script>
 // Go to: a length typed into the field and Enter opens that length's page; a digit typed with nothing in focus starts one
-// in the field. The arrow beside the field lists every length. Esc, or leaving the field, puts this page's length back.
+// in the field. The arrow beside the field opens a sheet of every length. Esc, or leaving the field, puts this page's
+// length back.
 (function () {
   var box = document.getElementById('length-type'), list = document.getElementById('length-jump'), note = document.getElementById('jump-note');
   if (!box || !list) return;
@@ -2080,6 +2094,64 @@
     if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return;
     box.focus();                                  // the digit then lands in the field, in place of what was there
   });
+
+  // Every length: the arrow opens a sheet of blocks under the bar, one a length, each a link to that length's page.
+  // The arrow keys, Home and End move over it, Enter opens the block's page, Esc shuts the sheet; so does a click
+  // anywhere else, and so does the keys' focus leaving it (a digit typed goes to the field, as everywhere on the page).
+  var open = document.getElementById('length-open'), sheet = document.getElementById('length-list');
+  if (!open || !sheet) return;
+  var cells = sheet.children, wasOpen = false;
+  function show() {
+    if (!cells.length) lengths.forEach(function (n) {
+      var a = document.createElement('a');
+      a.href = 'structure_heatmap_' + n + 'char.html'; a.textContent = n; a.tabIndex = -1;
+      if (n === here) a.setAttribute('aria-current', 'page');
+      sheet.appendChild(a);
+    });
+    sheet.hidden = false; open.setAttribute('aria-expanded', 'true');
+    var cur = sheet.querySelector('[aria-current]') || cells[0];
+    sheet.scrollTop = cur.offsetTop - (sheet.clientHeight - cur.offsetHeight) / 2;
+    cur.focus({ preventScroll: true });
+  }
+  function shut(back) {
+    if (sheet.hidden) return;
+    sheet.hidden = true; open.setAttribute('aria-expanded', 'false');
+    if (back) open.focus({ preventScroll: true });
+  }
+  // a press on the arrow while the sheet is open takes the focus out of the sheet, which shuts it, before the click
+  // arrives: the click goes by what was showing when the press began
+  open.addEventListener('mousedown', function () { wasOpen = !sheet.hidden; });
+  open.addEventListener('click', function (e) {
+    var showing = e.detail ? wasOpen : !sheet.hidden;
+    wasOpen = false;
+    if (showing) shut(true); else show();
+  });
+  function down(e) { if (e.key === 'ArrowDown' && sheet.hidden) { e.preventDefault(); e.stopPropagation(); show(); } }
+  open.addEventListener('keydown', down);
+  box.addEventListener('keydown', down);
+  sheet.addEventListener('click', function (e) {
+    var a = e.target.closest('a');
+    if (a && a.hasAttribute('aria-current')) { e.preventDefault(); shut(true); }      // this page: nothing to open
+  });
+  sheet.addEventListener('keydown', function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); shut(true); return; }
+    var i = Array.prototype.indexOf.call(cells, document.activeElement), last = cells.length - 1, to;
+    var per = getComputedStyle(sheet).gridTemplateColumns.split(' ').length;
+    if (e.key === 'ArrowRight') to = i + 1;
+    else if (e.key === 'ArrowLeft') to = i - 1;
+    else if (e.key === 'ArrowDown') to = i + per > last && Math.floor(i / per) < Math.floor(last / per) ? last : i + per;
+    else if (e.key === 'ArrowUp') to = i - per;
+    else if (e.key === 'Home') to = 0;
+    else if (e.key === 'End') to = last;
+    else return;
+    e.preventDefault(); e.stopPropagation();      // the page's own left and right keys turn to the next length's page
+    if (i >= 0 && to >= 0 && to <= last) cells[to].focus();
+  });
+  sheet.addEventListener('focusout', function (e) { if (!sheet.contains(e.relatedTarget) && e.relatedTarget !== open) shut(false); });
+  document.addEventListener('mousedown', function (e) { if (!sheet.contains(e.target) && !open.contains(e.target)) shut(false); });
+  // the page's swipe to the next length begins nowhere in the sheet
+  sheet.addEventListener('touchstart', function (e) { e.stopPropagation(); }, { passive: true });
 })();
 </script>
 
