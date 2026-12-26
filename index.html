@@ -154,6 +154,8 @@ if(l==='ja'){d.classList.add('show-jp');}})();</script>
     .subtab-content { display: none; }
     .subtab-content.active { display: block; }
     .tabs { float: right; position: sticky; top: 0.8rem; z-index: 600; margin: 0.8rem var(--gut) 0.45rem 0; display: flex; gap: 2px; height: 2.1rem; }
+    .tabs::before { content: ''; position: absolute; z-index: -1; inset: -0.8rem calc(-1 * var(--gut)) -0.45rem -100vw; background: var(--bg); transition: background-color .3s; }
+    .top-logo { position: relative; z-index: 601; }
     .tab-row { display: flex; gap: 2px; }
     .tab, .subtab { flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; height: 2.1rem; padding: 0 0.8rem; margin: 0; border: 0;
                     background: var(--off); color: var(--fg); font: 700 1rem/2.1rem var(--cond); text-transform: uppercase; white-space: nowrap; cursor: pointer; }
@@ -259,6 +261,8 @@ if(l==='ja'){d.classList.add('show-jp');}})();</script>
     .yt-go:hover, .yt-item.sel .yt-go { background: var(--lit); color: var(--lit-ink); }
     .wiki-section, .support-section { margin-top: 1.5rem; }
     .wiki-section .link { white-space: normal; overflow-wrap: anywhere; flex-shrink: 1; min-width: 0; }
+    .wiki-section .link .wk-name { display: none; }
+    @media (max-width: 799px) { .wiki-section .link .wk-full { display: none; } .wiki-section .link .wk-name { display: inline; } }
     .support-section .entry { min-height: 2.5rem; }
     .support-section .entry-left { display: grid; grid-template-columns: 11rem 1fr; gap: 1rem; align-items: center; }
     .support-label { font: 700 1.15rem/1 var(--cond); text-transform: uppercase; color: var(--fg); }
@@ -336,6 +340,7 @@ if(l==='ja'){d.classList.add('show-jp');}})();</script>
     }
     @media (max-width: 799px) {
       .tabs { top: 0.5rem; width: calc(100% - 2 * var(--gut)); margin-top: 0.5rem; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); height: auto; }
+      .tabs::before { top: -0.5rem; }
       .tab-row { display: contents; }
       .tab { padding: 0; }
       .tabs .fab { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
@@ -2011,70 +2016,70 @@ if(l==='ja'){d.classList.add('show-jp');}})();</script>
           <li>
             <div class="entry">
               <div class="entry-left">
-                <a class="link" href="https://web.archive.org/web/20251214235556/https://wiki.hfgcs.com/index.php?title=Directed_EAM&curid=100&oldid=2026" target="_blank">https://wiki.hfgcs.com/wiki/Directed_EAM</a>
+                <a class="link" href="https://web.archive.org/web/20251214235556/https://wiki.hfgcs.com/index.php?title=Directed_EAM&curid=100&oldid=2026" target="_blank"><span class="wk-full">https://wiki.hfgcs.com/wiki/Directed_EAM</span><span class="wk-name">Directed EAM</span></a>
               </div>
             </div>
           </li>
           <li>
             <div class="entry">
               <div class="entry-left">
-                <a class="link" href="https://web.archive.org/web/20251216192330/https://wiki.hfgcs.com/wiki/Emergency_Action_Message" target="_blank">https://wiki.hfgcs.com/wiki/Emergency_Action_Message</a>
+                <a class="link" href="https://web.archive.org/web/20251216192330/https://wiki.hfgcs.com/wiki/Emergency_Action_Message" target="_blank"><span class="wk-full">https://wiki.hfgcs.com/wiki/Emergency_Action_Message</span><span class="wk-name">Emergency Action Message</span></a>
               </div>
             </div>
           </li>
           <li>
             <div class="entry">
               <div class="entry-left">
-                <a class="link" href="https://web.archive.org/web/20251216164002/https://wiki.hfgcs.com/wiki/Grand_Forks_Air_Force_Base" target="_blank">https://wiki.hfgcs.com/wiki/Grand_Forks_Air_Force_Base</a>
+                <a class="link" href="https://web.archive.org/web/20251216164002/https://wiki.hfgcs.com/wiki/Grand_Forks_Air_Force_Base" target="_blank"><span class="wk-full">https://wiki.hfgcs.com/wiki/Grand_Forks_Air_Force_Base</span><span class="wk-name">Grand Forks Air Force Base</span></a>
               </div>
             </div>
           </li>
           <li>
             <div class="entry">
               <div class="entry-left">
-                <a class="link" href="https://web.archive.org/web/20251215090356/https://wiki.hfgcs.com/wiki/HFGCS" target="_blank">https://wiki.hfgcs.com/wiki/HFGCS</a>
+                <a class="link" href="https://web.archive.org/web/20251215090356/https://wiki.hfgcs.com/wiki/HFGCS" target="_blank"><span class="wk-full">https://wiki.hfgcs.com/wiki/HFGCS</span><span class="wk-name">HFGCS</span></a>
               </div>
             </div>
           </li>
           <li>
             <div class="entry">
               <div class="entry-left">
-                <a class="link" href="https://web.archive.org/web/20251215122754/https://wiki.hfgcs.com/wiki/List_of_Radio_Frequencies" target="_blank">https://wiki.hfgcs.com/wiki/List_of_Radio_Frequencies</a>
+                <a class="link" href="https://web.archive.org/web/20251215122754/https://wiki.hfgcs.com/wiki/List_of_Radio_Frequencies" target="_blank"><span class="wk-full">https://wiki.hfgcs.com/wiki/List_of_Radio_Frequencies</span><span class="wk-name">List of Radio Frequencies</span></a>
               </div>
             </div>
           </li>
           <li>
             <div class="entry">
               <div class="entry-left">
-                <a class="link" href="https://web.archive.org/web/20251214154655/https://wiki.hfgcs.com/wiki/NEET_INTEL_DAILY_TIMECARD_PROJECT" target="_blank">https://wiki.hfgcs.com/wiki/NEET_INTEL_DAILY_TIMECARD_PROJECT</a>
+                <a class="link" href="https://web.archive.org/web/20251214154655/https://wiki.hfgcs.com/wiki/NEET_INTEL_DAILY_TIMECARD_PROJECT" target="_blank"><span class="wk-full">https://wiki.hfgcs.com/wiki/NEET_INTEL_DAILY_TIMECARD_PROJECT</span><span class="wk-name">NEET INTEL DAILY TIMECARD PROJECT</span></a>
               </div>
             </div>
           </li>
           <li>
             <div class="entry">
               <div class="entry-left">
-                <a class="link" href="https://web.archive.org/web/20251214202921/https://wiki.hfgcs.com/wiki/Nothing_ever_happens" target="_blank">https://wiki.hfgcs.com/wiki/Nothing_ever_happens</a>
+                <a class="link" href="https://web.archive.org/web/20251214202921/https://wiki.hfgcs.com/wiki/Nothing_ever_happens" target="_blank"><span class="wk-full">https://wiki.hfgcs.com/wiki/Nothing_ever_happens</span><span class="wk-name">Nothing ever happens</span></a>
               </div>
             </div>
           </li>
           <li>
             <div class="entry">
               <div class="entry-left">
-                <a class="link" href="https://web.archive.org/web/20251215142658/https://wiki.hfgcs.com/wiki/SCW-1" target="_blank">https://wiki.hfgcs.com/wiki/SCW-1</a>
+                <a class="link" href="https://web.archive.org/web/20251215142658/https://wiki.hfgcs.com/wiki/SCW-1" target="_blank"><span class="wk-full">https://wiki.hfgcs.com/wiki/SCW-1</span><span class="wk-name">SCW-1</span></a>
               </div>
             </div>
           </li>
           <li>
             <div class="entry">
               <div class="entry-left">
-                <a class="link" href="https://web.archive.org/web/20251214034417/https://wiki.hfgcs.com/wiki/Utah_Test_and_Training_Range" target="_blank">https://wiki.hfgcs.com/wiki/Utah_Test_and_Training_Range</a>
+                <a class="link" href="https://web.archive.org/web/20251214034417/https://wiki.hfgcs.com/wiki/Utah_Test_and_Training_Range" target="_blank"><span class="wk-full">https://wiki.hfgcs.com/wiki/Utah_Test_and_Training_Range</span><span class="wk-name">Utah Test and Training Range</span></a>
               </div>
             </div>
           </li>
           <li>
             <div class="entry">
               <div class="entry-left">
-                <a class="link" href="https://web.archive.org/web/20251215001054/https://wiki.hfgcs.com/wiki/Special:Version" target="_blank">https://wiki.hfgcs.com/wiki/Special:Version</a>
+                <a class="link" href="https://web.archive.org/web/20251215001054/https://wiki.hfgcs.com/wiki/Special:Version" target="_blank"><span class="wk-full">https://wiki.hfgcs.com/wiki/Special:Version</span><span class="wk-name">Special:Version</span></a>
               </div>
             </div>
           </li>
@@ -2087,119 +2092,119 @@ if(l==='ja'){d.classList.add('show-jp');}})();</script>
           <li>
             <div class="entry">
               <div class="entry-left">
-                <a class="link" href="https://web.archive.org/web/20251214122348/https://wiki.hfgcs.com/wiki/Auxiliary:YYMMDD_Infobox_Usage_List" target="_blank">https://wiki.hfgcs.com/wiki/Auxiliary:YYMMDD_Infobox_Usage_List</a>
+                <a class="link" href="https://web.archive.org/web/20251214122348/https://wiki.hfgcs.com/wiki/Auxiliary:YYMMDD_Infobox_Usage_List" target="_blank"><span class="wk-full">https://wiki.hfgcs.com/wiki/Auxiliary:YYMMDD_Infobox_Usage_List</span><span class="wk-name">Auxiliary:YYMMDD Infobox Usage List</span></a>
               </div>
             </div>
           </li>
           <li>
             <div class="entry">
               <div class="entry-left">
-                <a class="link" href="https://web.archive.org/web/20251215154052/https://wiki.hfgcs.com/wiki/Tentative:220128" target="_blank">https://wiki.hfgcs.com/wiki/Tentative:220128</a>
+                <a class="link" href="https://web.archive.org/web/20251215154052/https://wiki.hfgcs.com/wiki/Tentative:220128" target="_blank"><span class="wk-full">https://wiki.hfgcs.com/wiki/Tentative:220128</span><span class="wk-name">Tentative:220128</span></a>
               </div>
             </div>
           </li>
           <li>
             <div class="entry">
               <div class="entry-left">
-                <a class="link" href="https://web.archive.org/web/20251216235157/https://wiki.hfgcs.com/wiki/Tentative:220129" target="_blank">https://wiki.hfgcs.com/wiki/Tentative:220129</a>
+                <a class="link" href="https://web.archive.org/web/20251216235157/https://wiki.hfgcs.com/wiki/Tentative:220129" target="_blank"><span class="wk-full">https://wiki.hfgcs.com/wiki/Tentative:220129</span><span class="wk-name">Tentative:220129</span></a>
               </div>
             </div>
           </li>
           <li>
             <div class="entry">
               <div class="entry-left">
-                <a class="link" href="https://web.archive.org/web/20251215115456/https://wiki.hfgcs.com/wiki/Tentative:220130" target="_blank">https://wiki.hfgcs.com/wiki/Tentative:220130</a>
+                <a class="link" href="https://web.archive.org/web/20251215115456/https://wiki.hfgcs.com/wiki/Tentative:220130" target="_blank"><span class="wk-full">https://wiki.hfgcs.com/wiki/Tentative:220130</span><span class="wk-name">Tentative:220130</span></a>
               </div>
             </div>
           </li>
           <li>
             <div class="entry">
               <div class="entry-left">
-                <a class="link" href="https://web.archive.org/web/20251215172713/https://wiki.hfgcs.com/wiki/Tentative:220214" target="_blank">https://wiki.hfgcs.com/wiki/Tentative:220214</a>
+                <a class="link" href="https://web.archive.org/web/20251215172713/https://wiki.hfgcs.com/wiki/Tentative:220214" target="_blank"><span class="wk-full">https://wiki.hfgcs.com/wiki/Tentative:220214</span><span class="wk-name">Tentative:220214</span></a>
               </div>
             </div>
           </li>
           <li>
             <div class="entry">
               <div class="entry-left">
-                <a class="link" href="https://web.archive.org/web/20251214150051/https://wiki.hfgcs.com/wiki/Tentative:220215" target="_blank">https://wiki.hfgcs.com/wiki/Tentative:220215</a>
+                <a class="link" href="https://web.archive.org/web/20251214150051/https://wiki.hfgcs.com/wiki/Tentative:220215" target="_blank"><span class="wk-full">https://wiki.hfgcs.com/wiki/Tentative:220215</span><span class="wk-name">Tentative:220215</span></a>
               </div>
             </div>
           </li>
           <li>
             <div class="entry">
               <div class="entry-left">
-                <a class="link" href="https://web.archive.org/web/20251214135952/https://wiki.hfgcs.com/wiki/Tentative:220217" target="_blank">https://wiki.hfgcs.com/wiki/Tentative:220217</a>
+                <a class="link" href="https://web.archive.org/web/20251214135952/https://wiki.hfgcs.com/wiki/Tentative:220217" target="_blank"><span class="wk-full">https://wiki.hfgcs.com/wiki/Tentative:220217</span><span class="wk-name">Tentative:220217</span></a>
               </div>
             </div>
           </li>
           <li>
             <div class="entry">
               <div class="entry-left">
-                <a class="link" href="https://web.archive.org/web/20251214190503/https://wiki.hfgcs.com/wiki/Tentative:220222" target="_blank">https://wiki.hfgcs.com/wiki/Tentative:220222</a>
+                <a class="link" href="https://web.archive.org/web/20251214190503/https://wiki.hfgcs.com/wiki/Tentative:220222" target="_blank"><span class="wk-full">https://wiki.hfgcs.com/wiki/Tentative:220222</span><span class="wk-name">Tentative:220222</span></a>
               </div>
             </div>
           </li>
           <li>
             <div class="entry">
               <div class="entry-left">
-                <a class="link" href="https://web.archive.org/web/20251214192727/https://wiki.hfgcs.com/wiki/Tentative:220225" target="_blank">https://wiki.hfgcs.com/wiki/Tentative:220225</a>
+                <a class="link" href="https://web.archive.org/web/20251214192727/https://wiki.hfgcs.com/wiki/Tentative:220225" target="_blank"><span class="wk-full">https://wiki.hfgcs.com/wiki/Tentative:220225</span><span class="wk-name">Tentative:220225</span></a>
               </div>
             </div>
           </li>
           <li>
             <div class="entry">
               <div class="entry-left">
-                <a class="link" href="https://web.archive.org/web/20251214044815/https://wiki.hfgcs.com/wiki/Tentative:220301" target="_blank">https://wiki.hfgcs.com/wiki/Tentative:220301</a>
+                <a class="link" href="https://web.archive.org/web/20251214044815/https://wiki.hfgcs.com/wiki/Tentative:220301" target="_blank"><span class="wk-full">https://wiki.hfgcs.com/wiki/Tentative:220301</span><span class="wk-name">Tentative:220301</span></a>
               </div>
             </div>
           </li>
           <li>
             <div class="entry">
               <div class="entry-left">
-                <a class="link" href="https://web.archive.org/web/20251214135833/https://wiki.hfgcs.com/wiki/Tentative:220303" target="_blank">https://wiki.hfgcs.com/wiki/Tentative:220303</a>
+                <a class="link" href="https://web.archive.org/web/20251214135833/https://wiki.hfgcs.com/wiki/Tentative:220303" target="_blank"><span class="wk-full">https://wiki.hfgcs.com/wiki/Tentative:220303</span><span class="wk-name">Tentative:220303</span></a>
               </div>
             </div>
           </li>
           <li>
             <div class="entry">
               <div class="entry-left">
-                <a class="link" href="https://web.archive.org/web/20251215070445/https://wiki.hfgcs.com/wiki/Tentative:220305" target="_blank">https://wiki.hfgcs.com/wiki/Tentative:220305</a>
+                <a class="link" href="https://web.archive.org/web/20251215070445/https://wiki.hfgcs.com/wiki/Tentative:220305" target="_blank"><span class="wk-full">https://wiki.hfgcs.com/wiki/Tentative:220305</span><span class="wk-name">Tentative:220305</span></a>
               </div>
             </div>
           </li>
           <li>
             <div class="entry">
               <div class="entry-left">
-                <a class="link" href="https://web.archive.org/web/20251214041611/https://wiki.hfgcs.com/wiki/251029" target="_blank">https://wiki.hfgcs.com/wiki/Tentative:251029</a>
+                <a class="link" href="https://web.archive.org/web/20251214041611/https://wiki.hfgcs.com/wiki/251029" target="_blank"><span class="wk-full">https://wiki.hfgcs.com/wiki/Tentative:251029</span><span class="wk-name">Tentative:251029</span></a>
               </div>
             </div>
           </li>
           <li>
             <div class="entry">
               <div class="entry-left">
-                <a class="link" href="https://web.archive.org/web/20251215011639/https://wiki.hfgcs.com/wiki/Tentative:251130" target="_blank">https://wiki.hfgcs.com/wiki/Tentative:251130</a>
+                <a class="link" href="https://web.archive.org/web/20251215011639/https://wiki.hfgcs.com/wiki/Tentative:251130" target="_blank"><span class="wk-full">https://wiki.hfgcs.com/wiki/Tentative:251130</span><span class="wk-name">Tentative:251130</span></a>
               </div>
             </div>
           </li>
           <li>
             <div class="entry">
               <div class="entry-left">
-                <a class="link" href="https://web.archive.org/web/20251215163719/https://wiki.hfgcs.com/wiki/Tentative:251202" target="_blank">https://wiki.hfgcs.com/wiki/Tentative:251202</a>
+                <a class="link" href="https://web.archive.org/web/20251215163719/https://wiki.hfgcs.com/wiki/Tentative:251202" target="_blank"><span class="wk-full">https://wiki.hfgcs.com/wiki/Tentative:251202</span><span class="wk-name">Tentative:251202</span></a>
               </div>
             </div>
           </li>
           <li>
             <div class="entry">
               <div class="entry-left">
-                <a class="link" href="https://web.archive.org/web/20251214031338/https://wiki.hfgcs.com/wiki/Tentative:251209" target="_blank">https://wiki.hfgcs.com/wiki/Tentative:251209</a>
+                <a class="link" href="https://web.archive.org/web/20251214031338/https://wiki.hfgcs.com/wiki/Tentative:251209" target="_blank"><span class="wk-full">https://wiki.hfgcs.com/wiki/Tentative:251209</span><span class="wk-name">Tentative:251209</span></a>
               </div>
             </div>
           </li>
           <li>
             <div class="entry">
               <div class="entry-left">
-                <a class="link" href="https://web.archive.org/web/20251215110924/https://wiki.hfgcs.com/wiki/Tentative:251210" target="_blank">https://wiki.hfgcs.com/wiki/Tentative:251210</a>
+                <a class="link" href="https://web.archive.org/web/20251215110924/https://wiki.hfgcs.com/wiki/Tentative:251210" target="_blank"><span class="wk-full">https://wiki.hfgcs.com/wiki/Tentative:251210</span><span class="wk-name">Tentative:251210</span></a>
               </div>
             </div>
           </li>
@@ -2872,8 +2877,10 @@ if(l==='ja'){d.classList.add('show-jp');}})();</script>
   function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function paint() {
     var j = ja(), light = d.getAttribute('data-theme') === 'light';
-    lb.title = j ? 'Show in English' : '日本語で表示';      // both labels live in the button; CSS shows one
-    tb.title = j ? (light ? 'ダークモード' : 'ライトモード') : (light ? 'Dark mode' : 'Light mode');
+    // The two buttons say what they do on their face, so each carries a name for screen readers and no title: a
+    // title is drawn as a hover note, which told the reader nothing new, and on a phone came up after the tap.
+    lb.setAttribute('aria-label', j ? 'Show in English' : '日本語で表示');      // both labels live in the button; CSS shows one
+    tb.setAttribute('aria-label', j ? (light ? 'ダークモード' : 'ライトモード') : (light ? 'Dark mode' : 'Light mode'));
     up.title = j ? 'ページの先頭へ' : 'Back to top';
     up.setAttribute('aria-label', up.title);
     if (T.en && T.ja) document.title = j ? T.ja : T.en;

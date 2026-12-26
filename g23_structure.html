@@ -548,8 +548,8 @@ document.addEventListener('click', function (e) {
   function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function paint() {
     var j = ja(), light = d.getAttribute('data-theme') === 'light';
-    lb.title = j ? 'Show in English' : '日本語で表示';      // both labels live in the button; CSS shows one
-    tb.title = j ? (light ? 'ダークモード' : 'ライトモード') : (light ? 'Dark mode' : 'Light mode');
+    lb.setAttribute('aria-label', j ? 'Show in English' : '日本語で表示');      // both labels live in the button; CSS shows one
+    tb.setAttribute('aria-label', j ? (light ? 'ダークモード' : 'ライトモード') : (light ? 'Dark mode' : 'Light mode'));
     up.title = j ? 'ページの先頭へ' : 'Back to top';
     up.setAttribute('aria-label', up.title);
     if (T.en && T.ja) document.title = j ? T.ja : T.en;

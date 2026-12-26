@@ -14572,7 +14572,7 @@ html[data-theme="light"] .tooltip div[style*="#888"], html[data-theme="light"] .
   var d = document.documentElement, b = document.querySelector('.theme-btn');
   function paint() {
     var light = d.getAttribute('data-theme') === 'light', j = document.body.classList.contains('show-jp');
-    b.title = j ? (light ? 'ダークモード' : 'ライトモード') : (light ? 'Dark mode' : 'Light mode');
+    b.setAttribute('aria-label', j ? (light ? 'ダークモード' : 'ライトモード') : (light ? 'Dark mode' : 'Light mode'));
   }
   b.addEventListener('click', function () {
     var n = d.getAttribute('data-theme') === 'light' ? 'dark' : 'light';

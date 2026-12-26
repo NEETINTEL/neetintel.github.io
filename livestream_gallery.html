@@ -16694,7 +16694,7 @@
   function _relabel() {
     const j = _JA();
     document.title = _TITLES[j ? 1 : 0];
-    document.getElementById('lang-btn').title = j ? 'Show in English' : '日本語で表示';
+    document.getElementById('lang-btn').setAttribute('aria-label', j ? 'Show in English' : '日本語で表示');
     document.querySelectorAll('.gi.inactive[data-group]').forEach(g => {
       g.title = g.dataset.group === 'unclassified' ? (j ? '不明' : 'Unknown') : j ? '第' + g.dataset.group + '群' : 'Group ' + g.dataset.group;
     });

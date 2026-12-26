@@ -1079,8 +1079,8 @@ document.addEventListener('themechange',()=>{
   function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function paint() {
     var j = ja(), light = d.getAttribute('data-theme') === 'light';
-    lb.title = j ? 'Show in English' : '\u65E5\u672C\u8A9E\u3067\u8868\u793A';      // both labels live in the button; CSS shows one
-    tb.title = j ? (light ? '\u30C0\u30FC\u30AF\u30E2\u30FC\u30C9' : '\u30E9\u30A4\u30C8\u30E2\u30FC\u30C9') : (light ? 'Dark mode' : 'Light mode');
+    lb.setAttribute('aria-label', j ? 'Show in English' : '\u65E5\u672C\u8A9E\u3067\u8868\u793A');      // both labels live in the button; CSS shows one
+    tb.setAttribute('aria-label', j ? (light ? '\u30C0\u30FC\u30AF\u30E2\u30FC\u30C9' : '\u30E9\u30A4\u30C8\u30E2\u30FC\u30C9') : (light ? 'Dark mode' : 'Light mode'));
     up.title = j ? '\u30DA\u30FC\u30B8\u306E\u5148\u982D\u3078' : 'Back to top';
     up.setAttribute('aria-label', up.title);
     if (T.en && T.ja) document.title = j ? T.ja : T.en;
