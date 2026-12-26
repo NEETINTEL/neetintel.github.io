@@ -85,6 +85,9 @@
       --hover: #a5b9ff;
       --border: #2a2f4a;
       --card-bg: #171b2e;
+      --field: #1f2540;
+      --faint: #6e7488;   /* a date that is in the sheet and was never heard */
+      --pad: 1.5rem;   /* the page's side margins */
     }
 
     * { box-sizing: border-box; }
@@ -104,9 +107,7 @@
     }
 
     main {
-      max-width: 1100px;
-      padding: 1rem 1.5rem 0.75rem;
-      margin: 0 auto;
+      padding: 1rem var(--pad) 0.75rem;
       height: 100dvh;
       display: flex;
       flex-direction: column;
@@ -133,75 +134,128 @@
       margin: 0;
     }
 
-    /* Tabs */
-    .tabs {
-      display: flex;
-      gap: 0;
-      margin-bottom: 0.6rem;
-      border-bottom: 1px solid var(--border);
+    /* the line breaks at the dot only: the counts, then the dates */
+    .subtitle span { white-space: nowrap; }
+
+    /* The index is the page. The similar pairs are a side tool with one block, at the far end of the search's row,
+       that leads to them: not a tab as big as the index's (user, 261225, of the page as it was before the site
+       look: "the old version doesnt aesthetically overemphasize the importance of the 'similar' tool, thats good
+       and we lost that"; then, with an arrow drawn from the block, which stood in the top bar, to the right end of
+       the search's row, over the last column). While the pairs are shown the same block, in the same place, is the
+       way back, and says so: an arrow and CALLSIGNS. It was the pairs' name, lit, to be pressed a second time
+       (user, 261225: "when you click the similar thing it doesnt make it obvious how to go back to main thing").
+       Each view has its own copy of the block, and each copy holds both wordings, one over the other, so the
+       block is the same width in both views and stays under the pointer. (The arrow is the site look's.) */
+    /* The block is named for what the pairs are for: REVIEW, the user's own word for it (261225, asked whether
+       "Similar" was the best name: "it's meant to indicate a possible error rate/mishear, or rather, suggest
+       review"; POSSIBLE MISHEARS was "eh"). The address keeps ?similar. */
+    .pairs-switch { display: inline-grid; align-items: center; justify-items: center; cursor: pointer; }
+    .pairs-switch > span { grid-area: 1 / 1; white-space: nowrap; }
+    .pairs-switch .to-list { display: inline-flex; align-items: center; gap: 0.45rem; }
+    #tab-index .to-list, #tab-similar .to-pairs { visibility: hidden; }
+
+    /* A tab is one centered column: the search strip, and under it the table at the same width. That width is the
+       index's five columns, each as wide as its label, and the gaps between them: nothing is stretched to fill the
+       window. It is worked out in the table's own type, so a ch here is a ch there. */
+    .tab-content {
+      --c1: 4rem;      /* NCS: as wide as a count */
+      --c2: 4.4rem;    /* COMM TEST */
+      --c3: 4rem;      /* E6B: as wide as a count */
+      --c4: 4.6rem;    /* DICTIONARY */
+      --gap: 1.2rem;
+      --blk: 4rem;     /* a count */
+      --sheet: calc(var(--name-ch) * 1ch + var(--c1) + var(--c2) + var(--c3) + var(--c4) + 4 * var(--gap));
+      display: none;
+      font-family: "SF Mono", "Fira Code", "Cascadia Code", "Consolas", "Liberation Mono", monospace;
+      font-size: 0.82rem;
     }
-
-    .tab {
-      padding: 0.5rem 1.2rem;
-      background: transparent;
-      color: var(--muted);
-      border: none;
-      border-bottom: 2px solid transparent;
-      cursor: pointer;
-      font-family: inherit;
-      font-size: 0.875rem;
-      font-weight: 500;
-      transition: all 0.15s;
-    }
-
-    .tab:hover { color: var(--hover); }
-    .tab.active { color: var(--link); border-bottom-color: var(--link); }
-
-    .tab-content { display: none; }
     /* Active tab fills the leftover height; only its table body scrolls. */
     .tab-content.active { display: flex; flex-direction: column; flex: 1; min-height: 0; }
 
-    /* Search */
+    .search-bar, table {
+      width: var(--sheet);
+      max-width: 100%;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* Search: one flush strip, as in the galleries. The field, then the number of rows a search leaves (nothing
+       while the field is empty), then the blocks. */
     .search-bar {
       display: flex;
-      align-items: center;
       flex-wrap: wrap;
-      gap: 0.5rem 1rem;
-      margin-bottom: 0.6rem;
+      gap: 2px;
+      margin-bottom: 0.5rem;
+    }
+
+    /* the field and its blocks; the pairs' switch is outside it */
+    .search-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px;
+      flex: 1 1 0;
+      min-width: 0;
       position: relative;  /* anchors the ? help popover */
     }
 
-    /* Search help "?" + popover — same component as the DTCP gallery. */
-    .search-help {
-      width: 1.15rem;
-      height: 1.15rem;
-      border-radius: 50%;
-      border: 1px solid var(--muted);
-      background: transparent;
-      color: var(--muted);
-      font-size: 0.7rem;
-      font-family: inherit;
-      line-height: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      flex-shrink: 0;
-      padding: 0;
-      margin-left: -0.6rem;  /* sit close to the input, not a full gap away */
+    .search-bar input {
+      flex: 1 1 0;
+      min-width: 0;
+      height: 2.1rem;
+      margin: 0;
+      padding: 0 0.8rem;
+      border: 0;
+      background: var(--field);
+      color: var(--fg);
+      font: inherit;
+      font-size: 0.85rem;
+      outline: none;
     }
-    .search-help:hover { color: var(--fg); border-color: var(--fg); }
 
+    .search-bar input::placeholder { color: var(--faint); font-style: italic; opacity: 1; }
+
+    .search-count, .search-help, .dist-btn, .pairs-switch {
+      flex: none;
+      height: 2.1rem;
+      margin: 0;
+      padding: 0 0.8rem;
+      border: 0;
+      background: var(--card-bg);
+      color: var(--fg);
+      font: inherit;
+      font-size: 0.85rem;
+      line-height: 2.1rem;
+      white-space: nowrap;
+    }
+
+    .search-count:empty { display: none; }
+
+    .search-help, .dist-btn { cursor: pointer; }
+    .search-help { width: 2.1rem; padding: 0; font-weight: 700; }
+
+    .search-help:hover, .search-help[aria-expanded="true"],
+    .dist-btn:hover, .dist-btn.active {
+      background: var(--link);
+      color: var(--bg);
+    }
+    /* lit under a pointer only: a finger's last tap is remembered as a hover, and this block stays where it is
+       when the view changes */
+    @media (hover: hover) {
+      .pairs-switch:hover { background: var(--link); color: var(--bg); }
+    }
+
+    .dist-toggle { display: flex; gap: 2px; }
+
+    /* The help: under the strip, at its right end, where the ? is. */
     .search-info {
       display: none;
       position: absolute;
-      top: calc(100% + 8px);
-      left: 0;
+      top: calc(100% + 4px);
+      right: 0;
       width: 330px;
-      max-width: calc(100vw - 2rem);
+      max-width: 100%;
       background: #141728;
       border: 1px solid var(--border);
-      border-radius: 6px;
       padding: 0.65rem 0.8rem;
       font-size: 0.75rem;
       line-height: 1.55;
@@ -216,14 +270,14 @@
     /* Show instantly on hover of the ? (and stay while reading) */
     .search-help:hover + .search-info,
     .search-info:hover { display: block; }
-    /* Invisible bridge over the 8px gap so the pointer can travel into the box */
+    /* Invisible bridge over the gap so the pointer can travel into the box */
     .search-info::before {
       content: '';
       position: absolute;
-      top: -9px;
+      top: -5px;
       left: 0;
       right: 0;
-      height: 9px;
+      height: 5px;
     }
     .search-info code {
       white-space: nowrap;
@@ -233,47 +287,81 @@
     .search-info p { margin: 0; }
     .search-info p + p { margin-top: 0.45rem; }
 
-    .search-bar input {
-      flex: 1 1 220px;
-      max-width: 400px;
-      padding: 0.5rem 0.75rem;
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      color: var(--fg);
-      font-family: inherit;
-      font-size: 0.85rem;
-      outline: none;
+    /* Table. A row is a grid, so the columns are the same in every row whatever a search hides. A count is one
+       fixed width in every column, and its days open under it. */
+    table, thead, tbody { display: block; }
+
+    tr { display: grid; column-gap: var(--gap); }
+
+    #cs-table tr {
+      grid-template-columns:
+        calc(var(--name-ch) * 1ch)
+        minmax(0, var(--c1))
+        minmax(0, var(--c2))
+        minmax(0, var(--c3))
+        minmax(0, var(--c4));
     }
 
-    .search-bar input:focus {
-      border-color: var(--link);
+    #sim-table tr { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+    /* A window with room has the proportions of the page as it was before the site look, which the user looked at
+       again on 261225: "the columns feel like they have more room to breathe" (of this page at 430px and then
+       593px: "i still feel like it's too constrained"). A count is 132px wide, as it was there. The table is as
+       wide as the window lets it be, up to 1000px, and the room left over is shared out evenly between the columns
+       (110px each at 1000px), so the callsigns begin at the table's left edge and the badges end at its right
+       edge. The width is worked out from the window's, less a rem at each side for a scroll bar's strip, and not
+       from the box it is in: the search's row, which is not in the scrolling box, comes to the same width, and
+       the two share their edges in every browser. Both views are that wide, so the field and the switch stay
+       where they are when the view changes.
+       The search field is not as wide as the table: 400px, at its left edge, as it was (user, 261225, of a field
+       as wide as a 924px table: "your searchbar is too wide"). The pairs' switch is at the row's other end. */
+    @media (min-width: 600px) {
+      main { --wide: min(62.5rem, calc(100vw - 2 * var(--pad) - 2rem)); }
+      .tab-content { --sheet: var(--wide); }
+      #tab-index { --blk: 6rem; --bdg: 5.25rem; }
+      #cs-table tr {
+        grid-template-columns: calc(var(--name-ch) * 1ch) repeat(3, var(--blk)) var(--bdg);
+        justify-content: space-between;
+      }
+      .search-bar, .search-strip { flex-wrap: nowrap; }
+      .search-strip { flex: 0 1 auto; }
+      .search-bar input { flex: 0 1 25rem; width: 25rem; min-width: 6rem; }
+      .pairs-switch { margin-left: auto; }
+    }
+    @media (min-width: 800px) {
+      #tab-index { --blk: 8.25rem; }
     }
 
-    .search-bar input::placeholder {
-      color: var(--muted);
+    /* A window narrower than that has no room in the search's row for the switch: it stands at the right of the
+       title, in the page's top, level with it. Nothing between it and the page is positioned, so its place is the
+       window's. */
+    @media (max-width: 799px) {
+      .pairs-switch { position: absolute; top: 0.25rem; right: var(--pad); }
+    }
+    /* a phone: the block is a little narrower (its type too: the look's), so it clears the title down to 356px */
+    @media (max-width: 389px) {
+      .pairs-switch { padding: 0 0.5rem; }
+    }
+    /* a small phone, where the title leaves it no room: on a line of its own under the search, at the right */
+    @media (max-width: 355px) {
+      .search-strip { flex: 1 0 100%; }
+      .pairs-switch { position: static; margin-left: auto; }
     }
 
-    /* Table */
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.82rem;
-    }
-
-    thead th {
+    th, td {
+      display: block;
+      min-width: 0;
+      padding: 0.45rem 0;
       text-align: left;
-      padding: 0.5rem 0.6rem;
-      color: var(--muted);
-      font-weight: 600;
-      font-size: 0.75rem;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      user-select: none;
-      white-space: nowrap;
-      /* Freeze the column-header row at the top of the scrolling table body.
-         box-shadow stands in for the bottom border, which sticky + collapsed
-         borders would otherwise drop on scroll. */
+    }
+
+    /* The index's rows are low, so more of them are on a screen: a count is 1.4rem tall, with a quarter rem over
+       and under it. */
+    #cs-table td { padding: 0.25rem 0; }
+    #cs-table th { padding: 0.25rem 0 0.45rem; }
+
+    /* Freeze the column-header row at the top of the scrolling table body. */
+    thead {
       position: sticky;
       top: 0;
       z-index: 2;
@@ -281,11 +369,23 @@
       box-shadow: inset 0 -2px 0 var(--border);
     }
 
+    thead tr { align-items: end; }
+
+    thead th {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      user-select: none;
+    }
+
     thead th.sortable {
       cursor: pointer;
     }
 
-    thead th:hover {
+    thead th.sortable:hover {
       color: var(--fg);
     }
 
@@ -312,104 +412,102 @@
       cursor: pointer;
     }
 
-    td {
-      padding: 0.45rem 0.6rem;
-      vertical-align: top;
-    }
-
     .num {
-      text-align: center;
+      text-align: right;
       font-variant-numeric: tabular-nums;
     }
+
+    #sim-table th:last-child { text-align: right; }
 
     .cs-name {
       font-weight: 600;
       white-space: nowrap;
     }
 
+    /* in the index a callsign stands at the middle of the counts beside it: its line is as tall as they are */
+    #cs-table .cs-name { line-height: 1.4rem; }
+
+    /* A pair: each callsign opens its entry in the index, and the letters the two do not share are set off. */
+    #sim-table a { color: inherit; text-decoration: none; }
+    #sim-table a:hover { text-decoration: underline; }
+    #sim-table a b { font-weight: inherit; color: var(--link); }
+
+    /* In the index every column but the callsigns' is centered: a label over its counts, a count in its column,
+       the number in the count, the days under it. Nothing but the number is in a count, so that it stands at the
+       middle of it; an open count is lit, as an open block is everywhere else. Only an open one: the counts of
+       a row open together, so a lit count always has its days under it. */
+    #cs-table th:not(:first-child) { text-align: center; }
+
     .days-col {
       color: var(--muted);
       font-size: 0.75rem;
       white-space: nowrap;
       line-height: 1.6;
+      text-align: center;
     }
 
     .days-col summary {
       cursor: pointer;
       list-style: none;
+      user-select: none;
+      -webkit-user-select: none;
       display: flex;
       align-items: center;
-      background: var(--card-bg);
+      justify-content: center;
+      width: var(--blk);
+      max-width: 100%;
+      height: 1.4rem;
+      margin: 0 auto;
+      background: var(--field);
       border: 1px solid var(--border);
       border-radius: 4px;
-      padding: 0.25em 0.8em;
+      padding: 0;
       color: var(--link);
       font-size: 0.75rem;
-      width: 11em;
-      justify-content: space-between;
     }
 
     .days-col summary::-webkit-details-marker {
       display: none;
     }
 
-    .days-col summary::after {
-      content: "\25B6";
-      font-size: 0.55em;
-      opacity: 0.6;
-      transition: transform 0.15s;
-    }
-
-    .days-col details[open] summary::after {
-      transform: rotate(90deg);
-    }
-
     .days-col details[open] summary {
       margin-bottom: 0.3em;
-    }
-
-    /* Sits at the right end of the search row rather than on its own line. */
-    .count-display {
-      color: var(--muted);
-      font-size: 0.78rem;
-      margin-left: auto;
-      white-space: nowrap;
     }
 
     /* HFGCS-only dates (in the CALLSIGNS sheet but never observed in traffic).
        These are the weaker evidence, so they recede below the confirmed dates
        rather than outshouting them — faded grey, no bold. */
     .hfgcs-only {
-      color: #6e7488;
+      color: var(--faint);
     }
 
+    /* a count with no heard date: a darker cell and a grey number. One with both kinds is a count like any other. */
     .days-col summary.hfgcs-only-summary {
-      background: rgba(154, 160, 180, 0.07);
+      background: var(--card-bg);
       border-color: rgba(154, 160, 180, 0.25);
       color: #7d8397;
     }
 
     .days-col summary.hfgcs-mixed-summary {
-      background: rgba(154, 160, 180, 0.04);
-      border-color: var(--border);
       color: var(--link);
     }
 
-    /* Dictionary column */
-    .dict-col {
-      vertical-align: top;
-      white-space: nowrap;
-    }
+    .days-col details[open] summary { background: var(--link); color: var(--bg); }
+
+    /* The dictionary links are badges: a green or amber ground as tall as a count, the word on it (user, 261225,
+       of the earlier page's: "i kinda like redirect/define as badges"; for a few hours that day they were bare
+       words). The link itself is as tall as the row, so a finger need not hit the badge exactly: the ground is
+       painted only behind the word's own line. */
+    #cs-table .dict-col { padding: 0; }
 
     .mw-pill {
-      display: inline-block;
+      display: block;
+      padding: 0.25rem 0;
+      line-height: 1.4rem;
+      background-clip: content-box;
       text-decoration: none;
       font-size: 0.75rem;
-      padding: 0.25em 0.8em;
-      width: 7em;
       text-align: center;
-      border-radius: 4px;
-      border: 1px solid;
       transition: opacity 0.15s;
     }
 
@@ -417,58 +515,19 @@
       opacity: 0.75;
     }
 
-    .mw-pill.direct {
-      background: rgba(92, 184, 92, 0.15);
-      border-color: rgba(92, 184, 92, 0.4);
-      color: #5cb85c;
-    }
+    .mw-pill.direct { background-color: rgba(92, 184, 92, 0.15); color: #5cb85c; }
+    .mw-pill.redirect { background-color: rgba(240, 173, 78, 0.15); color: #f0ad4e; }
 
-    .mw-pill.redirect {
-      background: rgba(240, 173, 78, 0.15);
-      border-color: rgba(240, 173, 78, 0.4);
-      color: #f0ad4e;
-    }
-
-    /* Distance toggle */
-    .dist-toggle {
-      display: flex;
-      gap: 0;
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      overflow: hidden;
-    }
-
-    .dist-btn {
-      background: transparent;
-      color: var(--muted);
-      border: none;
-      border-right: 1px solid var(--border);
-      padding: 0.35em 0.9em;
-      font-family: inherit;
-      font-size: 0.78rem;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-
-    .dist-btn:last-child {
-      border-right: none;
-    }
-
-    .dist-btn:hover {
-      color: var(--fg);
-    }
-
-    .dist-btn.active {
-      background: var(--link);
-      color: #0f1220;
-      font-weight: 600;
-    }
-
-    /* Responsive */
+    /* The scrolling part runs out to the window's edges, past the table on both sides, so its scroll bar stands in
+       the page's margin and never over the last column. */
     .table-wrap {
       flex: 1;
       min-height: 0;
-      overflow: auto;
+      margin: 0 calc(-1 * var(--pad));
+      padding: 0 var(--pad);
+      overflow-x: hidden;
+      overflow-y: auto;
+      scrollbar-gutter: stable both-edges;
       -webkit-overflow-scrolling: touch;
       /* Thin bar in the page's own colors, not the browser's light-grey default */
       scrollbar-width: thin;
@@ -482,35 +541,42 @@
     .table-wrap::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
     .table-wrap::-webkit-scrollbar-thumb:hover { background: var(--muted); }
 
-    @media (max-width: 768px) {
-      main { padding: 1rem; }
-      h1 { font-size: 1.1rem; }
-      .subtitle { font-size: 0.72rem; }
-      table { font-size: 0.72rem; }
-      td, th { padding: 0.3rem 0.4rem; }
-      .tab { padding: 0.4rem 0.8rem; font-size: 0.78rem; }
-      .search-bar input { max-width: 100%; font-size: 0.78rem; }
-      .days-col summary { width: 8em; padding: 0.2em 0.6em; font-size: 0.68rem; }
-      .mw-pill { width: 5.5em; font-size: 0.68rem; padding: 0.2em 0.5em; }
-      .dist-btn { padding: 0.3em 0.7em; font-size: 0.72rem; }
-      .count-display { font-size: 0.7rem; }
+    @media (max-width: 799px) {
+      :root { --pad: 0.5rem; }
+      main { padding-top: 0.6rem; padding-bottom: 0.6rem; }
     }
 
-    @media (max-width: 480px) {
-      main { padding: 0.6rem; }
-      h1 { font-size: 0.95rem; }
-      .subtitle { font-size: 0.62rem; }
-      table { font-size: 0.65rem; }
-      td, th { padding: 0.25rem 0.3rem; }
-      thead th { font-size: 0.6rem; letter-spacing: 0; }
-      .tab { padding: 0.35rem 0.6rem; font-size: 0.7rem; }
-      .search-bar input { font-size: 0.72rem; padding: 0.4rem 0.6rem; }
-      .days-col summary { width: 6.5em; padding: 0.15em 0.5em; font-size: 0.6rem; }
-      .days-col { font-size: 0.62rem; }
-      .mw-pill { width: 4.5em; font-size: 0.6rem; padding: 0.15em 0.4em; }
-      .dist-btn { padding: 0.25em 0.5em; font-size: 0.65rem; }
-      .count-display { font-size: 0.62rem; }
-      .cs-name { font-size: 0.65rem; }
+    /* A narrow window: the same columns with less air between them, their labels set a little smaller (the size is
+       the look's). Every label is still on one line. */
+    @media (max-width: 599px) {
+      .tab-content { --c2: 4rem; --c4: 4.2rem; --gap: 0.75rem; }
+      /* the pairs' search: the field on a row of its own, the three blocks sharing the next */
+      #tab-similar .search-bar input { flex-basis: 60%; }
+      .dist-toggle { flex: 1 0 100%; }
+      .dist-btn { flex: 1; padding: 0; text-align: center; }
+    }
+
+    /* A phone: a count is as wide as one day, and a column is as wide as a count, but for COMM TEST, which is as
+       wide as its label. The five labels are still on one line. (A count's width is in rem: its own type is not the
+       table's, so a ch in it is not a ch of a day.) */
+    @media (max-width: 404px) {
+      .tab-content { --c1: 6ch; --c2: 3.9rem; --c3: 6ch; --gap: 0.5rem; --blk: 3.05rem; }
+    }
+
+    /* A small phone: COMM TEST goes on two lines, and its column is a count wide too. */
+    @media (max-width: 355px) {
+      .tab-content { --c2: 6ch; }
+      thead th { white-space: normal; }
+    }
+
+    @media (max-width: 343px) {
+      .tab-content { font-size: 0.72rem; }
+      .search-bar input { padding: 0 0.5rem; }   /* the hint in the empty field fits */
+    }
+
+    /* a touch screen: at 16px a phone does not zoom into the field when it is tapped */
+    @media (pointer: coarse) {
+      .search-bar input { font-size: 16px; }
     }
   </style>
 <!-- look --><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400;1,600&family=IBM+Plex+Sans+JP:wght@400;600&family=Noto+Sans+JP:wght@700;900&display=swap">
@@ -655,6 +721,7 @@
       --raise: #f6f7fc; --tile: #dfe2ef; --off: #cbd0e6; --dark: #c9cee2; --accent: #2b55c8;
       --link: #2b55c8; --link-hi: #123a9e; --lit: #2b55c8; --lit-ink: #fff; --rule: #b7bdd6; --hair: #c3c8de; --edge: #9aa1bf; --thumb: #8a91b0;
     }
+    :root { --off: #1f2546; }
     * { border-radius: 0 !important; }
     body { font-family: var(--read); }
     .top-bar select { -webkit-appearance: none; appearance: none; margin: 0; padding: 0 0.1rem; border: 0; background: none; color: inherit; font: inherit; text-transform: uppercase; cursor: pointer; }
@@ -667,61 +734,72 @@
     html:root .fab button { height: 2.1rem; padding: 0 0.8rem; border: 0; background: var(--off); color: var(--fg); font: 700 1rem/2.1rem var(--cond); letter-spacing: 0; }
     html:root .fab button:hover { background: var(--lit); color: var(--lit-ink); }
     html:root .fab button + button { border-left: 0; }
-    html:root { --hover: var(--link-hi); --border: var(--edge); --card-bg: var(--plate); }
+    html:root { --hover: var(--link-hi); --border: var(--edge); --card-bg: #0f132b; --field: var(--off); --pad: var(--gut); }
     html:root body { display: grid; grid-template-rows: auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); }
     html:root main { height: auto; min-height: 0; min-width: 0; width: 100%; padding: 0.7rem var(--gut) 0.75rem; }
-    html:root .subtitle, html:root .count-display { font: 700 0.9rem/1.2 var(--cond); text-transform: uppercase; color: var(--muted); }
-    html:root table, html:root .search-bar input { font-family: "SF Mono", "Fira Code", "Cascadia Code", Consolas, "Liberation Mono", monospace; }
-    html:root .top-blk.tab { padding: 0 0.8rem; border: 0; background: var(--off); color: var(--fg); font: 700 1rem/2.1rem var(--cond); transition: none; }
-    html:root .top-blk.tab:hover, html:root .top-blk.tab.active { background: var(--lit); color: var(--lit-ink); }
-    html:root .search-bar input { border: 0; background: var(--plate); }
-    html:root .search-bar input:focus { outline: 1px solid var(--lit); }
+    html:root 
+    .top { padding-bottom: 0.45rem; }
+    html:root .top-row { flex-wrap: wrap; row-gap: 0.45rem; }
+    html:root .top h1, html:root .subtitle { align-self: baseline; }
+    html:root .subtitle { margin: 0; font: 700 0.85rem/1.2 var(--cond); text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+    @media (max-width: 799px) {
+    html:root .subtitle { flex-basis: 100%; white-space: normal; } }
+    html:root .tab-content, html:root .search-bar input { font-family: "SF Mono", "Fira Code", "Cascadia Code", Consolas, "Liberation Mono", monospace; }
+    html:root 
+    .search-bar input { border: 0; background: var(--field); }
+    html:root .search-bar input:focus { outline: 0; }
+    html:root 
+    .search-count, html:root .search-help, html:root .dist-btn, html:root .pairs-switch, html:root .pairs-switch:hover { background: var(--off); color: var(--fg); font: 700 1rem/2.1rem var(--cond); text-transform: uppercase; transition: none; }
+    html:root .search-help:hover, html:root .search-help[aria-expanded="true"], html:root .dist-btn:hover, html:root .dist-btn.active { background: var(--lit); color: var(--lit-ink); }
+    html:root 
+    .pairs-switch .arw { margin: 0; }
+    @media (max-width: 389px) {
+    html:root .pairs-switch, html:root .pairs-switch:hover { font-size: 0.9rem; } }
+    @media (hover: hover) {
+    html:root .pairs-switch:hover { background: var(--lit); color: var(--lit-ink); } }
     html:root .search-info { background: var(--raise); border: 1px solid var(--edge); box-shadow: none; font-family: var(--read); }
-    html:root thead th { font: 700 0.9rem/1.2 var(--cond); letter-spacing: 0; box-shadow: inset 0 -1px 0 var(--edge); }
+    html:root thead { box-shadow: inset 0 -1px 0 var(--edge); }
+    html:root thead th { font: 700 0.9rem/1.2 var(--cond); letter-spacing: 0; }
+    @media (max-width: 599px) {
+    html:root thead th { font-size: 0.8rem; } }
     html:root tbody tr { border-bottom-color: var(--hair); }
     html:root .days-col summary, html:root .mw-pill { font-family: var(--cond); font-weight: 700; font-size: 0.85rem; text-transform: uppercase; }
     html:root .days-col summary { border: 0; }
-    html:root .dist-toggle { border: 0; gap: 2px; }
-    html:root .dist-btn { border: 0; background: var(--off); color: var(--fg); font: 700 0.85rem/1.2 var(--cond); text-transform: uppercase; transition: none; }
-    html:root .dist-btn:hover, html:root .dist-btn.active { background: var(--lit); color: var(--lit-ink); }
 </style><!-- /look -->
 </head>
 <body>
-<div class="head"><header class="top"><div class="top-row"><a class="back" href="index.html" title="Index" aria-label="Index"><span class="arw back-arw"></span></a><h1>HFGCS Callsign Index</h1></div></header>
-<div class="top-bar"><div class="top-blocks"><button class="top-blk tab active" onclick="switchTab('index')">Index</button>
-    <button class="top-blk tab" onclick="switchTab('similar')">Similar (123)</button></div></div>
+<div class="head"><header class="top"><div class="top-row"><a class="back" href="index.html" title="Index" aria-label="Index"><span class="arw back-arw"></span></a><h1>HFGCS Callsign Index</h1><p class="subtitle"><span>1,307 callsigns across 17,410 messages</span> &middot; <span>2022-01-25 to 2026-12-25</span></p></div></header>
 <div class="top-rule"></div>
 </div>
-<main>
-  <div class="page-head">
-        <p class="subtitle">1,307 callsigns across 17,409 messages &middot; 2022-01-25 to 2026-12-24</p>
-  </div>
-
-  
+<main style="--name-ch: 10">
   <!-- INDEX TAB -->
   <div id="tab-index" class="tab-content active">
     <div class="search-bar">
-      <input type="text" id="cs-search" placeholder="Callsign or date (YYMMDD)..." autocomplete="off" spellcheck="false" oninput="filterTable('cs-table', 'cs-search', 'cs-count', 'callsigns')">
-      <button class="search-help" id="search-help" title="Search help">?</button>
+      <div class="search-strip">
+      <input type="text" id="cs-search" placeholder="Callsign or date (YYMMDD)" aria-label="Search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" oninput="filterIndex()">
+      <span class="search-count" id="cs-count"></span>
+      <button type="button" class="search-help" id="search-help" aria-label="Search help" aria-expanded="false">?</button>
       <div class="search-info" id="search-info">
         <p><code>CALLSIGN</code> — any part of a name: <code>ACID</code> lists every ACID callsign. <code>_</code> stands in for a space, so <code>ACID_RAIN</code> and <code>ACID RAIN</code> are the same search.</p>
         <p><code>YYMMDD</code> — the date lists are searchable too. <code>2404</code> finds every callsign used in April 2024, <code>260715</code> singles out that day. Four digits (<code>YYMM</code>) is the reliable partial; shorter ones can land mid-date.</p>
-        <p>A date matches whether it came from the NCS, Comm Test or E6 column — it does not tell you which.</p>
+        <p>A date matches whether it came from the NCS, Comm test or E6B column — it does not tell you which.</p>
         <p><code>define</code> / <code>redirect</code> — filter by dictionary result, e.g. <code>redirect</code> lists the callsigns Merriam-Webster sends somewhere else.</p>
         <p>Searches work as URL parameters too: <code>?MEDALLION</code>, <code>?ACID_RAIN</code>, <code>?2404</code>. The address bar tracks whatever you type, so any search is a link.</p>
+        <p>Review lists the pairs of callsigns one or two letters apart, where one may be the other misheard. It takes the same search: <code>?similar=BACK</code>, <code>?similar&amp;distance=1</code>. Its count is the number of pairs the search leaves.</p>
         <p>Just start typing — no click needed. <code>Esc</code> clears, and clicking a row opens all of its date lists at once.</p>
       </div>
-      <div class="count-display" id="cs-count">Showing 1,307 callsigns</div>
+      </div>
+      <button type="button" class="pairs-switch" onclick="togglePairs()"><span class="to-pairs">Review (<span class="sim-n">123</span>)</span><span class="to-list"><span class="arw back-arw"></span>Callsigns</span></button>
     </div>
     <div class="table-wrap">
     <table id="cs-table">
       <thead>
         <tr>
-          <th class="sortable sorted" onclick="sortTable('cs-table', 0, 'str')">Callsign <span class="sort-arrow">&#9650;</span></th>
+          <th>Callsign</th>
           <th>NCS</th>
-          <th>Comm Test</th>
-          <th>E6</th>
-          <th>Dict</th>
+          <th>Comm test</th>
+          <th>E6B</th>
+          <th>Dictionary</th>
         </tr>
       </thead>
       <tbody>
@@ -8576,515 +8654,518 @@
   <!-- SIMILAR TAB -->
   <div id="tab-similar" class="tab-content">
     <div class="search-bar">
-      <input type="text" id="sim-search" placeholder="Search pairs..." oninput="filterSimilar()">
+      <div class="search-strip">
+      <input type="text" id="sim-search" placeholder="Search pairs" aria-label="Search pairs" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" oninput="filterSimilar()">
+      <span class="search-count" id="sim-count"></span>
       <div class="dist-toggle">
-        <button class="dist-btn active" data-dist="all" onclick="setDistFilter('all')">All</button>
-        <button class="dist-btn" data-dist="1" onclick="setDistFilter('1')">Dist 1</button>
-        <button class="dist-btn" data-dist="2" onclick="setDistFilter('2')">Dist 2</button>
+        <button type="button" class="dist-btn active" data-dist="all" onclick="setDistFilter('all')">All</button>
+        <button type="button" class="dist-btn" data-dist="1" onclick="setDistFilter('1')">Distance 1</button>
+        <button type="button" class="dist-btn" data-dist="2" onclick="setDistFilter('2')">Distance 2</button>
       </div>
-      <div class="count-display" id="sim-count">Showing 123 pairs</div>
+      </div>
+      <button type="button" class="pairs-switch" aria-label="Back to the callsigns" onclick="togglePairs()"><span class="to-pairs">Review (<span class="sim-n">123</span>)</span><span class="to-list"><span class="arw back-arw"></span>Callsigns</span></button>
     </div>
     <div class="table-wrap">
     <table id="sim-table">
       <thead>
         <tr>
-          <th class="sortable sorted" onclick="sortTable('sim-table', 0, 'str')">Callsign A <span class="sort-arrow">&#9650;</span></th>
-          <th class="sortable" onclick="sortTable('sim-table', 1, 'str')">Callsign B <span class="sort-arrow">&#9650;</span></th>
-          <th class="sortable" onclick="sortTable('sim-table', 2, 'num')">Dist <span class="sort-arrow">&#9650;</span></th>
+          <th>Callsign A</th>
+          <th>Callsign B</th>
+          <th class="sortable" id="sim-dist" onclick="sortByDistance()">Edit distance <span class="sort-arrow">&#9650;</span></th>
         </tr>
       </thead>
       <tbody>
         <tr>
-  <td class="cs-name">ABDICATE</td>
-  <td class="cs-name">DEDICATE</td>
+  <td class="cs-name"><a href="?ABDICATE" data-cs="ABDICATE"><b>AB</b>DICATE</a></td>
+  <td class="cs-name"><a href="?DEDICATE" data-cs="DEDICATE"><b>DE</b>DICATE</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">ABDICATE</td>
-  <td class="cs-name">JUDICATE</td>
+  <td class="cs-name"><a href="?ABDICATE" data-cs="ABDICATE"><b>AB</b>DICATE</a></td>
+  <td class="cs-name"><a href="?JUDICATE" data-cs="JUDICATE"><b>JU</b>DICATE</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">ABDUCTION</td>
-  <td class="cs-name">ABDUCTOR</td>
+  <td class="cs-name"><a href="?ABDUCTION" data-cs="ABDUCTION">ABDUCT<b>I</b>O<b>N</b></a></td>
+  <td class="cs-name"><a href="?ABDUCTOR" data-cs="ABDUCTOR">ABDUCTO<b>R</b></a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">ABDUCTOR</td>
-  <td class="cs-name">INDUCTOR</td>
+  <td class="cs-name"><a href="?ABDUCTOR" data-cs="ABDUCTOR"><b>AB</b>DUCTOR</a></td>
+  <td class="cs-name"><a href="?INDUCTOR" data-cs="INDUCTOR"><b>IN</b>DUCTOR</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">ABRASION</td>
-  <td class="cs-name">ABRASIVE</td>
+  <td class="cs-name"><a href="?ABRASION" data-cs="ABRASION">ABRASI<b>ON</b></a></td>
+  <td class="cs-name"><a href="?ABRASIVE" data-cs="ABRASIVE">ABRASI<b>VE</b></a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">ABSORBENT</td>
-  <td class="cs-name">ABSORBING</td>
+  <td class="cs-name"><a href="?ABSORBENT" data-cs="ABSORBENT">ABSORB<b>E</b>N<b>T</b></a></td>
+  <td class="cs-name"><a href="?ABSORBING" data-cs="ABSORBING">ABSORB<b>I</b>N<b>G</b></a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">ABUNDANCE</td>
-  <td class="cs-name">ABUNDANT</td>
+  <td class="cs-name"><a href="?ABUNDANCE" data-cs="ABUNDANCE">ABUNDAN<b>CE</b></a></td>
+  <td class="cs-name"><a href="?ABUNDANT" data-cs="ABUNDANT">ABUNDAN<b>T</b></a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">ACCURACY</td>
-  <td class="cs-name">ACCURATE</td>
+  <td class="cs-name"><a href="?ACCURACY" data-cs="ACCURACY">ACCURA<b>CY</b></a></td>
+  <td class="cs-name"><a href="?ACCURATE" data-cs="ACCURATE">ACCURA<b>TE</b></a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">ACID AIR</td>
-  <td class="cs-name">ACID RAIN</td>
+  <td class="cs-name"><a href="?ACID_AIR" data-cs="ACID AIR">ACID AI<b>R</b></a></td>
+  <td class="cs-name"><a href="?ACID_RAIN" data-cs="ACID RAIN">ACID <b>R</b>AI<b>N</b></a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">ADDITION</td>
-  <td class="cs-name">AMBITION</td>
+  <td class="cs-name"><a href="?ADDITION" data-cs="ADDITION">A<b>DD</b>ITION</a></td>
+  <td class="cs-name"><a href="?AMBITION" data-cs="AMBITION">A<b>MB</b>ITION</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">ANGRY CAT</td>
-  <td class="cs-name">ANGRY MAN</td>
+  <td class="cs-name"><a href="?ANGRY_CAT" data-cs="ANGRY CAT">ANGRY <b>C</b>A<b>T</b></a></td>
+  <td class="cs-name"><a href="?ANGRY_MAN" data-cs="ANGRY MAN">ANGRY <b>M</b>A<b>N</b></a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">AROMATIC</td>
-  <td class="cs-name">AUTOMATIC</td>
+  <td class="cs-name"><a href="?AROMATIC" data-cs="AROMATIC">A<b>R</b>OMATIC</a></td>
+  <td class="cs-name"><a href="?AUTOMATIC" data-cs="AUTOMATIC">A<b>UT</b>OMATIC</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">AWARENESS</td>
-  <td class="cs-name">RARENESS</td>
+  <td class="cs-name"><a href="?AWARENESS" data-cs="AWARENESS"><b>AW</b>ARENESS</a></td>
+  <td class="cs-name"><a href="?RARENESS" data-cs="RARENESS"><b>R</b>ARENESS</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">BACKBITE</td>
-  <td class="cs-name">BACKBONE</td>
+  <td class="cs-name"><a href="?BACKBITE" data-cs="BACKBITE">BACKB<b>IT</b>E</a></td>
+  <td class="cs-name"><a href="?BACKBONE" data-cs="BACKBONE">BACKB<b>ON</b>E</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">BACKBITE</td>
-  <td class="cs-name">BACKFIRE</td>
+  <td class="cs-name"><a href="?BACKBITE" data-cs="BACKBITE">BACK<b>B</b>I<b>T</b>E</a></td>
+  <td class="cs-name"><a href="?BACKFIRE" data-cs="BACKFIRE">BACK<b>F</b>I<b>R</b>E</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">BACKHAND</td>
-  <td class="cs-name">BACKYARD</td>
+  <td class="cs-name"><a href="?BACKHAND" data-cs="BACKHAND">BACK<b>H</b>A<b>N</b>D</a></td>
+  <td class="cs-name"><a href="?BACKYARD" data-cs="BACKYARD">BACK<b>Y</b>A<b>R</b>D</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">BACKHAND</td>
-  <td class="cs-name">DECKHAND</td>
+  <td class="cs-name"><a href="?BACKHAND" data-cs="BACKHAND"><b>BA</b>CKHAND</a></td>
+  <td class="cs-name"><a href="?DECKHAND" data-cs="DECKHAND"><b>DE</b>CKHAND</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">BACKHAND</td>
-  <td class="cs-name">DOCKHAND</td>
+  <td class="cs-name"><a href="?BACKHAND" data-cs="BACKHAND"><b>BA</b>CKHAND</a></td>
+  <td class="cs-name"><a href="?DOCKHAND" data-cs="DOCKHAND"><b>DO</b>CKHAND</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">BACKYARD</td>
-  <td class="cs-name">DOCKYARD</td>
+  <td class="cs-name"><a href="?BACKYARD" data-cs="BACKYARD"><b>BA</b>CKYARD</a></td>
+  <td class="cs-name"><a href="?DOCKYARD" data-cs="DOCKYARD"><b>DO</b>CKYARD</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">BAG FEED</td>
-  <td class="cs-name">BIG SEED</td>
+  <td class="cs-name"><a href="?BAG_FEED" data-cs="BAG FEED">B<b>A</b>G <b>F</b>EED</a></td>
+  <td class="cs-name"><a href="?BIG_SEED" data-cs="BIG SEED">B<b>I</b>G <b>S</b>EED</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">BAG MONEY</td>
-  <td class="cs-name">TAX MONEY</td>
+  <td class="cs-name"><a href="?BAG_MONEY" data-cs="BAG MONEY"><b>B</b>A<b>G</b> MONEY</a></td>
+  <td class="cs-name"><a href="?TAX_MONEY" data-cs="TAX MONEY"><b>T</b>A<b>X</b> MONEY</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">BASEBALL</td>
-  <td class="cs-name">FASTBALL</td>
+  <td class="cs-name"><a href="?BASEBALL" data-cs="BASEBALL"><b>B</b>AS<b>E</b>BALL</a></td>
+  <td class="cs-name"><a href="?FASTBALL" data-cs="FASTBALL"><b>F</b>AS<b>T</b>BALL</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">BASS BOAT</td>
-  <td class="cs-name">FAST BOAT</td>
+  <td class="cs-name"><a href="?BASS_BOAT" data-cs="BASS BOAT"><b>B</b>AS<b>S</b> BOAT</a></td>
+  <td class="cs-name"><a href="?FAST_BOAT" data-cs="FAST BOAT"><b>F</b>AS<b>T</b> BOAT</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">BEAN SOUP</td>
-  <td class="cs-name">BEET SOUP</td>
+  <td class="cs-name"><a href="?BEAN_SOUP" data-cs="BEAN SOUP">BE<b>AN</b> SOUP</a></td>
+  <td class="cs-name"><a href="?BEET_SOUP" data-cs="BEET SOUP">BE<b>ET</b> SOUP</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">BEAT BACK</td>
-  <td class="cs-name">BEND BACK</td>
+  <td class="cs-name"><a href="?BEAT_BACK" data-cs="BEAT BACK">BE<b>AT</b> BACK</a></td>
+  <td class="cs-name"><a href="?BEND_BACK" data-cs="BEND BACK">BE<b>ND</b> BACK</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">BELT FAN</td>
-  <td class="cs-name">BEST MAN</td>
+  <td class="cs-name"><a href="?BELT_FAN" data-cs="BELT FAN">BE<b>L</b>T <b>F</b>AN</a></td>
+  <td class="cs-name"><a href="?BEST_MAN" data-cs="BEST MAN">BE<b>S</b>T <b>M</b>AN</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">BENEDICT</td>
-  <td class="cs-name">BENEFICE</td>
+  <td class="cs-name"><a href="?BENEDICT" data-cs="BENEDICT">BENE<b>D</b>IC<b>T</b></a></td>
+  <td class="cs-name"><a href="?BENEFICE" data-cs="BENEFICE">BENE<b>F</b>IC<b>E</b></a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">BEST MAN</td>
-  <td class="cs-name">BUSY MAN</td>
+  <td class="cs-name"><a href="?BEST_MAN" data-cs="BEST MAN">B<b>E</b>S<b>T</b> MAN</a></td>
+  <td class="cs-name"><a href="?BUSY_MAN" data-cs="BUSY MAN">B<b>U</b>S<b>Y</b> MAN</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">BEST MAN</td>
-  <td class="cs-name">LAST MAN</td>
+  <td class="cs-name"><a href="?BEST_MAN" data-cs="BEST MAN"><b>BE</b>ST MAN</a></td>
+  <td class="cs-name"><a href="?LAST_MAN" data-cs="LAST MAN"><b>LA</b>ST MAN</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">BIG BERRY</td>
-  <td class="cs-name">BIG BURLY</td>
+  <td class="cs-name"><a href="?BIG_BERRY" data-cs="BIG BERRY">BIG B<b>E</b>R<b>R</b>Y</a></td>
+  <td class="cs-name"><a href="?BIG_BURLY" data-cs="BIG BURLY">BIG B<b>U</b>R<b>L</b>Y</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">BIG JOHN</td>
-  <td class="cs-name">BIG TOWN</td>
+  <td class="cs-name"><a href="?BIG_JOHN" data-cs="BIG JOHN">BIG <b>J</b>O<b>H</b>N</a></td>
+  <td class="cs-name"><a href="?BIG_TOWN" data-cs="BIG TOWN">BIG <b>T</b>O<b>W</b>N</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">BIG NINE</td>
-  <td class="cs-name">BIG TIME</td>
+  <td class="cs-name"><a href="?BIG_NINE" data-cs="BIG NINE">BIG <b>N</b>I<b>N</b>E</a></td>
+  <td class="cs-name"><a href="?BIG_TIME" data-cs="BIG TIME">BIG <b>T</b>I<b>M</b>E</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">BILLY BOB</td>
-  <td class="cs-name">BILLYBOY</td>
+  <td class="cs-name"><a href="?BILLY_BOB" data-cs="BILLY BOB">BILLY<b> </b>BO<b>B</b></a></td>
+  <td class="cs-name"><a href="?BILLYBOY" data-cs="BILLYBOY">BILLYBO<b>Y</b></a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">BLACK ANT</td>
-  <td class="cs-name">BLACK INK</td>
+  <td class="cs-name"><a href="?BLACK_ANT" data-cs="BLACK ANT">BLACK <b>A</b>N<b>T</b></a></td>
+  <td class="cs-name"><a href="?BLACK_INK" data-cs="BLACK INK">BLACK <b>I</b>N<b>K</b></a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">BLACK CAR</td>
-  <td class="cs-name">BLACK DAY</td>
+  <td class="cs-name"><a href="?BLACK_CAR" data-cs="BLACK CAR">BLACK <b>C</b>A<b>R</b></a></td>
+  <td class="cs-name"><a href="?BLACK_DAY" data-cs="BLACK DAY">BLACK <b>D</b>A<b>Y</b></a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">BLACK INK</td>
-  <td class="cs-name">BLACKPINK</td>
+  <td class="cs-name"><a href="?BLACK_INK" data-cs="BLACK INK">BLACK<b> </b>INK</a></td>
+  <td class="cs-name"><a href="?BLACKPINK" data-cs="BLACKPINK">BLACK<b>P</b>INK</a></td>
   <td class="num">1</td>
 </tr><tr>
-  <td class="cs-name">BLOCKADE</td>
-  <td class="cs-name">STOCKADE</td>
+  <td class="cs-name"><a href="?BLOCKADE" data-cs="BLOCKADE"><b>BL</b>OCKADE</a></td>
+  <td class="cs-name"><a href="?STOCKADE" data-cs="STOCKADE"><b>ST</b>OCKADE</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">BROADBEAM</td>
-  <td class="cs-name">BROADLEAF</td>
+  <td class="cs-name"><a href="?BROADBEAM" data-cs="BROADBEAM">BROAD<b>B</b>EA<b>M</b></a></td>
+  <td class="cs-name"><a href="?BROADLEAF" data-cs="BROADLEAF">BROAD<b>L</b>EA<b>F</b></a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">BROWBEAT</td>
-  <td class="cs-name">ROWBOAT</td>
+  <td class="cs-name"><a href="?BROWBEAT" data-cs="BROWBEAT"><b>B</b>ROWB<b>E</b>AT</a></td>
+  <td class="cs-name"><a href="?ROWBOAT" data-cs="ROWBOAT">ROWB<b>O</b>AT</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">BUGLE BOY</td>
-  <td class="cs-name">BURLY BOY</td>
+  <td class="cs-name"><a href="?BUGLE_BOY" data-cs="BUGLE BOY">BU<b>G</b>L<b>E</b> BOY</a></td>
+  <td class="cs-name"><a href="?BURLY_BOY" data-cs="BURLY BOY">BU<b>R</b>L<b>Y</b> BOY</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">BURNSIDE</td>
-  <td class="cs-name">SURFSIDE</td>
+  <td class="cs-name"><a href="?BURNSIDE" data-cs="BURNSIDE"><b>B</b>UR<b>N</b>SIDE</a></td>
+  <td class="cs-name"><a href="?SURFSIDE" data-cs="SURFSIDE"><b>S</b>UR<b>F</b>SIDE</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">CANFIELD</td>
-  <td class="cs-name">RADFIELD</td>
+  <td class="cs-name"><a href="?CANFIELD" data-cs="CANFIELD"><b>C</b>A<b>N</b>FIELD</a></td>
+  <td class="cs-name"><a href="?RADFIELD" data-cs="RADFIELD"><b>R</b>A<b>D</b>FIELD</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">CHOPHOUSE</td>
-  <td class="cs-name">HOTHOUSE</td>
+  <td class="cs-name"><a href="?CHOPHOUSE" data-cs="CHOPHOUSE"><b>C</b>HO<b>P</b>HOUSE</a></td>
+  <td class="cs-name"><a href="?HOTHOUSE" data-cs="HOTHOUSE">HO<b>T</b>HOUSE</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">COLD DUCK</td>
-  <td class="cs-name">WOOD DUCK</td>
+  <td class="cs-name"><a href="?COLD_DUCK" data-cs="COLD DUCK"><b>C</b>O<b>L</b>D DUCK</a></td>
+  <td class="cs-name"><a href="?WOOD_DUCK" data-cs="WOOD DUCK"><b>W</b>O<b>O</b>D DUCK</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">DAYLIGHT</td>
-  <td class="cs-name">SKYLIGHT</td>
+  <td class="cs-name"><a href="?DAYLIGHT" data-cs="DAYLIGHT"><b>DA</b>YLIGHT</a></td>
+  <td class="cs-name"><a href="?SKYLIGHT" data-cs="SKYLIGHT"><b>SK</b>YLIGHT</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">DECISION</td>
-  <td class="cs-name">DIVISION</td>
+  <td class="cs-name"><a href="?DECISION" data-cs="DECISION">D<b>EC</b>ISION</a></td>
+  <td class="cs-name"><a href="?DIVISION" data-cs="DIVISION">D<b>IV</b>ISION</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">DECKHAND</td>
-  <td class="cs-name">DOCKHAND</td>
+  <td class="cs-name"><a href="?DECKHAND" data-cs="DECKHAND">D<b>E</b>CKHAND</a></td>
+  <td class="cs-name"><a href="?DOCKHAND" data-cs="DOCKHAND">D<b>O</b>CKHAND</a></td>
   <td class="num">1</td>
 </tr><tr>
-  <td class="cs-name">DEDICATE</td>
-  <td class="cs-name">DELICATE</td>
+  <td class="cs-name"><a href="?DEDICATE" data-cs="DEDICATE">DE<b>D</b>ICATE</a></td>
+  <td class="cs-name"><a href="?DELICATE" data-cs="DELICATE">DE<b>L</b>ICATE</a></td>
   <td class="num">1</td>
 </tr><tr>
-  <td class="cs-name">DEDICATE</td>
-  <td class="cs-name">JUDICATE</td>
+  <td class="cs-name"><a href="?DEDICATE" data-cs="DEDICATE"><b>DE</b>DICATE</a></td>
+  <td class="cs-name"><a href="?JUDICATE" data-cs="JUDICATE"><b>JU</b>DICATE</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">DELEGATE</td>
-  <td class="cs-name">DELICATE</td>
+  <td class="cs-name"><a href="?DELEGATE" data-cs="DELEGATE">DEL<b>EG</b>ATE</a></td>
+  <td class="cs-name"><a href="?DELICATE" data-cs="DELICATE">DEL<b>IC</b>ATE</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">DELEGATE</td>
-  <td class="cs-name">RELEGATE</td>
+  <td class="cs-name"><a href="?DELEGATE" data-cs="DELEGATE"><b>D</b>ELEGATE</a></td>
+  <td class="cs-name"><a href="?RELEGATE" data-cs="RELEGATE"><b>R</b>ELEGATE</a></td>
   <td class="num">1</td>
 </tr><tr>
-  <td class="cs-name">DELETION</td>
-  <td class="cs-name">ELECTION</td>
+  <td class="cs-name"><a href="?DELETION" data-cs="DELETION"><b>D</b>ELETION</a></td>
+  <td class="cs-name"><a href="?ELECTION" data-cs="ELECTION">ELE<b>C</b>TION</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">DIP TANK</td>
-  <td class="cs-name">OIL TANK</td>
+  <td class="cs-name"><a href="?DIP_TANK" data-cs="DIP TANK"><b>D</b>I<b>P</b> TANK</a></td>
+  <td class="cs-name"><a href="?OIL_TANK" data-cs="OIL TANK"><b>O</b>I<b>L</b> TANK</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">DOCKHAND</td>
-  <td class="cs-name">DOCKYARD</td>
+  <td class="cs-name"><a href="?DOCKHAND" data-cs="DOCKHAND">DOCK<b>H</b>A<b>N</b>D</a></td>
+  <td class="cs-name"><a href="?DOCKYARD" data-cs="DOCKYARD">DOCK<b>Y</b>A<b>R</b>D</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">DUTCH BOX</td>
-  <td class="cs-name">DUTCH BOY</td>
+  <td class="cs-name"><a href="?DUTCH_BOX" data-cs="DUTCH BOX">DUTCH BO<b>X</b></a></td>
+  <td class="cs-name"><a href="?DUTCH_BOY" data-cs="DUTCH BOY">DUTCH BO<b>Y</b></a></td>
   <td class="num">1</td>
 </tr><tr>
-  <td class="cs-name">DUTCH BOX</td>
-  <td class="cs-name">LUNCH BOX</td>
+  <td class="cs-name"><a href="?DUTCH_BOX" data-cs="DUTCH BOX"><b>D</b>U<b>T</b>CH BOX</a></td>
+  <td class="cs-name"><a href="?LUNCH_BOX" data-cs="LUNCH BOX"><b>L</b>U<b>N</b>CH BOX</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">ELECTION</td>
-  <td class="cs-name">ELECTIVE</td>
+  <td class="cs-name"><a href="?ELECTION" data-cs="ELECTION">ELECTI<b>ON</b></a></td>
+  <td class="cs-name"><a href="?ELECTIVE" data-cs="ELECTIVE">ELECTI<b>VE</b></a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">ELECTION</td>
-  <td class="cs-name">RESECTION</td>
+  <td class="cs-name"><a href="?ELECTION" data-cs="ELECTION">E<b>L</b>ECTION</a></td>
+  <td class="cs-name"><a href="?RESECTION" data-cs="RESECTION"><b>R</b>E<b>S</b>ECTION</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">ELEGANCE</td>
-  <td class="cs-name">ELEGANT</td>
+  <td class="cs-name"><a href="?ELEGANCE" data-cs="ELEGANCE">ELEGAN<b>CE</b></a></td>
+  <td class="cs-name"><a href="?ELEGANT" data-cs="ELEGANT">ELEGAN<b>T</b></a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">EVOLUTION</td>
-  <td class="cs-name">VOLITION</td>
+  <td class="cs-name"><a href="?EVOLUTION" data-cs="EVOLUTION"><b>E</b>VOL<b>U</b>TION</a></td>
+  <td class="cs-name"><a href="?VOLITION" data-cs="VOLITION">VOL<b>I</b>TION</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">FADE OUT</td>
-  <td class="cs-name">FAKE OUT</td>
+  <td class="cs-name"><a href="?FADE_OUT" data-cs="FADE OUT">FA<b>D</b>E OUT</a></td>
+  <td class="cs-name"><a href="?FAKE_OUT" data-cs="FAKE OUT">FA<b>K</b>E OUT</a></td>
   <td class="num">1</td>
 </tr><tr>
-  <td class="cs-name">FAST BOAT</td>
-  <td class="cs-name">FISH BOAT</td>
+  <td class="cs-name"><a href="?FAST_BOAT" data-cs="FAST BOAT">F<b>A</b>S<b>T</b> BOAT</a></td>
+  <td class="cs-name"><a href="?FISH_BOAT" data-cs="FISH BOAT">F<b>I</b>S<b>H</b> BOAT</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">FAST TIME</td>
-  <td class="cs-name">PART TIME</td>
+  <td class="cs-name"><a href="?FAST_TIME" data-cs="FAST TIME"><b>F</b>A<b>S</b>T TIME</a></td>
+  <td class="cs-name"><a href="?PART_TIME" data-cs="PART TIME"><b>P</b>A<b>R</b>T TIME</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">FEARLESS</td>
-  <td class="cs-name">FLAWLESS</td>
+  <td class="cs-name"><a href="?FEARLESS" data-cs="FEARLESS">F<b>E</b>A<b>R</b>LESS</a></td>
+  <td class="cs-name"><a href="?FLAWLESS" data-cs="FLAWLESS">F<b>L</b>A<b>W</b>LESS</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">FISH BAIT</td>
-  <td class="cs-name">FISH BOAT</td>
+  <td class="cs-name"><a href="?FISH_BAIT" data-cs="FISH BAIT">FISH BA<b>I</b>T</a></td>
+  <td class="cs-name"><a href="?FISH_BOAT" data-cs="FISH BOAT">FISH B<b>O</b>AT</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">FIVE SPOT</td>
-  <td class="cs-name">VIBE SPOT</td>
+  <td class="cs-name"><a href="?FIVE_SPOT" data-cs="FIVE SPOT"><b>F</b>I<b>V</b>E SPOT</a></td>
+  <td class="cs-name"><a href="?VIBE_SPOT" data-cs="VIBE SPOT">V<b>IB</b>E SPOT</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">FLY BALL</td>
-  <td class="cs-name">PLAY BALL</td>
+  <td class="cs-name"><a href="?FLY_BALL" data-cs="FLY BALL"><b>F</b>LY BALL</a></td>
+  <td class="cs-name"><a href="?PLAY_BALL" data-cs="PLAY BALL"><b>P</b>L<b>A</b>Y BALL</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">FOOTSORE</td>
-  <td class="cs-name">FOOTWORK</td>
+  <td class="cs-name"><a href="?FOOTSORE" data-cs="FOOTSORE">FOOT<b>S</b>OR<b>E</b></a></td>
+  <td class="cs-name"><a href="?FOOTWORK" data-cs="FOOTWORK">FOOT<b>W</b>OR<b>K</b></a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">FOOTWORK</td>
-  <td class="cs-name">WOODWORK</td>
+  <td class="cs-name"><a href="?FOOTWORK" data-cs="FOOTWORK"><b>F</b>OO<b>T</b>WORK</a></td>
+  <td class="cs-name"><a href="?WOODWORK" data-cs="WOODWORK"><b>W</b>OO<b>D</b>WORK</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">FORTNITE</td>
-  <td class="cs-name">FORTUNATE</td>
+  <td class="cs-name"><a href="?FORTNITE" data-cs="FORTNITE">FORTN<b>I</b>TE</a></td>
+  <td class="cs-name"><a href="?FORTUNATE" data-cs="FORTUNATE">FORT<b>U</b>N<b>A</b>TE</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">FREE HAND</td>
-  <td class="cs-name">FREELAND</td>
+  <td class="cs-name"><a href="?FREE_HAND" data-cs="FREE HAND">FREE<b> H</b>AND</a></td>
+  <td class="cs-name"><a href="?FREELAND" data-cs="FREELAND">FREE<b>L</b>AND</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">FREELANCE</td>
-  <td class="cs-name">FREELAND</td>
+  <td class="cs-name"><a href="?FREELANCE" data-cs="FREELANCE">FREELAN<b>CE</b></a></td>
+  <td class="cs-name"><a href="?FREELAND" data-cs="FREELAND">FREELAN<b>D</b></a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">FRESHMAN</td>
-  <td class="cs-name">IRISHMAN</td>
+  <td class="cs-name"><a href="?FRESHMAN" data-cs="FRESHMAN"><b>F</b>R<b>E</b>SHMAN</a></td>
+  <td class="cs-name"><a href="?IRISHMAN" data-cs="IRISHMAN"><b>I</b>R<b>I</b>SHMAN</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">GENETIC</td>
-  <td class="cs-name">GEODETIC</td>
+  <td class="cs-name"><a href="?GENETIC" data-cs="GENETIC">GE<b>N</b>ETIC</a></td>
+  <td class="cs-name"><a href="?GEODETIC" data-cs="GEODETIC">GE<b>OD</b>ETIC</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">GEODETIC</td>
-  <td class="cs-name">GEOMETRIC</td>
+  <td class="cs-name"><a href="?GEODETIC" data-cs="GEODETIC">GEO<b>D</b>ETIC</a></td>
+  <td class="cs-name"><a href="?GEOMETRIC" data-cs="GEOMETRIC">GEO<b>M</b>ET<b>R</b>IC</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">HANDBALL</td>
-  <td class="cs-name">HANDRAIL</td>
+  <td class="cs-name"><a href="?HANDBALL" data-cs="HANDBALL">HAND<b>B</b>AL<b>L</b></a></td>
+  <td class="cs-name"><a href="?HANDRAIL" data-cs="HANDRAIL">HAND<b>R</b>A<b>I</b>L</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">HANDBALL</td>
-  <td class="cs-name">LANDFALL</td>
+  <td class="cs-name"><a href="?HANDBALL" data-cs="HANDBALL"><b>H</b>AND<b>B</b>ALL</a></td>
+  <td class="cs-name"><a href="?LANDFALL" data-cs="LANDFALL"><b>L</b>AND<b>F</b>ALL</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">HANDMAID</td>
-  <td class="cs-name">HANDRAIL</td>
+  <td class="cs-name"><a href="?HANDMAID" data-cs="HANDMAID">HAND<b>M</b>AI<b>D</b></a></td>
+  <td class="cs-name"><a href="?HANDRAIL" data-cs="HANDRAIL">HAND<b>R</b>AI<b>L</b></a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">HEDGEHOP</td>
-  <td class="cs-name">HEDGEROW</td>
+  <td class="cs-name"><a href="?HEDGEHOP" data-cs="HEDGEHOP">HEDGE<b>H</b>O<b>P</b></a></td>
+  <td class="cs-name"><a href="?HEDGEROW" data-cs="HEDGEROW">HEDGE<b>R</b>O<b>W</b></a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">HIBERNATE</td>
-  <td class="cs-name">LIBERATE</td>
+  <td class="cs-name"><a href="?HIBERNATE" data-cs="HIBERNATE"><b>H</b>IBER<b>N</b>ATE</a></td>
+  <td class="cs-name"><a href="?LIBERATE" data-cs="LIBERATE"><b>L</b>IBERATE</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">INFINITE</td>
-  <td class="cs-name">INFINITY</td>
+  <td class="cs-name"><a href="?INFINITE" data-cs="INFINITE">INFINIT<b>E</b></a></td>
+  <td class="cs-name"><a href="?INFINITY" data-cs="INFINITY">INFINIT<b>Y</b></a></td>
   <td class="num">1</td>
 </tr><tr>
-  <td class="cs-name">IRONWEED</td>
-  <td class="cs-name">IRONWOOD</td>
+  <td class="cs-name"><a href="?IRONWEED" data-cs="IRONWEED">IRONW<b>EE</b>D</a></td>
+  <td class="cs-name"><a href="?IRONWOOD" data-cs="IRONWOOD">IRONW<b>OO</b>D</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">IRONWOOD</td>
-  <td class="cs-name">IRONWORK</td>
+  <td class="cs-name"><a href="?IRONWOOD" data-cs="IRONWOOD">IRONWO<b>OD</b></a></td>
+  <td class="cs-name"><a href="?IRONWORK" data-cs="IRONWORK">IRONWO<b>RK</b></a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">IRONWORK</td>
-  <td class="cs-name">IRONWORKS</td>
+  <td class="cs-name"><a href="?IRONWORK" data-cs="IRONWORK">IRONWORK</a></td>
+  <td class="cs-name"><a href="?IRONWORKS" data-cs="IRONWORKS">IRONWORK<b>S</b></a></td>
   <td class="num">1</td>
 </tr><tr>
-  <td class="cs-name">JUBILISM</td>
-  <td class="cs-name">PUGILISM</td>
+  <td class="cs-name"><a href="?JUBILISM" data-cs="JUBILISM"><b>J</b>U<b>B</b>ILISM</a></td>
+  <td class="cs-name"><a href="?PUGILISM" data-cs="PUGILISM"><b>P</b>U<b>G</b>ILISM</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">JUNCTURE</td>
-  <td class="cs-name">PUNCTURE</td>
+  <td class="cs-name"><a href="?JUNCTURE" data-cs="JUNCTURE"><b>J</b>UNCTURE</a></td>
+  <td class="cs-name"><a href="?PUNCTURE" data-cs="PUNCTURE"><b>P</b>UNCTURE</a></td>
   <td class="num">1</td>
 </tr><tr>
-  <td class="cs-name">LANDFALL</td>
-  <td class="cs-name">WINDFALL</td>
+  <td class="cs-name"><a href="?LANDFALL" data-cs="LANDFALL"><b>LA</b>NDFALL</a></td>
+  <td class="cs-name"><a href="?WINDFALL" data-cs="WINDFALL"><b>WI</b>NDFALL</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">LOCKBOX</td>
-  <td class="cs-name">WORKBOX</td>
+  <td class="cs-name"><a href="?LOCKBOX" data-cs="LOCKBOX"><b>L</b>O<b>C</b>KBOX</a></td>
+  <td class="cs-name"><a href="?WORKBOX" data-cs="WORKBOX"><b>W</b>O<b>R</b>KBOX</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">MANDRILL</td>
-  <td class="cs-name">SANDHILL</td>
+  <td class="cs-name"><a href="?MANDRILL" data-cs="MANDRILL"><b>M</b>AND<b>R</b>ILL</a></td>
+  <td class="cs-name"><a href="?SANDHILL" data-cs="SANDHILL"><b>S</b>AND<b>H</b>ILL</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">MANIFOLD</td>
-  <td class="cs-name">MARIGOLD</td>
+  <td class="cs-name"><a href="?MANIFOLD" data-cs="MANIFOLD">MA<b>N</b>I<b>F</b>OLD</a></td>
+  <td class="cs-name"><a href="?MARIGOLD" data-cs="MARIGOLD">MA<b>R</b>I<b>G</b>OLD</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">MAYBERRY</td>
-  <td class="cs-name">MULBERRY</td>
+  <td class="cs-name"><a href="?MAYBERRY" data-cs="MAYBERRY">M<b>AY</b>BERRY</a></td>
+  <td class="cs-name"><a href="?MULBERRY" data-cs="MULBERRY">M<b>UL</b>BERRY</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">MEMORIAL</td>
-  <td class="cs-name">MEMORIZE</td>
+  <td class="cs-name"><a href="?MEMORIAL" data-cs="MEMORIAL">MEMORI<b>AL</b></a></td>
+  <td class="cs-name"><a href="?MEMORIZE" data-cs="MEMORIZE">MEMORI<b>ZE</b></a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">MESS KIT</td>
-  <td class="cs-name">TEST KIT</td>
+  <td class="cs-name"><a href="?MESS_KIT" data-cs="MESS KIT"><b>M</b>ES<b>S</b> KIT</a></td>
+  <td class="cs-name"><a href="?TEST_KIT" data-cs="TEST KIT"><b>T</b>ES<b>T</b> KIT</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">NEW BLOOD</td>
-  <td class="cs-name">NEW BOOK</td>
+  <td class="cs-name"><a href="?NEW_BLOOD" data-cs="NEW BLOOD">NEW B<b>L</b>OO<b>D</b></a></td>
+  <td class="cs-name"><a href="?NEW_BOOK" data-cs="NEW BOOK">NEW BOO<b>K</b></a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">NEW BOOK</td>
-  <td class="cs-name">NEW MOON</td>
+  <td class="cs-name"><a href="?NEW_BOOK" data-cs="NEW BOOK">NEW <b>B</b>OO<b>K</b></a></td>
+  <td class="cs-name"><a href="?NEW_MOON" data-cs="NEW MOON">NEW <b>M</b>OO<b>N</b></a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">NOONTIDE</td>
-  <td class="cs-name">NOONTIME</td>
+  <td class="cs-name"><a href="?NOONTIDE" data-cs="NOONTIDE">NOONTI<b>D</b>E</a></td>
+  <td class="cs-name"><a href="?NOONTIME" data-cs="NOONTIME">NOONTI<b>M</b>E</a></td>
   <td class="num">1</td>
 </tr><tr>
-  <td class="cs-name">OBEDIENCE</td>
-  <td class="cs-name">OBEDIENT</td>
+  <td class="cs-name"><a href="?OBEDIENCE" data-cs="OBEDIENCE">OBEDIEN<b>CE</b></a></td>
+  <td class="cs-name"><a href="?OBEDIENT" data-cs="OBEDIENT">OBEDIEN<b>T</b></a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">OVERBEAR</td>
-  <td class="cs-name">OVERHEAD</td>
+  <td class="cs-name"><a href="?OVERBEAR" data-cs="OVERBEAR">OVER<b>B</b>EA<b>R</b></a></td>
+  <td class="cs-name"><a href="?OVERHEAD" data-cs="OVERHEAD">OVER<b>H</b>EA<b>D</b></a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">OVERRATE</td>
-  <td class="cs-name">OVERRIPE</td>
+  <td class="cs-name"><a href="?OVERRATE" data-cs="OVERRATE">OVERR<b>AT</b>E</a></td>
+  <td class="cs-name"><a href="?OVERRIPE" data-cs="OVERRIPE">OVERR<b>IP</b>E</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">OVERRATE</td>
-  <td class="cs-name">OVERWRITE</td>
+  <td class="cs-name"><a href="?OVERRATE" data-cs="OVERRATE">OVERR<b>A</b>TE</a></td>
+  <td class="cs-name"><a href="?OVERWRITE" data-cs="OVERWRITE">OVER<b>W</b>R<b>I</b>TE</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">OVERRIPE</td>
-  <td class="cs-name">OVERWRITE</td>
+  <td class="cs-name"><a href="?OVERRIPE" data-cs="OVERRIPE">OVERRI<b>P</b>E</a></td>
+  <td class="cs-name"><a href="?OVERWRITE" data-cs="OVERWRITE">OVER<b>W</b>RI<b>T</b>E</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">OVERTONE</td>
-  <td class="cs-name">OVERTURE</td>
+  <td class="cs-name"><a href="?OVERTONE" data-cs="OVERTONE">OVERT<b>ON</b>E</a></td>
+  <td class="cs-name"><a href="?OVERTURE" data-cs="OVERTURE">OVERT<b>UR</b>E</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">PARASITE</td>
-  <td class="cs-name">PARKSIDE</td>
+  <td class="cs-name"><a href="?PARASITE" data-cs="PARASITE">PAR<b>A</b>SI<b>T</b>E</a></td>
+  <td class="cs-name"><a href="?PARKSIDE" data-cs="PARKSIDE">PAR<b>K</b>SI<b>D</b>E</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">QUOTABLE</td>
-  <td class="cs-name">SUITABLE</td>
+  <td class="cs-name"><a href="?QUOTABLE" data-cs="QUOTABLE"><b>Q</b>U<b>O</b>TABLE</a></td>
+  <td class="cs-name"><a href="?SUITABLE" data-cs="SUITABLE"><b>S</b>U<b>I</b>TABLE</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">RADIATION</td>
-  <td class="cs-name">RADIATOR</td>
+  <td class="cs-name"><a href="?RADIATION" data-cs="RADIATION">RADIAT<b>I</b>O<b>N</b></a></td>
+  <td class="cs-name"><a href="?RADIATOR" data-cs="RADIATOR">RADIATO<b>R</b></a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">RAILMAN</td>
-  <td class="cs-name">RAP MAN</td>
+  <td class="cs-name"><a href="?RAILMAN" data-cs="RAILMAN">RA<b>IL</b>MAN</a></td>
+  <td class="cs-name"><a href="?RAP_MAN" data-cs="RAP MAN">RA<b>P </b>MAN</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">RAILMAN</td>
-  <td class="cs-name">TRAINMAN</td>
+  <td class="cs-name"><a href="?RAILMAN" data-cs="RAILMAN">RAI<b>L</b>MAN</a></td>
+  <td class="cs-name"><a href="?TRAINMAN" data-cs="TRAINMAN"><b>T</b>RAI<b>N</b>MAN</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">RARE BIRD</td>
-  <td class="cs-name">RARE FIND</td>
+  <td class="cs-name"><a href="?RARE_BIRD" data-cs="RARE BIRD">RARE <b>B</b>I<b>R</b>D</a></td>
+  <td class="cs-name"><a href="?RARE_FIND" data-cs="RARE FIND">RARE <b>F</b>I<b>N</b>D</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">RELEGATE</td>
-  <td class="cs-name">RENEGADE</td>
+  <td class="cs-name"><a href="?RELEGATE" data-cs="RELEGATE">RE<b>L</b>EGA<b>T</b>E</a></td>
+  <td class="cs-name"><a href="?RENEGADE" data-cs="RENEGADE">RE<b>N</b>EGA<b>D</b>E</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">ROWBOAT</td>
-  <td class="cs-name">SHOWBOAT</td>
+  <td class="cs-name"><a href="?ROWBOAT" data-cs="ROWBOAT"><b>R</b>OWBOAT</a></td>
+  <td class="cs-name"><a href="?SHOWBOAT" data-cs="SHOWBOAT"><b>SH</b>OWBOAT</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">ROYALIST</td>
-  <td class="cs-name">VOCALIST</td>
+  <td class="cs-name"><a href="?ROYALIST" data-cs="ROYALIST"><b>R</b>O<b>Y</b>ALIST</a></td>
+  <td class="cs-name"><a href="?VOCALIST" data-cs="VOCALIST"><b>V</b>O<b>C</b>ALIST</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">SAMWORTH</td>
-  <td class="cs-name">SANDWORTH</td>
+  <td class="cs-name"><a href="?SAMWORTH" data-cs="SAMWORTH">SA<b>M</b>WORTH</a></td>
+  <td class="cs-name"><a href="?SANDWORTH" data-cs="SANDWORTH">SA<b>ND</b>WORTH</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">SEA BASS</td>
-  <td class="cs-name">SEA WASP</td>
+  <td class="cs-name"><a href="?SEA_BASS" data-cs="SEA BASS">SEA <b>B</b>AS<b>S</b></a></td>
+  <td class="cs-name"><a href="?SEA_WASP" data-cs="SEA WASP">SEA <b>W</b>AS<b>P</b></a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">SOFT COAL</td>
-  <td class="cs-name">SOFT SOAP</td>
+  <td class="cs-name"><a href="?SOFT_COAL" data-cs="SOFT COAL">SOFT <b>C</b>OA<b>L</b></a></td>
+  <td class="cs-name"><a href="?SOFT_SOAP" data-cs="SOFT SOAP">SOFT <b>S</b>OA<b>P</b></a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">SPITBALL</td>
-  <td class="cs-name">SPOT BALL</td>
+  <td class="cs-name"><a href="?SPITBALL" data-cs="SPITBALL">SP<b>I</b>TBALL</a></td>
+  <td class="cs-name"><a href="?SPOT_BALL" data-cs="SPOT BALL">SP<b>O</b>T<b> </b>BALL</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">SYLLABUB</td>
-  <td class="cs-name">SYLLABUS</td>
+  <td class="cs-name"><a href="?SYLLABUB" data-cs="SYLLABUB">SYLLABU<b>B</b></a></td>
+  <td class="cs-name"><a href="?SYLLABUS" data-cs="SYLLABUS">SYLLABU<b>S</b></a></td>
   <td class="num">1</td>
 </tr><tr>
-  <td class="cs-name">SYSTEMATIC</td>
-  <td class="cs-name">SYSTEMIC</td>
+  <td class="cs-name"><a href="?SYSTEMATIC" data-cs="SYSTEMATIC">SYSTEM<b>AT</b>IC</a></td>
+  <td class="cs-name"><a href="?SYSTEMIC" data-cs="SYSTEMIC">SYSTEMIC</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">TECTONIC</td>
-  <td class="cs-name">TEUTONIC</td>
+  <td class="cs-name"><a href="?TECTONIC" data-cs="TECTONIC">TE<b>C</b>TONIC</a></td>
+  <td class="cs-name"><a href="?TEUTONIC" data-cs="TEUTONIC">TE<b>U</b>TONIC</a></td>
   <td class="num">1</td>
 </tr><tr>
-  <td class="cs-name">TIGER ACE</td>
-  <td class="cs-name">TIGER EYE</td>
+  <td class="cs-name"><a href="?TIGER_ACE" data-cs="TIGER ACE">TIGER <b>AC</b>E</a></td>
+  <td class="cs-name"><a href="?TIGER_EYE" data-cs="TIGER EYE">TIGER E<b>YE</b></a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">VEXATION</td>
-  <td class="cs-name">VOCATION</td>
+  <td class="cs-name"><a href="?VEXATION" data-cs="VEXATION">V<b>EX</b>ATION</a></td>
+  <td class="cs-name"><a href="?VOCATION" data-cs="VOCATION">V<b>OC</b>ATION</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">VOCALIST</td>
-  <td class="cs-name">VOCALIZE</td>
+  <td class="cs-name"><a href="?VOCALIST" data-cs="VOCALIST">VOCALI<b>ST</b></a></td>
+  <td class="cs-name"><a href="?VOCALIZE" data-cs="VOCALIZE">VOCALI<b>ZE</b></a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">VOCATION</td>
-  <td class="cs-name">VOLITION</td>
+  <td class="cs-name"><a href="?VOCATION" data-cs="VOCATION">VO<b>CA</b>TION</a></td>
+  <td class="cs-name"><a href="?VOLITION" data-cs="VOLITION">VO<b>LI</b>TION</a></td>
   <td class="num">2</td>
 </tr><tr>
-  <td class="cs-name">WOODWARD</td>
-  <td class="cs-name">WOODWORK</td>
+  <td class="cs-name"><a href="?WOODWARD" data-cs="WOODWARD">WOODW<b>A</b>R<b>D</b></a></td>
+  <td class="cs-name"><a href="?WOODWORK" data-cs="WOODWORK">WOODW<b>O</b>R<b>K</b></a></td>
   <td class="num">2</td>
 </tr>
       </tbody>
@@ -9095,20 +9176,57 @@
 </main>
 
 <script>
+// Both tables' rows, each with its text as a search reads it. The pairs also keep the place they were built in
+// (A to Z), which is the order the distance sort comes back to.
+const csRows = Array.from(document.querySelectorAll('#cs-table tbody tr'));
+const simRows = Array.from(document.querySelectorAll('#sim-table tbody tr'));
+csRows.forEach(row => { row._text = row.textContent.toLowerCase(); });
+simRows.forEach((row, i) => { row._text = row.textContent.toLowerCase(); row._dist = row.cells[2].textContent.trim(); row._i = i; });
+
+function activeTab() {
+  return document.querySelector('.tab-content.active').id.slice(4);
+}
+
+// Return the search input belonging to whichever tab is currently active.
+function activeSearchInput() {
+  return document.querySelector('.tab-content.active input[type="text"]');
+}
+
 function switchTab(name) {
   // Carry the current search term across tabs so Index and Similar behave as
   // one shared search rather than two independent boxes.
-  const prev = activeSearchInput();
-  const term = prev ? prev.value : '';
-  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-  document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
-  document.getElementById('tab-' + name).classList.add('active');
-  event.target.classList.add('active');
+  const term = activeSearchInput().value;
+  setHelp(false);
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.toggle('active', el.id === 'tab-' + name));
   const next = activeSearchInput();
-  if (next && next.value !== term) {
-    next.value = term;
-    next.dispatchEvent(new Event('input'));  // run the new tab's filter (+ URL sync)
-  }
+  next.value = term;
+  next.dispatchEvent(new Event('input'));  // run the new tab's filter (+ URL sync)
+}
+
+// The block at the end of the search's row: to the pairs from the index, back to the index from the pairs. Each
+// view has its own copy, in the same place; the one that was pressed has just gone with its view, so the
+// keyboard's place goes to the other.
+function togglePairs() {
+  switchTab(activeTab() === 'similar' ? 'index' : 'similar');
+  const sw = document.querySelector('.tab-content.active .pairs-switch');
+  if (sw) sw.focus({ preventScroll: true });
+}
+
+// What a search looks for: lower case, and a typed '_' matches a space,
+// mirroring the URL convention (ACID_RAIN -> ACID RAIN).
+function wanted(raw) {
+  return raw.toLowerCase().replace(/_/g, ' ');
+}
+
+// The number of rows a search leaves, in the strip beside the field. With nothing to
+// search for, every row is there and the block is empty (and so not drawn).
+function showCount(id, n, one, many, searching) {
+  document.getElementById(id).textContent = searching ? n.toLocaleString() + ' ' + (n === 1 ? one : many) : '';
+}
+
+// The Similar tab's number: the pairs the search leaves, whichever tab it was typed in.
+function showPairs(n) {
+  document.querySelectorAll('.sim-n').forEach(el => { el.textContent = n; });
 }
 
 let currentDistFilter = 'all';
@@ -9122,80 +9240,55 @@ function setDistFilter(val) {
 }
 
 function filterSimilar() {
-  // A typed '_' matches a space, same convention as the Index search.
-  const raw = document.getElementById('sim-search').value;
-  const query = raw.toLowerCase().replace(/_/g, ' ');
-  const rows = document.querySelectorAll('#sim-table tbody tr');
-  let visible = 0;
-  rows.forEach(row => {
-    const text = row.textContent.toLowerCase();
-    const dist = row.cells[2].textContent.trim();
-    const matchText = text.includes(query);
-    const matchDist = currentDistFilter === 'all' || dist === currentDistFilter;
-    const show = matchText && matchDist;
+  const query = wanted(document.getElementById('sim-search').value);
+  let found = 0, visible = 0;
+  simRows.forEach(row => {
+    const matchText = row._text.includes(query);
+    const show = matchText && (currentDistFilter === 'all' || row._dist === currentDistFilter);
     row.style.display = show ? '' : 'none';
+    if (matchText) found++;
     if (show) visible++;
   });
-  document.getElementById('sim-count').textContent = 'Showing ' + visible.toLocaleString() + ' pairs';
-  // Shared search: mirror the term to the URL from this tab too.
-  syncSearchURL(raw);
+  showPairs(found);
+  showCount('sim-count', visible, 'pair', 'pairs', query.trim() !== '' || currentDistFilter !== 'all');
+  syncURL();
 }
 
-function filterTable(tableId, inputId, countId, label) {
-  const raw = document.getElementById(inputId).value;
-  // A typed '_' matches a space, mirroring the URL convention (ACID_RAIN -> ACID RAIN).
-  const query = raw.toLowerCase().replace(/_/g, ' ');
-  const rows = document.querySelectorAll('#' + tableId + ' tbody tr');
+function filterIndex() {
+  const query = wanted(document.getElementById('cs-search').value);
   let visible = 0;
-  rows.forEach(row => {
-    const text = row.textContent.toLowerCase();
-    const match = text.includes(query);
+  csRows.forEach(row => {
+    const match = row._text.includes(query);
     row.style.display = match ? '' : 'none';
     if (match) visible++;
   });
-  document.getElementById(countId).textContent = 'Showing ' + visible.toLocaleString() + ' ' + label;
-  // Mirror the Index search into the URL so the current search stays shareable.
-  if (inputId === 'cs-search') syncSearchURL(raw);
+  showPairs(simRows.filter(row => row._text.includes(query)).length);
+  showCount('cs-count', visible, 'callsign', 'callsigns', query.trim() !== '');
+  syncURL();
 }
 
-function sortTable(tableId, colIdx, type) {
-  const table = document.getElementById(tableId);
-  const tbody = table.querySelector('tbody');
-  const rows = Array.from(tbody.querySelectorAll('tr'));
-  const th = table.querySelectorAll('thead th.sortable')[
-    Array.from(table.querySelectorAll('thead th')).filter(h => h.classList.contains('sortable')).indexOf(
-      table.querySelectorAll('thead th')[colIdx]
-    )
-  ] || table.querySelectorAll('thead th')[colIdx];
-
-  const asc = !th.classList.contains('sorted-asc');
-
-  table.querySelectorAll('thead th').forEach(h => {
-    h.classList.remove('sorted', 'sorted-asc', 'sorted-desc');
-  });
-  th.classList.add('sorted', asc ? 'sorted-asc' : 'sorted-desc');
-  const arrow = th.querySelector('.sort-arrow');
-  if (arrow) arrow.innerHTML = asc ? '&#9650;' : '&#9660;';
-
-  rows.sort((a, b) => {
-    let va = a.cells[colIdx].textContent.trim();
-    let vb = b.cells[colIdx].textContent.trim();
-    if (type === 'num') {
-      va = parseFloat(va) || 0;
-      vb = parseFloat(vb) || 0;
-      return asc ? va - vb : vb - va;
-    }
-    return asc ? va.localeCompare(vb) : vb.localeCompare(va);
-  });
-
-  rows.forEach(row => tbody.appendChild(row));
+// The pairs by edit distance: a click puts the nearest first, a second the
+// farthest, a third puts them back A to Z.
+let distSort = 0;
+function sortByDistance() {
+  distSort = (distSort + 1) % 3;
+  const tbody = document.querySelector('#sim-table tbody');
+  const way = distSort === 2 ? -1 : 1;
+  simRows.slice().sort((a, b) => (distSort ? way * (a._dist - b._dist) : 0) || a._i - b._i)
+         .forEach(row => tbody.appendChild(row));
+  const th = document.getElementById('sim-dist');
+  th.classList.toggle('sorted', distSort !== 0);
+  th.querySelector('.sort-arrow').innerHTML = distSort === 2 ? '&#9660;' : '&#9650;';
 }
 
-// Return the search input belonging to whichever tab is currently active.
-function activeSearchInput() {
-  const tab = document.querySelector('.tab-content.active');
-  return tab ? tab.querySelector('input[type="text"]') : null;
-}
+// A callsign in a pair opens its entry in the index: the search takes its name and the tab changes.
+document.querySelector('#sim-table tbody').addEventListener('click', e => {
+  const a = e.target.closest('a');
+  if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+  e.preventDefault();
+  activeSearchInput().value = a.dataset.cs;
+  switchTab('index');
+});
 
 // The active tab's table body is the only thing that scrolls. Forward wheel
 // events that land anywhere else (title, tabs, search bar, page margins) into
@@ -9220,7 +9313,7 @@ document.addEventListener('keydown', e => {
   if (!input) return;
   if (e.key === 'Escape') {
     e.preventDefault();
-    _searchInfo.classList.remove('open');
+    setHelp(false);
     input.value = '';
     input.dispatchEvent(new Event('input'));
     input.blur();
@@ -9247,59 +9340,90 @@ document.addEventListener('keydown', e => {
 });
 
 // Help popover: the ? shows on hover (CSS) and sticks open on click.
+const _searchHelp = document.getElementById('search-help');
 const _searchInfo = document.getElementById('search-info');
-document.getElementById('search-help').addEventListener('click', e => {
+function setHelp(open) {
+  _searchInfo.classList.toggle('open', open);
+  _searchHelp.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+_searchHelp.addEventListener('click', e => {
   e.stopPropagation();
-  _searchInfo.classList.toggle('open');
+  setHelp(!_searchInfo.classList.contains('open'));
 });
 document.addEventListener('click', e => {
-  if (!e.target.closest('.search-bar')) _searchInfo.classList.remove('open');
+  if (!e.target.closest('.search-bar')) setHelp(false);
 });
 
-// Clicking anywhere on an Index row toggles every <details> in that row as
-// one unit: open all if any is closed, else close all. A click on a count
-// pill (<summary>) is treated the same — its native single-column toggle is
-// suppressed so the row always moves together. Links keep navigating, and a
-// drag that selects text doesn't toggle.
-document.querySelector('#cs-table tbody').addEventListener('click', e => {
+// A row's dates open and close as one: a click anywhere on an Index row but its
+// dictionary link shows every date list of the row, or puts them all away. A
+// count (<summary>) never opens alone: its own toggle is always suppressed, by
+// the mouse or by Enter and Space. A drag that selects text toggles nothing.
+const _csBody = document.querySelector('#cs-table tbody');
+function setRow(row, open) {
+  row.querySelectorAll('details').forEach(d => { if (d.open !== open) d.open = open; });
+}
+_csBody.addEventListener('click', e => {
   if (e.target.closest('a')) return;
   const row = e.target.closest('tr');
   if (!row) return;
-  const sel = window.getSelection();
-  if (sel && sel.type === 'Range') return;
   const dets = row.querySelectorAll('details');
   if (!dets.length) return;
-  e.preventDefault();
-  const openAll = Array.from(dets).some(d => !d.open);
-  dets.forEach(d => d.open = openAll);
+  if (e.target.closest('summary')) {
+    e.preventDefault();
+  } else {
+    const sel = window.getSelection();
+    if (sel && sel.type === 'Range') return;
+  }
+  setRow(row, Array.from(dets).some(d => !d.open));
 });
+// a click on a count does not leave the keyboard's outline on it
+_csBody.addEventListener('mousedown', e => {
+  if (e.target.closest('summary')) e.preventDefault();
+});
+// and if anything else opens one list (the browser's find-in-page does), the rest of its row follows
+_csBody.addEventListener('toggle', e => {
+  const row = e.target.closest('tr');
+  if (row) setRow(row, e.target.open);
+}, true);
 
-// Keep the Index search mirrored in the URL as a bare query, matching the
-// dtcp_gallery convention: callsign_index.html?MEDALLION. replaceState keeps
-// each keystroke out of the Back history; an empty box drops the '?' again.
-// encodeURIComponent covers callsigns with spaces, e.g. ?TEST%20CORD.
-function syncSearchURL(raw) {
-  const v = raw.trim();
+// The address keeps up with the page, so what is on screen is a link. The index
+// search is a bare query, matching the dtcp_gallery convention:
+// callsign_index.html?MEDALLION. The Similar tab is ?similar, with its search
+// as ?similar=BACK and a distance as &distance=1. replaceState keeps each
+// keystroke out of the Back history; an empty index drops the '?' again.
+function syncURL() {
+  const v = activeSearchInput().value.trim();
   // Spaces render as underscores for a clean link (?ACID_RAIN, not ?ACID%20RAIN);
   // no real callsign contains '_', so it round-trips unambiguously.
   const slug = encodeURIComponent(v).replace(/%20/g, '_');
-  history.replaceState(null, '', v ? '?' + slug : location.pathname);
+  let query = slug;
+  if (activeTab() === 'similar') {
+    query = 'similar' + (slug ? '=' + slug : '') + (currentDistFilter === 'all' ? '' : '&distance=' + currentDistFilter);
+  }
+  history.replaceState(null, '', query ? '?' + query : location.pathname);
 }
 
-// On load, preload the Index search from that bare ?VALUE and filter the
-// table. Dispatching 'input' reuses the same handler a keystroke fires (which
-// re-syncs the URL). Runs inline — the input and table above are already
-// parsed — and a malformed %-escape is swallowed rather than thrown.
-(function initSearchFromURL() {
+// On load, take the tab, the search and the distance from the address. Runs
+// inline — the inputs and tables above are already parsed — and a malformed
+// %-escape is swallowed rather than thrown.
+(function initFromURL() {
+  const parts = location.search.slice(1).split('&');
+  const similar = /^similar(?:=(.*))?$/i.exec(parts[0]);
   let q;
-  try { q = decodeURIComponent(location.search.slice(1)); }
+  try { q = decodeURIComponent(similar ? (similar[1] || '') : location.search.slice(1)); }
   catch (_) { return; }
   q = q.replace(/_/g, ' ').trim();  // underscores in the URL stand in for spaces
-  if (!q) return;
-  const input = document.getElementById('cs-search');
-  if (!input) return;
-  input.value = q;
-  input.dispatchEvent(new Event('input'));
+  document.getElementById('cs-search').value = q;
+  if (similar) {
+    const dist = parts.slice(1).map(p => /^distance=([12])$/i.exec(p)).find(Boolean);
+    if (dist) {
+      currentDistFilter = dist[1];
+      document.querySelectorAll('.dist-btn').forEach(b => b.classList.toggle('active', b.dataset.dist === dist[1]));
+    }
+    switchTab('similar');   // carries the search over and filters the pairs
+  } else if (q) {
+    filterIndex();
+  }
 })();
 </script>
 <!-- look js -->
