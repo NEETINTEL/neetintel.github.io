@@ -699,14 +699,20 @@ layout();
   function set() { b.classList.toggle('up', b.textContent.indexOf('\u2191') >= 0); }
   new MutationObserver(set).observe(b, { childList: true, characterData: true, subtree: true });
   set();
-  // it stands midway between the scale's last two rules (3d and 7d; 1d and 7d on a narrow window), read from the page's
-  // own scale, so no rule runs behind it at any width. The page lays itself out first: its resize listener came first.
-  var nav = b.parentElement, wrap = document.querySelector('.wrap');
+  // it stands in the corner right of the scale's last rule (7d), midway between that rule and the window's edge and as
+  // far above the scale's line as it is from either. Where that corner leaves less than 8px on each side (a phone, a
+  // narrow window), it stands midway between the last two rules instead, 12px above the line. Either way no rule runs
+  // behind it. The places are read from the page's own scale; the page lays itself out first, since its resize
+  // listener came first.
+  var nav = b.parentElement, wrap = document.querySelector('.wrap'), scale = document.getElementById('axis');
   function place() {
-    if (!wrap || typeof xpix !== 'function' || typeof TK === 'undefined') return;
-    var n = TK.length, mid = (xpix(TK[n - 2][0]) + xpix(TK[n - 1][0])) / 2;
-    nav.style.left = Math.round(wrap.getBoundingClientRect().left + mid - b.offsetWidth / 2) + 'px';
+    if (!wrap || !scale || typeof xpix !== 'function' || typeof TK === 'undefined') return;
+    var n = TK.length, last = xpix(TK[n - 1][0]), edge = wrap.clientWidth, w = b.offsetWidth;
+    var corner = edge - last >= w + 16, gap = corner ? (edge - last - w) / 2 : 12;
+    var mid = corner ? (last + edge) / 2 : (xpix(TK[n - 2][0]) + last) / 2;
+    nav.style.left = Math.round(wrap.getBoundingClientRect().left + mid - w / 2) + 'px';
     nav.style.right = 'auto';
+    nav.style.bottom = Math.round(scale.offsetHeight + gap) + 'px';
   }
   window.addEventListener('resize', place);
   place();
