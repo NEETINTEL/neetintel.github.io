@@ -3267,7 +3267,7 @@
 [261228 19:17:19 7991.00] [Sounding THIS WAS] [From: CIS50] [His BER: 0]
 [261228 19:19:04 23337.00] [Sounding THIS WAS] [From: JNR] [His BER: 0]
 [261228 19:22:46 8058.60] [To: KRC80] [His BER: 16]
-[261228 19:22:46 8058.60] [MSG] [AMD data ____: "Ra_____________________y with____________"] [His BER: 16] ※ AMD data field: 7 of 22 words heard
+[261228 19:22:46 8058.60] [MSG] [AMD data 8e01: "Radio Check please reply with message # 3"] [His BER: 16] ※ AMD data field: 7 of 22 words heard, the rest matched to the 261214 message
 [261228 19:32:59 17976.00] [Sounding THIS WAS] [From: MCCSPR] [His BER: 0]
 [261228 19:36:36 7809.50] [Sounding THIS WAS] [From: 422] [His BER: 6]
 [261228 19:59:53 13215.00] [Sounding THIS WAS] [From: MCC] [His BER: 10]
@@ -3275,3 +3275,11 @@
 [261228 20:01:15 7991.00] [Sounding THIS WAS] [From: NNA4NV] [His BER: 0]
 [261228 20:01:31 7991.00] [Sounding THIS WAS] [From: NNA6GD] [His BER: 0]
 [261228 20:06:46 11426.50] [Sounding THIS WAS] [From: NNA2HF] [His BER: 3]
+[261228 21:13:45 23337.00] [Sounding THIS WAS] [From: OFF] [His BER: 0]
+[261228 21:17:24 8968.00] [Sounding THIS WAS] [From: MCCSPR] [His BER: 9]
+[261228 21:18:14 13215.00] [Sounding THIS WAS] [From: OFF] [His BER: 0]
+[261228 21:29:21 11181.00] [To: @@?] [His BER: 0]
+[261228 21:32:40 19186.00] [Sounding THIS WAS] [From: NNA] [His BER: 15]
+[261228 21:37:19 4721.00] [Sounding THIS WAS] [From: JNR] [His BER: 0]
+[261228 21:47:08 7391.50] [Sounding THIS IS] [From: NNA2AU] [His BER: 0]
+[261228 22:00:40 4490.00] [Sounding THIS WAS] [From: NNA4NV] [His BER: 9]
