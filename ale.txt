@@ -3283,3 +3283,8 @@
 [261228 21:37:19 4721.00] [Sounding THIS WAS] [From: JNR] [His BER: 0]
 [261228 21:47:08 7391.50] [Sounding THIS IS] [From: NNA2AU] [His BER: 0]
 [261228 22:00:40 4490.00] [Sounding THIS WAS] [From: NNA4NV] [His BER: 9]
+[261228 22:44:54 18003.00] [Sounding THIS WAS] [From: AED] [His BER: 0]
+[261228 22:59:22 7391.50] [Sounding THIS IS] [From: NNA2HF] [His BER: 0]
+[261228 23:01:35 7391.50] [Sounding THIS WAS] [From: NNA4NV] [His BER: 0]
+[261228 23:36:19 19186.00] [Sounding THIS WAS] [From: NNA] [His BER: 20]
+[261228 23:39:18 5708.00] [Sounding THIS WAS] [From: JNR] [His BER: 0]
